@@ -3375,8 +3375,14 @@ class HudApp {
                 const rows = String(v.threeRowText).split(/[\r\n]+/).map(mediaText).filter(Boolean);
                 title = rows[0] || ''; artist = rows[1] || '';
             }
-            if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; m.changed = Date.now(); }
+            if (title !== m.title || artist !== m.artist) {
+                m.elapsed = 0; m.total = 0; m.moved = 0;
+                // the first song after the app starts isn't a change: its cover may have been written before (0.29.4)
+                if (m.seen) m.changed = Date.now();
+                m.seen = true;
+            }
             m.title = title; m.artist = artist;
+            if (title) try { this.cover.track(title); } catch (e) { /* only the log */ }
             if (this.artProbe && title) try { this.artProbe.track(title, artist); } catch (e) { /* only a probe */ }
         } else {
             const e = Number(v.elapsed), t = Number(v.total);
