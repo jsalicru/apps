@@ -5,7 +5,7 @@
  * Read-only discovery, nothing on the car is changed. Two looks, both written to <data>/art-probe.txt (and a short line
  * each in the app's log):
  *
- * 1. Once per app start: the unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json, the file the installer
+ * 1. Once per app start, 90 s in: the unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json, the file the installer
  *    generates our interfaces from). Every interface whose name or members mention cover / art / album / image /
  *    picture / thumbnail is listed, and all of HmiMediaState's members, so we know whether the cover can be asked for.
  * 2. On each of the first MAX_TRACKS new songs (title changes while playing), a few seconds later: a walk of the places a
@@ -28,7 +28,9 @@ const ARTWORD = /cover|artwork|albumart|album_art|album-art|thumbnail|thumb|pict
 const IMG_EXT = /\.(jpe?g|png|bmp|webp|gif|jfif|tiff?|raw|rgba?|argb)$/i;
 const WINDOW_S = 45;            // "just written": modified this many seconds before the walk
 const MAX_TRACKS = 4;           // walks per app start
-const MAX_ENTRIES = 60000, MAX_DEPTH = 9, MAX_MS = 20000, MAX_HITS = 60;
+const MAX_ENTRIES = 25000, MAX_DEPTH = 7, MAX_MS = 10000, MAX_HITS = 60;
+const CAT_MAX = 80, CAT_READ_MAX = 64 * 1024 * 1024;   // catalog snippets kept, bytes read at most
+const START_WAIT = 90000;      // nothing until the app has run this long (the car's start-up is busy enough)
 
 class ArtProbe {
     constructor(log, dataDir) {
@@ -38,7 +40,8 @@ class ArtProbe {
         this.busy = false;
         this.lastTitle = '';
         try { fs.writeFileSync(this.out, new Date().toISOString() + ' album art probe started (app start)\n'); } catch (e) { this.out = null; }
-        setTimeout(() => this._catalog().catch((e) => this._note('catalog: ' + e)), 15000);
+        this.t0 = Date.now();
+        setTimeout(() => { try { this._catalog().catch((e) => this._note('catalog: ' + e)); } catch (e) { this._note('catalog: ' + e); } }, START_WAIT);
     }
 
     _write(s) { if (this.out) try { fs.appendFileSync(this.out, s + '\n'); } catch (e) { /* read-only */ } }
@@ -48,7 +51,7 @@ class ArtProbe {
     track(title, artist) {
         if (!title || title === this.lastTitle) return;
         this.lastTitle = title;
-        if (this.tracks >= MAX_TRACKS || this.busy) return;
+        if (this.tracks >= MAX_TRACKS || this.busy || Date.now() - this.t0 < START_WAIT) return;
         this.tracks++;
         const n = this.tracks;
         setTimeout(() => this._walk(n, title, artist).catch((e) => this._note('walk: ' + e)), 6000);
@@ -64,48 +67,38 @@ class ArtProbe {
         this._write(new Date().toISOString() + ' media ' + kind + ' #' + k + ' keys ' + Object.keys(v || {}).join(',') + ': ' + s.slice(0, 2000));
     }
 
-    async _catalog() {
-        let txt;
-        try { txt = await readFile(CATALOG, 'utf8'); } catch (e) { this._note('catalog not readable (' + e.code + ')'); return; }
-        let cat;
-        try { cat = JSON.parse(txt); } catch (e) { this._note('catalog not JSON, ' + txt.length + ' bytes'); return; }
-        // whatever its layout: find every object with a name that looks like an interface, and the member names inside
-        const hits = [];
-        let media = null, count = 0;
-        const names = (o, acc, depth) => {
-            if (!o || typeof o !== 'object' || depth > 8 || acc.length > 4000) return acc;
-            if (Array.isArray(o)) { o.forEach((x) => names(x, acc, depth + 1)); return acc; }
-            Object.keys(o).forEach((k) => {
-                const v = o[k];
-                if ((k === 'name' || k === 'Name') && typeof v === 'string') acc.push(v);
-                else if (v && typeof v === 'object') { if (!Array.isArray(o) && /^[A-Za-z_][\w]*$/.test(k) && depth > 0) acc.push(k); names(v, acc, depth + 1); }
+    /**
+     * The catalog can be tens of MB: never read or parsed whole (0.27.0 did, and may have run the app out of memory on
+     * the car). Streamed in 64 kB chunks; only short snippets round the words are kept, at most CAT_MAX of them.
+     */
+    _catalog() {
+        return new Promise((resolve) => {
+            let size = -1;
+            try { size = fs.statSync(CATALOG).size; } catch (e) { this._note('catalog not readable (' + e.code + ')'); return resolve(); }
+            const hits = [], media = [];
+            let tail = '', read = 0, done = false;
+            const finish = (why) => {
+                if (done) return; done = true;
+                this._note('catalog: ' + size + ' bytes, ' + read + ' read, ' + hits.length + ' snippets about art / cover / image, ' + media.length + ' about HmiMediaState' + (why ? ' (' + why + ')' : ''));
+                this._write('--- catalog snippets mentioning HmiMediaState ---\n' + (media.join('\n') || '(none)'));
+                this._write('--- catalog snippets mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
+                resolve();
+            };
+            let st;
+            try { st = fs.createReadStream(CATALOG, { encoding: 'utf8', highWaterMark: 65536 }); } catch (e) { return finish('open: ' + e.code); }
+            st.on('data', (chunk) => {
+                read += chunk.length;
+                const txt = tail + chunk;
+                const take = (re, out) => { re.lastIndex = 0; let m; while ((m = re.exec(txt)) && out.length < CAT_MAX) out.push(txt.slice(Math.max(0, m.index - 80), m.index + 120).replace(/\s+/g, ' ')); };
+                take(/hmimediastate/gi, media);
+                take(/cover|artwork|albumart|album_art|thumbnail|coverart/gi, hits);
+                tail = chunk.slice(-200);
+                if (read > CAT_READ_MAX) { st.destroy(); finish('stopped at ' + CAT_READ_MAX + ' bytes'); }
             });
-            return acc;
-        };
-        const walkIf = (o, key, depth) => {
-            if (!o || typeof o !== 'object' || depth > 4) return;
-            if (Array.isArray(o)) { o.forEach((x, i) => walkIf(x, key, depth + 1)); return; }
-            Object.keys(o).forEach((k) => {
-                const v = o[k];
-                const ifName = /^(de|com)\.bmw/.test(k) ? k : (v && typeof v === 'object' && typeof v.name === 'string' && /^(de|com)\.bmw/.test(v.name) ? v.name : null);
-                if (ifName && v && typeof v === 'object') {
-                    count++;
-                    const mem = names(v, [], 0).filter((x) => x !== ifName);
-                    if (/hmimediastate/i.test(ifName)) media = { ifName, mem };
-                    const art = mem.filter((x) => ARTWORD.test(x));
-                    if (ARTWORD.test(ifName) || art.length) hits.push(ifName + ': ' + (art.length ? art.slice(0, 40).join(', ') : '(name)'));
-                } else walkIf(v, key, depth + 1);
-            });
-        };
-        walkIf(cat, null, 0);
-        this._note('catalog: ' + count + ' interfaces, ' + hits.length + ' mention art / cover / image');
-        this._write('--- interfaces mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
-        this._write('--- HmiMediaState members ---\n' + (media ? media.ifName + ': ' + Array.from(new Set(media.mem)).join(', ') : '(not found in the catalog)'));
-        if (!count) {
-            // a layout this walk doesn't know: keep the lines around the words instead
-            const lines = txt.split(/\n/).filter((l) => ARTWORD.test(l) || /hmimediastate/i.test(l)).slice(0, 200);
-            this._write('--- catalog lines mentioning art / media (layout not recognised) ---\n' + lines.join('\n'));
-        }
+            st.on('error', (e) => finish('read: ' + e.code));
+            st.on('end', () => finish(''));
+            st.on('close', () => finish(''));
+        });
     }
 
     async _walk(n, title, artist) {
@@ -115,6 +108,7 @@ class ArtProbe {
         const fresh = [], named = [];
         const visit = async (dir, depth) => {
             if (stopped || SKIP.test(dir)) return;
+            await new Promise((r) => setImmediate(r));
             let list;
             try { list = await readdir(dir); } catch (e) { denied++; return; }
             for (const f of list) {
