@@ -79,6 +79,9 @@ class ArtProbe {
             // (Nov 28 2026) also: every catalog name about engine speed (a faster rpm than CDS statusEngineSpeed2?) and
             // about ethanol / flex fuel, each with the interface it sits in (the last interface name seen before it)
             const rpmNames = {}, ethNames = {};
+            // (0.29.5) where the art could be asked for: the catalog around these, read again at their offsets afterwards
+            const spots = [];
+            const SPOT = /"de\.bmw\.infotainment\.hmi\.hmimediastate\.HmiMediaState":\{|"albumArtPath"|"albumArt"|"currentCoverArt"|"setDownloadCover"|"COVER_FILE"|"albumCoverPicture"|"coverArtUrl"|"imageUrl"|"artworkUrl"|"coverUrl"/g;
             let iface = '';
             let tail = '', read = 0, done = false;
             const finish = (why) => {
@@ -88,17 +91,27 @@ class ArtProbe {
                 this._note('catalog: ' + Object.keys(rpmNames).length + ' names about engine speed, ' + Object.keys(ethNames).length + ' about ethanol / flex fuel');
                 this._write('--- catalog names about engine speed / rpm ---\n' + list(rpmNames));
                 this._write('--- catalog names about ethanol / flex fuel / fuel quality ---\n' + list(ethNames));
+                this._spots(spots);
                 this._write('--- catalog snippets mentioning HmiMediaState ---\n' + (media.join('\n') || '(none)'));
                 this._write('--- catalog snippets mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
                 resolve();
             };
             let st;
-            try { st = fs.createReadStream(CATALOG, { encoding: 'utf8', highWaterMark: 65536 }); } catch (e) { return finish('open: ' + e.code); }
+            try { st = fs.createReadStream(CATALOG, { encoding: 'latin1', highWaterMark: 65536 }); } catch (e) { return finish('open: ' + e.code); }
             st.on('data', (chunk) => {
                 read += chunk.length;
                 const txt = tail + chunk;
                 const take = (re, out) => { re.lastIndex = 0; let m; while ((m = re.exec(txt)) && out.length < CAT_MAX) out.push(txt.slice(Math.max(0, m.index - 80), m.index + 120).replace(/\s+/g, ' ')); };
                 take(/hmimediastate/gi, media);
+                {
+                    const base = read - txt.length;
+                    SPOT.lastIndex = 0;
+                    let q;
+                    while ((q = SPOT.exec(txt)) && spots.length < 40) {
+                        const at = base + q.index;
+                        if (!spots.some((x) => Math.abs(x.at - at) < 3000)) spots.push({ at, what: q[0].replace(/[":{]/g, '') });
+                    }
+                }
                 const nm = /"([A-Za-z][\w.]{2,120})":\{"(events|fields|methods|dataRef|members|eventId|getter|items)"|"name":"([A-Za-z]\w{2,80})"/g;
                 let m;
                 while ((m = nm.exec(txt))) {
@@ -115,6 +128,22 @@ class ArtProbe {
             st.on('end', () => finish(''));
             st.on('close', () => finish(''));
         });
+    }
+
+    /** The catalog round each spot: 2 kB before it, 6 kB after (16 kB for HmiMediaState, its whole definition). */
+    _spots(spots) {
+        let fd;
+        try { fd = fs.openSync(CATALOG, 'r'); } catch (e) { return; }
+        try {
+            this._write('--- catalog round the places album art could come from (' + spots.length + ') ---');
+            for (const x of spots) {
+                const before = 2000, after = /HmiMediaState/.test(x.what) ? 16000 : 6000;
+                const b = Buffer.alloc(before + after), start = Math.max(0, x.at - before);
+                const n = fs.readSync(fd, b, 0, b.length, start);
+                this._write('== ' + x.what + ' at ' + x.at + ' ==\n' + b.slice(0, n).toString('latin1'));
+            }
+        } catch (e) { this._write('spots: ' + e.message); }
+        finally { try { fs.closeSync(fd); } catch (e) { /* closed */ } }
     }
 
     async _walk(n, title, artist) {
