@@ -78,10 +78,10 @@ class ArtProbe {
             const hits = [], media = [];
             // (Nov 28 2026) also: every catalog name about engine speed (a faster rpm than CDS statusEngineSpeed2?) and
             // about ethanol / flex fuel, each with the interface it sits in (the last interface name seen before it)
-            const rpmNames = {}, ethNames = {};
+            const rpmNames = {}, ethNames = {}, btnNames = {};   // btn: the BC button / stalk / steering wheel keys (0.30.1)
             // (0.29.5) where the art could be asked for: the catalog around these, read again at their offsets afterwards
             const spots = [];
-            const SPOT = /"de\.bmw\.infotainment\.hmi\.hmimediastate\.HmiMediaState":\{|"albumArtPath"|"albumArt"|"currentCoverArt"|"setDownloadCover"|"COVER_FILE"|"albumCoverPicture"|"coverArtUrl"|"imageUrl"|"artworkUrl"|"coverUrl"/g;
+            const SPOT = /"de\.bmw\.infotainment\.hmi\.hmimediastate\.HmiMediaState":\{|"albumArtPath"|"albumArt"|"currentCoverArt"|"setDownloadCover"|"COVER_FILE"|"albumCoverPicture"|"coverArtUrl"|"imageUrl"|"artworkUrl"|"coverUrl"|IcUiControlTypes\.Commands":\{|IcUiControlTypes\.Executions":\{/g;
             let iface = '';
             let tail = '', read = 0, done = false;
             const finish = (why) => {
@@ -91,6 +91,8 @@ class ArtProbe {
                 this._note('catalog: ' + Object.keys(rpmNames).length + ' names about engine speed, ' + Object.keys(ethNames).length + ' about ethanol / flex fuel');
                 this._write('--- catalog names about engine speed / rpm ---\n' + list(rpmNames));
                 this._write('--- catalog names about ethanol / flex fuel / fuel quality ---\n' + list(ethNames));
+                this._write('--- catalog names about the BC button, stalks, steering wheel keys, cluster menu control ---\n' + list(btnNames));
+                this._note('catalog: ' + Object.keys(btnNames).length + ' names about buttons / stalks / BC');
                 this._spots(spots);
                 this._write('--- catalog snippets mentioning HmiMediaState ---\n' + (media.join('\n') || '(none)'));
                 this._write('--- catalog snippets mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
@@ -118,6 +120,7 @@ class ArtProbe {
                     const k = m[1] || m[3];
                     if (m[2] === 'events' || m[2] === 'fields' || m[2] === 'methods') { iface = k; continue; }
                     if (/enginespeed|\brpm|rpm\b|Rpm|RPM|drehzahl|crankshaft/i.test(k) && Object.keys(rpmNames).length < 120 && !(k in rpmNames)) rpmNames[k] = iface;
+                    if (/bordcomputer|onboardcomputer|boardcomputer|tripcomputer|^bc[A-Z_]|[a-z]BC[A-Z]|BCButton|steeringcolumn|steeringwheel|lenkstock|lenkrad|szl|stalk|turnsignallever|indicatorlever|wiperlever|taster|thumbwheel|favorit|mfl|icuicontrol|buttonevent|keyinput|pushbutton|button(press|state|status|action)|operation.*button|button.*operation/i.test(k) && Object.keys(btnNames).length < 250 && !(k in btnNames)) btnNames[k] = iface;
                     if (/ethanol|flex.?fuel|alcohol|e85|fuelquality|fuelgrade|fueltype|fuelsort|kraftstoffsorte/i.test(k) && Object.keys(ethNames).length < 120 && !(k in ethNames)) ethNames[k] = iface;
                 }
                 take(/cover|artwork|albumart|album_art|thumbnail|coverart/gi, hits);
