@@ -495,6 +495,8 @@ const MODE_NAME = { comfort: 'Comfort', sport: 'Sport', eco: 'Eco Pro' };
 const FRESH_MS = 3000;
 const GLIDE = { boost: true, oilP: true };   // readings whose bars glide between readings (_glide)
 const GLIDE_MIN_MS = 60, GLIDE_MAX_MS = 600;
+const GLIDE_MAX = { rpm: 200 };
+const GLIDE_STRETCH = { rpm: 1.3 };   // a little longer than the gap, so the line doesn't stop before the next reading   // the revs: never more than 200 ms behind (a rev after a steady idle)
 const TZ_AUTO = -9999;           // the "timeZone" setting's Automatic: the head unit's own time zone
 // A plug-in hybrid's high-voltage battery charge: read-only UDS 22 DDBC from its battery unit (SME, 0x07), 0.1 %.
 // The read Redline 2.0 and eDrive use (cauliflowermossgrape/idrive7-apps, MIT; apps/redline/electrical.js).
@@ -2057,7 +2059,7 @@ class HudApp {
         const at = (z) => (z.dur > 0 ? z.from + (z.to - z.from) * Math.min(1, (now - z.t0) / z.dur) : z.to);
         if (!s || now - s.changed > 5000) s = g[name] = { from: v, to: v, t0: now, dur: 0, changed: now };
         else if (v !== s.to) {
-            const dur = Math.min(GLIDE_MAX_MS, Math.max(GLIDE_MIN_MS, now - s.changed));
+            const dur = Math.min(GLIDE_MAX[name] || GLIDE_MAX_MS, Math.max(GLIDE_MIN_MS, (now - s.changed) * (GLIDE_STRETCH[name] || 1)));
             s = g[name] = { from: at(s), to: v, t0: now, dur, changed: now };
         }
         return at(s);
@@ -3569,7 +3571,10 @@ class HudApp {
     }
 
     _smoothRpm(now) {
-        const raw = this._rpmIn(now);
+        // the car sends the revs about 9 times a second (car log Nov 28 2026: gaps 113 ms on average); they glide
+        // between readings (_glide) so the tach moves on every 20 Hz tick instead of stepping 9 times a second
+        const rin = this._rpmIn(now);
+        const raw = isNum(rin) && !this.car.data().demo ? this._glide('rpm', rin, now) : rin;
         const dt = this.lastTickT ? Math.min(500, now - this.lastTickT) : 0;
         this.lastTickT = now;
         if (!isNum(raw)) { this.rpmF = null; this.rpmShown = null; return; }
