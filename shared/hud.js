@@ -379,10 +379,7 @@ function mono() { const t = process.hrtime(); return t[0] * 1000 + t[1] / 1e6; }
 // "smoothRevs" (setting, P3 Clusters): these layers' revs go as a path in the renderer's clock (shaders.js REV_PATH), like
 // the E36's needles, so the Apex band and needle, Sweep's sweep and Ribbon's line move on every display frame. The layer
 // is then made with "time" 1, which the renderer redraws every frame: try it on the car, it costs the GPU more
-const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true, rneedle: true };
-// Vetro's needle (rneedle, jsalicru Nov 28 2026: 60 fps on the tach): on the renderer's clock always, not only with
-// "smoothRevs": its layer is small and its shader light (about 800 tokens), as the E36's needles that run so on the car
-const REV_PATH_ALWAYS = { rneedle: true };
+const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true };
 const REV_W = 30;                // 1/s: the revs' follower (e36.Needle), a steady sweep trails by 2 / 30 s (67 ms)
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const LABEL_MS = 2000;           // a text that only changes with the settings: looked at every 2 s (labelRate)
@@ -868,7 +865,7 @@ class HudApp {
     _us(kind) { return sensors.imperial((k) => this.setting(k), kind); }
 
     /** Whether this widget's revs go on the renderer's clock ("smoothRevs", REV_PATH_TYPES). */
-    _revTimed(w) { return !!REV_PATH_TYPES[w.type] && (REV_PATH_ALWAYS[w.type] || this.setting('smoothRevs') === true) && (w.type !== 'cdash' || this._apexNew()); }
+    _revTimed(w) { return !!REV_PATH_TYPES[w.type] && this.setting('smoothRevs') === true && (w.type !== 'cdash' || this._apexNew()); }
 
     /** "apexDial": New (0.21.0's finishes, warm-up zones' colours, smooth revs) or Classic (the dial as imported, the default). */
     _apexNew() { return this.setting('apexDial') === 'new'; }
@@ -3867,7 +3864,6 @@ class HudApp {
         } else if (w.type === 'rneedle') {
             const T = w.tach, rpm = this._raw('rpm');
             const rv = isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / (T[5] * 1000))) * 2000) / 2000 : 0;
-            this._revPathSend(x, isNum(rpm) ? Math.min(1, Math.max(0, rpm / (T[5] * 1000))) : null, now, force);   // the needle on the renderer's clock
             if (!force && rv === x.last) return;
             x.last = rv;
             x.c.uniform(x.ref, 'u_tach', [T[0] - w.x, T[1] - w.y, T[2], rv]);
