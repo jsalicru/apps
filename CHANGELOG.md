@@ -4,8 +4,6 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
-- **P3 Clusters 0.28.2 (Vetro):** the cleaner right side from 0.28.0 on its own (no needle change): no frame lines down the right end or along the top, the glass fading out toward them, the red foot line ending before the corner, and the map out to the panel's end with soft, feathered edges.
-
 - **P3 Clusters 0.28.1:** takes back 0.28.0, which turned the cluster black as soon as it loaded on the car; this is 0.27.1 again (the last version that ran). The clean right edge and the 60 fps needle come back one at a time once we know which one did it.
 
 - **P3 Clusters 0.27.1:** fixes the cluster going black and restarting on start with 0.27.0 (Vetro). Vetro's shader, since 0.26.0, read one past the end of its bar list while drawing the fuel bar; some GPUs take the whole display down for that. It now reads only what's there. Also the album art probe made safe: it waits 90 s after the app starts, never reads the unit's SOME/IP catalog whole (it streams it and keeps only short snippets), walks fewer folders, and any error in it is caught instead of taking the app down.

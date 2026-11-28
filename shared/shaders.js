@@ -3941,20 +3941,20 @@ void main() {
         c *= 1.0 - 0.5 * exp(-max(p.y - rb, 0.0) / 10.0) * step(rb, p.y) * step(BAND, d) * step(p.x, xr);
         float tr = clamp((p.y - rt) / (rb - rt), 0.0, 1.0);
         vec3 gc = vec3(0.035 + 0.03 * (1.0 - tr), 0.06 + 0.045 * (1.0 - tr), 0.10 + 0.07 * (1.0 - tr));
-        float fadeR = clamp((xr - p.x) / 90.0, 0.0, 1.0) * clamp((p.y - rt) / 40.0, 0.0, 1.0);
-        c = put(c, gc * (1.0 + 0.35 * u_bright), inP * 0.82 * fadeR);
+        c = put(c, gc * (1.0 + 0.35 * u_bright), inP * 0.82);
         float inB = step(R + 2.0, d) * step(d, BAND) * step(rt, p.y) * step(p.y, rb) * step(C.x + 0.25 * R, p.x);
         c = put(c, vec3(0.02, 0.035, 0.06), inB * 0.7);
         float ok = step(rt, p.y) * step(p.y, rb) * step(C.x + 0.25 * R, p.x);
         c = put(c, vec3(0.55, 0.62, 0.72), (cov(abs(d - BAND) - 0.8) * 0.55 + cov(abs(d - R - 6.0) - 0.8) * 0.25) * ok);
-        // (jsalicru, Nov 28 2026: a cleaner, OEM right side) no light lines down the right end or along the top: the
-        // panel's glass fades out toward them instead, and the red foot line ends before the corner
+        c = put(c, vec3(0.55, 0.62, 0.72), cov(abs(p.x - xr) - 0.8) * step(rt, p.y) * step(p.y, rb) * 0.45);
+        c = put(c, vec3(0.70, 0.76, 0.86), cov(abs(p.y - rt) - 0.7) * step(BAND, d) * step(p.x, xr) * 0.6);
         float yl = rt + 34.0;
         float m = cov(abs(p.y - yl) - 1.1) * step(R + 4.0, d) * clamp((1760.0 - p.x) / 420.0, 0.0, 1.0);
-        float m2 = cov(abs(p.y - rb + 2.0) - 1.3) * step(R + 4.0, d) * clamp((p.x - C.x - 0.5 * R) / 300.0, 0.0, 1.0) * clamp((xr - 30.0 - p.x) / 220.0, 0.0, 1.0);
+        float m2 = max(cov(abs(p.y - rb + 2.0) - 1.3) * step(R + 4.0, d) * step(p.x, xr - 6.0) * clamp((p.x - C.x - 0.5 * R) / 300.0, 0.0, 1.0),
+                       cov(abs(p.x - xr + 4.0) - 1.3) * step(rb - 200.0, p.y) * step(p.y, rb - 2.0) * clamp((p.y - rb + 200.0) / 160.0, 0.0, 1.0));
         c = put(c, RED, max(m, m2));
         c += RED * 0.5 * (exp(-pow((p.y - yl) / 3.5, 2.0)) * step(R + 4.0, d) * clamp((1760.0 - p.x) / 420.0, 0.0, 1.0) * 0.4
-                          + exp(-max(p.y - rb, 0.0) / 14.0) * step(rb, p.y) * step(p.x, xr) * clamp((p.x - C.x - 0.5 * R) / 300.0, 0.0, 1.0) * clamp((xr - 30.0 - p.x) / 220.0, 0.0, 1.0) * 0.35);
+                          + exp(-max(p.y - rb, 0.0) / 14.0) * step(rb, p.y) * step(p.x, xr) * clamp((p.x - C.x - 0.5 * R) / 300.0, 0.0, 1.0) * 0.35);
         // the tyres: a box each out to the side (a bright edge toward the car), a leader to its wheel, the wheel outlined
         // green (fine) or red (low) beside the body
         for (int i = 0; i < 4; i++) {
@@ -4153,13 +4153,9 @@ void main() {
         // in the left panel: its left end follows the panel's bow, 12 px in (so it keeps the panel's round corners); in the
         // right panel (the window right of the dial, jsalicru Nov 28 2026): its right end along the panel's slanted end, 12 px
         // in. Top and bottom straight either way
-        // right panel (0.28): out to the panel's slanted end, its right end, top and foot feathered into the black (an OEM
-        // map's soft edges) instead of a 12 px gap and a frame line
-        bool rs = u_hole.x > C.x;
-        float hr = rs ? p.x - xr : dl + 12.0;
+        float hr = u_hole.x > C.x ? p.x - xr + 12.0 : dl + 12.0;
         float hd = max(abs(p.y - u_hole.y - u_hole.w * 0.5) - u_hole.w * 0.5, max(hr, u_hole.x - p.x));
-        float fe = rs ? clamp((xr - p.x) / 46.0, 0.0, 1.0) * clamp((p.y - u_hole.y) / 30.0, 0.0, 1.0) * clamp((u_hole.y + u_hole.w - p.y) / 24.0, 0.0, 1.0) : 1.0;
-        ma = cov(hd) * (rs ? fe : cov(dl)) * pow(clamp((d - R - 20.0) / 90.0, 0.0, 1.0), 1.2);
+        ma = cov(hd) * (u_hole.x > C.x ? 1.0 : cov(dl)) * pow(clamp((d - R - 20.0) / 90.0, 0.0, 1.0), 1.2);
         mf = 1.0 - 0.45 * clamp((p.y - u_hole.y - 0.55 * u_hole.w) / (0.45 * u_hole.w), 0.0, 1.0);
     }
     float al = 1.0 - ma * mf;
