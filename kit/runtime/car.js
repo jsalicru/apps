@@ -109,6 +109,7 @@ class Car {
         this.live = {}; this.lastCar = 0; this.listeners = [];
         this.sim = new Sim(); this.simData = this.sim.sample();
         this.counts = {};
+        this.arrivals = [];   // [ms, rpm] of the last rpm readings, for an app's tach timing log
         this.demoActive = false; this.guess = new GearGuess();
         const sc = (k, raw) => {
             const c = this.S[k];
@@ -119,6 +120,7 @@ class Car {
             if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return;
             this.live[k] = v; this.lastCar = Date.now();
             this.counts[k] = (this.counts[k] || 0) + 1;      // readings per field, for an app's readings check
+            if (k === 'rpm') { const t = process.hrtime(); this.arrivals.push([t[0] * 1000 + t[1] / 1e6, v]); if (this.arrivals.length > 400) this.arrivals.splice(0, 100); }
             // learned gear while driving; nothing at a standstill - the guess can't tell P, N or D
             // there, and "N" shown in park or in D was wrong
             if (k === 'rpm' || k === 'speed') { const g = this.guess.feed(this.live.rpm, this.live.speed); if (g !== null || this.live.speed < 3) this.guessed = this.live.speed < 3 ? undefined : g; }

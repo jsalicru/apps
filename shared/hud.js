@@ -1241,7 +1241,7 @@ class HudApp {
         const hasIntake = !!(dme && Array.isArray(dme.intake) && dme.intake.length);
         const hasEthanol = !!(dme && Array.isArray(dme.ethanol));   // ethanol content, a flex fuel kit's (config.dme.ethanol)
         const hasOilP = !!(dme && Array.isArray(dme.oilP) && dme.oilP.length);
-        let rd = null, busy = false, probeAsk = 0, baro = 101.3, baroAt = 0, intakeAsk = 0, ethAsk = 0, oilAsk = 0, oilMiss = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0;
+        let rd = null, busy = false, probeAsk = 0, baro = 101.3, baroAt = 0, intakeAsk = 0, ethAsk = 0, oilAsk = 0, oilMiss = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0, ethProbe = 0, runSince = 0;
         try {
             // the kit's read-only link: anything but a read (22 / OBD 01) is refused before it leaves the head unit.
             // silentAfter Infinity: never skip a unit that stopped answering; the retry timers below pace that.
@@ -1262,9 +1262,30 @@ class HudApp {
             const wantFuel = this.needsFuel && now - fuelAsk >= (fuelMiss >= 3 ? FUEL_RETRY_MS : FUEL_EVERY_MS);
             // the intake probe (setting "intakeProbe", app.json config.dme.intakeProbe): every candidate in turn, for a photo
             const wantProbe = this.setting('intakeProbe') === true && dme && Array.isArray(dme.intakeProbe) && now - probeAsk >= 3000;
-            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantEthanol && !wantOilP && !wantHv && !wantFuel && !wantProbe)) return;
+            // the ethanol check (Nov 28 2026): once per app start, 30 s into a running engine, whether the engine unit
+            // says it has OBD PID 51 (fuel type) / 52 (ethanol %) and what it answers; written to the log
+            const r0 = this.car.data().rpm;
+            runSince = isNum(r0) && r0 > 400 ? (runSince || now) : 0;
+            const wantEthCheck = !ethProbe && runSince && now - runSince > 30000;
+            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantEthanol && !wantOilP && !wantHv && !wantFuel && !wantProbe && !wantEthCheck)) return;
             busy = true;
             (async () => {
+                if (wantEthCheck) {
+                    ethProbe = now;
+                    const out = [], ecu = (dme && dme.ecu) || 18, has = {};
+                    for (const pid of ['00', '20', '40']) {
+                        const c = { ecu, obd: pid, bytes: 4, factor: 1, timeoutMs: 2000 };
+                        const v = await rd.read(c), r = rd.raws[rd.key(c)] || {};
+                        out.push('PIDs ' + pid + ': ' + (r.bytes || r.why || '?'));
+                        if (isNum(v)) for (let i = 0; i < 32; i++) if (Math.floor(v / Math.pow(2, 31 - i)) % 2) has[parseInt(pid, 16) + i + 1] = true;
+                    }
+                    for (const pid of ['51', '52']) {
+                        const c = { ecu, obd: pid, bytes: 1, factor: 1, timeoutMs: 2000 };
+                        const v = await rd.read(c), r = rd.raws[rd.key(c)] || {};
+                        out.push('PID ' + pid + (has[parseInt(pid, 16)] ? ' (listed)' : ' (not listed)') + ': ' + (isNum(v) ? v + (pid === '52' ? ' = ' + (v * 100 / 255).toFixed(1) + ' %' : '') : (r.bytes || r.why || 'no answer')));
+                    }
+                    this.log.info('ethanol check (engine unit ' + ecu + '): ' + out.join('; '));
+                }
                 if (wantFuel) {
                     fuelAsk = now;
                     const v = await rd.read(FUEL_OBD);
@@ -3416,6 +3437,7 @@ class HudApp {
     _tick() {
         const now = Date.now();
         this._smoothRpm(now);
+        this._tachTiming(now);
         this._readingsCheck(now);
         this._cueTick(now);
         if (now - (this.bumpAt || 0) >= 1000) { this.bumpAt = now; smartTemps.bumpTick(this); }
@@ -3502,6 +3524,37 @@ class HudApp {
         const boost = bs ? bs + ' (sport display)' : be ? be + ' (engine unit)' : '0';
         this.rates = 'rpm ' + r('rpm') + ', speed ' + r('speed') + ', gear ' + r('gear') + ', boost ' + boost;
         this._status();
+    }
+
+    /**
+     * Tach timing log (jsalicru, Nov 28 2026: can the tach be smoother?): every 10 s while the engine runs, for the
+     * first 12 reports of an app start (and always with the readings check on), how often the car sent the revs, how
+     * often they changed, the gaps between them, how evenly this app's 20 Hz tick ran and how often Vetro sent its tach.
+     * Says where the steps come from: the car's rate, the app, or the cluster.
+     */
+    _tachTiming(now) {
+        const t = mono(), tt = this.tt || (this.tt = { ticks: [], sends: 0, reports: 0, from: t });
+        tt.ticks.push(t);
+        if (tt.ticks.length > 400) tt.ticks.splice(0, 100);
+        if (t - tt.from < 10000) return;
+        const from = tt.from; tt.from = t;
+        const sends = tt.sends; tt.sends = 0;
+        const rpm = this.car.data().rpm;
+        if (this.car.data().demo || !isNum(rpm) || rpm < 400) return;
+        if (tt.reports >= 12 && this.setting('readingsCheck') !== true) return;
+        tt.reports++;
+        const stats = (a) => {
+            if (a.length < 2) return '-';
+            const g = []; for (let i = 1; i < a.length; i++) g.push(a[i] - a[i - 1]);
+            const s = g.slice().sort((x, y) => x - y), avg = g.reduce((x, y) => x + y, 0) / g.length;
+            return 'avg ' + avg.toFixed(0) + ' ms, p90 ' + s[Math.floor(s.length * 0.9)].toFixed(0) + ', max ' + s[s.length - 1].toFixed(0);
+        };
+        const arr = (this.car.arrivals || []).filter((a) => a[0] >= from), secs = (t - from) / 1000;
+        const changes = arr.filter((a, i) => i > 0 && a[1] !== arr[i - 1][1]);
+        const ticks = tt.ticks.filter((x) => x >= from);
+        this.log.info('tach timing: revs from the car ' + (arr.length / secs).toFixed(1) + '/s (gaps ' + stats(arr.map((a) => a[0])) +
+            '), changed ' + (changes.length / secs).toFixed(1) + '/s; app tick ' + (ticks.length / secs).toFixed(1) + '/s (' + stats(ticks) +
+            '); Vetro tach sent ' + (sends / secs).toFixed(1) + '/s; at ' + Math.round(rpm) + ' rpm, response ' + this.setting('tachResponse'));
     }
 
     _smoothRpm(now) {
@@ -3907,6 +3960,7 @@ class HudApp {
             const rv = isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / (T[5] * 1000))) * 2000) / 2000 : 0;
             if (!force && rv === x.last) return;
             x.last = rv;
+            if (rv !== x.lastRv) { x.lastRv = rv; if (this.tt) this.tt.sends++; }
             x.c.uniform(x.ref, 'u_tach', [T[0] - w.x, T[1] - w.y, T[2], rv]);
         } else if (w.type === 'rdash') {
             // Vetro (tools/gen_vetro.py): the revs, the shift flash, the bars (on the right while the map is up), tyres,
