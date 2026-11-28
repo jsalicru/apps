@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "P3 Clusters",
   "description": "Redraws the instrument cluster: E46 M3, E36 (a 90s E36 M3 cluster), Sweep, Dyno (BMW-coloured readout tiles), Ribbon, Apex (a needle dash with a G-meter) or Vetro (an Italian GT dial under glass with the Waze map at its side), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-  "version": "0.29.6",
+  "version": "0.30.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "iconGlyph": "CLU",
@@ -297,19 +297,19 @@
     },
     {
       "key": "mapWindow",
-      "label": "Map window (Sweep)",
+      "label": "Map window",
       "type": "bool",
       "default": true
     },
     {
       "key": "gearGap",
-      "label": "Leave BMW's gear letter open (Sweep)",
+      "label": "Leave room for BMW's gear letter",
       "type": "bool",
       "default": true
     },
     {
       "key": "sweepColor",
-      "label": "Color (Sweep)",
+      "label": "Color",
       "type": "choice",
       "default": "silver",
       "reset": 1,
@@ -326,7 +326,7 @@
     },
     {
       "key": "revScale",
-      "label": "Rev scale (Sweep, Vetro)",
+      "label": "Rev scale",
       "type": "choice",
       "default": "even",
       "options": [
@@ -346,7 +346,7 @@
     },
     {
       "key": "sweepCenter",
-      "label": "Sweep without map: middle",
+      "label": "Middle of the dial (no map)",
       "type": "choice",
       "default": "speed",
       "options": [
@@ -366,7 +366,7 @@
     },
     {
       "key": "intakeBar",
-      "label": "Display intake temp instead of fuel gauge",
+      "label": "Intake temp instead of fuel",
       "type": "bool",
       "default": false
     },
@@ -378,13 +378,13 @@
     },
     {
       "key": "shiftFlash",
-      "label": "Flash revs at shift point (Sweep)",
+      "label": "Flash the revs at the shift point",
       "type": "bool",
       "default": true
     },
     {
       "key": "shiftLight",
-      "label": "Shift light, the tach flashes red (Apex, Vetro)",
+      "label": "Shift light (the tach flashes red)",
       "type": "bool",
       "default": true
     },
@@ -694,7 +694,7 @@
     },
     {
       "key": "redline",
-      "label": "Redline (shift light)",
+      "label": "Redline",
       "type": "number",
       "unit": "rpm",
       "default": 7200,
@@ -914,7 +914,7 @@
     },
     {
       "key": "nightDim",
-      "label": "Night colours",
+      "label": "Night colors",
       "type": "choice",
       "default": "auto",
       "options": [
@@ -933,20 +933,14 @@
       ]
     },
     {
-      "key": "smoothRevs",
-      "label": "Smoother revs (Apex, Sweep, Ribbon; test: the cluster's GPU works harder)",
-      "type": "bool",
-      "default": false
-    },
-    {
       "key": "backdrops",
-      "label": "Backgrounds (Apex; off: black)",
+      "label": "Backgrounds (off: black)",
       "type": "bool",
       "default": true
     },
     {
       "key": "apexBackdrop",
-      "label": "Background (Apex)",
+      "label": "Background",
       "type": "choice",
       "default": "red",
       "options": [
@@ -961,24 +955,8 @@
       ]
     },
     {
-      "key": "apexDial",
-      "label": "Dial (Apex): Classic, or New (the tach finishes and warm-up colours below; test, it made the cluster restart)",
-      "type": "choice",
-      "default": "classic",
-      "options": [
-        [
-          "classic",
-          "Classic"
-        ],
-        [
-          "new",
-          "New (test)"
-        ]
-      ]
-    },
-    {
       "key": "apexFont",
-      "label": "Type (Apex)",
+      "label": "Type",
       "type": "choice",
       "default": "sweep",
       "options": [
@@ -994,7 +972,7 @@
     },
     {
       "key": "tachStyle",
-      "label": "Tach finish (Apex)",
+      "label": "Tach finish",
       "type": "choice",
       "default": "segLayered",
       "options": [
@@ -1022,7 +1000,7 @@
     },
     {
       "key": "apexZones",
-      "label": "Red zone (Apex)",
+      "label": "Red zone",
       "type": "choice",
       "default": "warm",
       "options": [
@@ -1038,7 +1016,7 @@
     },
     {
       "key": "tachResponse",
-      "label": "Tach response (Apex)",
+      "label": "Tach response",
       "type": "choice",
       "default": "quick",
       "options": [
@@ -1052,13 +1030,13 @@
         ],
         [
           "smooth",
-          "Smooth (as BMW's)"
+          "Smooth (BMW's)"
         ]
       ]
     },
     {
       "key": "gearStyle",
-      "label": "Gear (Apex)",
+      "label": "Gear",
       "type": "choice",
       "default": "outline",
       "options": [
@@ -1074,7 +1052,7 @@
     },
     {
       "key": "gearSource",
-      "label": "Gear display (Apex)",
+      "label": "Gear display",
       "type": "choice",
       "default": "car",
       "options": [
@@ -1090,19 +1068,13 @@
     },
     {
       "key": "tachSpeed",
-      "label": "Speed in the tach (Apex)",
+      "label": "Speed in the tach",
       "type": "bool",
       "default": true
     },
     {
-      "key": "readingsCheck",
-      "label": "Readings check (Apex: readings a second on the status line)",
-      "type": "bool",
-      "default": false
-    },
-    {
       "key": "dialGlow",
-      "label": "Glow round the gear (Apex)",
+      "label": "Glow around the gear",
       "type": "choice",
       "default": "off",
       "options": [
@@ -1122,7 +1094,7 @@
     },
     {
       "key": "leftStyle",
-      "label": "Left side (Apex)",
+      "label": "Left side",
       "type": "choice",
       "default": "gauges",
       "options": [
@@ -1138,7 +1110,7 @@
     },
     {
       "key": "leftTop",
-      "label": "Left gauge, top (Apex)",
+      "label": "Left gauge, top",
       "type": "choice",
       "default": "boost",
       "options": [
@@ -1166,7 +1138,7 @@
     },
     {
       "key": "leftBottom",
-      "label": "Left gauge, bottom (Apex)",
+      "label": "Left gauge, bottom",
       "type": "choice",
       "default": "oil",
       "options": [
@@ -1194,7 +1166,7 @@
     },
     {
       "key": "gaugeFill",
-      "label": "Gauge fill (Apex, left side Gauges)",
+      "label": "Gauge fill",
       "type": "choice",
       "default": "striped",
       "options": [
@@ -1210,7 +1182,7 @@
     },
     {
       "key": "rightPanel",
-      "label": "Right side (Apex)",
+      "label": "Right side",
       "type": "choice",
       "default": "performance",
       "options": [
@@ -1230,7 +1202,7 @@
     },
     {
       "key": "vetroRight",
-      "label": "Right panel (Vetro)",
+      "label": "Right panel",
       "type": "choice",
       "default": "music",
       "options": [
@@ -1246,7 +1218,7 @@
     },
     {
       "key": "vetroDial",
-      "label": "Dial colour (Vetro)",
+      "label": "Dial color",
       "type": "choice",
       "default": "black",
       "options": [
@@ -1266,7 +1238,7 @@
     },
     {
       "key": "vetroRev",
-      "label": "Rev display (Vetro)",
+      "label": "Rev display",
       "type": "choice",
       "default": "sweep",
       "options": [
@@ -1286,13 +1258,13 @@
     },
     {
       "key": "vetroBright",
-      "label": "Brighter look (Vetro)",
+      "label": "Brighter look",
       "type": "bool",
       "default": false
     },
     {
       "key": "vetroPeak",
-      "label": "Peak boost (Vetro)",
+      "label": "Peak boost",
       "type": "bool",
       "default": true
     },

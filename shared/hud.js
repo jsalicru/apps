@@ -493,6 +493,8 @@ const unitName = (map, v) => map[v] || (Object.values(map).indexOf(v) >= 0 ? v :
 const PROGRAMS = { S_MINUS_PROGRAMM: 'S', M_MINUS_PROGRAMM: 'M', 1: 'S', 2: 'M' };
 const MODE_NAME = { comfort: 'Comfort', sport: 'Sport', eco: 'Eco Pro' };
 const FRESH_MS = 3000;
+// P3 Clusters 0.30.0 took these test / debug options off its page: what they are now in an app without them
+const FIXED_SETTINGS = { apexDial: 'classic', smoothRevs: true, readingsCheck: false, holiday: 'off' };
 const GLIDE = { boost: true, oilP: true };   // readings whose bars glide between readings (_glide)
 const GLIDE_MIN_MS = 60, GLIDE_MAX_MS = 600;
 const GLIDE_MAX = { rpm: 200 };
@@ -934,6 +936,8 @@ class HudApp {
         // "ribScale": not saved, the Ribbon's scale numbers to show: thousands on the bar, "c" while the camera dip is on
         if (key === 'ribScale') return String(this._barMax() / 1000) + (this._cameraOn() ? 'c' : '');
         const s = this.ctx.settings.item(key);
+        // settings an app no longer offers (P3 Clusters 0.30.0's cleanup): their value is fixed (FIXED_SETTINGS)
+        if (!s && key in FIXED_SETTINGS) return FIXED_SETTINGS[key];
         const v = this.ctx.settings.get(key);
         if (!s) return v;
         const ok = s.type === 'bool' ? typeof v === 'boolean'
