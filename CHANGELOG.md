@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.29.1 (Vetro):** the music panel rearranged: a bigger cover (256 px) at the top left with "Now Playing" and the artist beside it, the song on a line of its own under the cover, the progress under that. Everything ends by x 1820, so BMW's warning lights down the right edge (PARK) no longer sit on a long title.
+
 - **P3 Clusters 0.29.0 (Vetro):** **album art in the music panel.** The cover of what's playing comes from the head unit's own now-playing service (HmiMediaState's coverArt field, found by the album art probe: the picture itself, sent in pieces), is decoded in the app (a vendored pure-JS JPEG decoder) and shown left of the song and artist, with round corners; a dark placeholder with a note while a source sends none. The progress bar runs under both. No shader changes. The first few cover messages are logged, so the car's log shows what it sends.
 
 - **P3 Clusters 0.28.3:** takes back 0.28.2 (the cluster went black on load again); the same code as 0.27.1 / 0.28.1, the last that ran.
