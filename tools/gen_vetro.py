@@ -104,7 +104,7 @@ def build(fonts):
     # (jsalicru, Nov 28 2026) the album art left, the song and artist beside it, the progress under both
     # (Nov 28, 2nd go) bigger, the heading and the artist beside it, the song on a line of its own under it; everything
     # ends by x 1820, clear of BMW's warning lights down the right edge (PARK sat on a long title)
-    COV, COV_Y = 256, 104                                 # the cover's side and top
+    COV, COV_Y = 256, 144                                 # the cover's side and top
     TX = MX + COV + 26                                   # the column beside the cover
     NP_END = 1820
     MEDIA = [MX, COV_Y + COV + 150, NP_END - MX]
