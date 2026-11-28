@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.29.0 (Vetro):** **album art in the music panel.** The cover of what's playing comes from the head unit's own now-playing service (HmiMediaState's coverArt field, found by the album art probe: the picture itself, sent in pieces), is decoded in the app (a vendored pure-JS JPEG decoder) and shown left of the song and artist, with round corners; a dark placeholder with a note while a source sends none. The progress bar runs under both. No shader changes. The first few cover messages are logged, so the car's log shows what it sends.
+
 - **P3 Clusters 0.28.3:** takes back 0.28.2 (the cluster went black on load again); the same code as 0.27.1 / 0.28.1, the last that ran.
 
 - **P3 Clusters 0.28.1:** takes back 0.28.0, which turned the cluster black as soon as it loaded on the car; this is 0.27.1 again (the last version that ran). The clean right edge and the 60 fps needle come back one at a time once we know which one did it.

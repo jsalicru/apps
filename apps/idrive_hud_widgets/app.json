@@ -25,6 +25,8 @@
     "sensors.js",
     "waze.js",
     "art_probe.js",
+    "cover_art.js",
+    "jpeg_decoder.js",
     "badges.js",
     "screen.js",
     "runs.js",

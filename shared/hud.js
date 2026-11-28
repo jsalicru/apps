@@ -332,6 +332,7 @@ const calibration = require('./calibration');
 const Car = require('./kit/car');
 const Waze = require('./waze');
 const ArtProbe = require('./art_probe');
+const { CoverArt, placeholder: coverPlaceholder } = require('./cover_art');   // the album art (HmiMediaState coverArt), Vetro's music panel
 const usbCopy = require('./usb_copy');           // "Copy logs to USB stick": the logs and art-probe.txt to a stick          // where the head unit keeps album art (read-only discovery, art-probe.txt)
 const Screen = require('./screen');
 const badges = require('./badges');
@@ -356,7 +357,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -381,6 +382,7 @@ function mono() { const t = process.hrtime(); return t[0] * 1000 + t[1] / 1e6; }
 // is then made with "time" 1, which the renderer redraws every frame: try it on the car, it costs the GPU more
 const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true };
 const REV_W = 30;                // 1/s: the revs' follower (e36.Needle), a steady sweep trails by 2 / 30 s (67 ms)
+const COVER_STALE_MS = 2500;      // a cover older than the track change by this much isn't the new track's
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const LABEL_MS = 2000;           // a text that only changes with the settings: looked at every 2 s (labelRate)
 /** LABEL_MS for a text widget that can't change with the car's data (no tokens but {{u:...}} units, nothing that colours or
@@ -1032,12 +1034,14 @@ class HudApp {
         // The instance is HMI_CID (the front screen; HMI_FoMo_Left / _Right are the rear screens): asking for "1" in the
         // manifest made the app manager refuse the whole app (issues #17 to #20); app.json allows any instance ("*")
         // the album art probe on the cluster app only (Vetro's now playing)
+        this.cover = new CoverArt(this.log);   // the album art (cover_art.js), drawn by "cover" widgets
         this.artProbe = null;
         try { if (this.ctx.spec && this.ctx.spec.id === 'cluster_themes') this.artProbe = new ArtProbe(this.log, this.ctx.dataDir); } catch (e) { this.log.warn('art probe: ' + e); }
         extra[MEDIA_IF] = {
             $instance: MEDIA_INST,
             playerMetadata: (v) => this._mediaFeed('meta', v),
             trackProgress: (v) => this._mediaFeed('progress', v),
+            coverArt: (v) => { try { this.cover.feed(v); } catch (e) { this.log.warn('cover art: ' + e); } },
         };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // "Play demo": this.car becomes the show's stand-in (the car's own data unless the show plays)
@@ -2665,6 +2669,7 @@ class HudApp {
         } else if (w.type === 'gridlabels') this._paintGridLabels(x);
         else if (w.type === 'nav') this._navCreate(x);
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
+        else if (w.type === 'cover') this._coverPaint(x, true);
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));
@@ -3329,7 +3334,7 @@ class HudApp {
                 const rows = String(v.threeRowText).split(/[\r\n]+/).map(mediaText).filter(Boolean);
                 title = rows[0] || ''; artist = rows[1] || '';
             }
-            if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; }
+            if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; m.changed = Date.now(); }
             m.title = title; m.artist = artist;
             if (this.artProbe && title) try { this.artProbe.track(title, artist); } catch (e) { /* only a probe */ }
         } else {
@@ -3340,6 +3345,21 @@ class HudApp {
             if (e / k !== m.elapsed) m.moved = Date.now();
             m.elapsed = e / k; m.total = t / k; m.at = Date.now();
         }
+    }
+
+    /**
+     * A "cover" widget (Vetro's music panel): the album art (cover_art.js) at the widget's size with round corners
+     * ("radius", 10), or the placeholder while there's none. A picture that came before the track changed (more than
+     * COVER_STALE_MS) is not shown on the new one: some sources send no art at all.
+     */
+    _coverPaint(x, force) {
+        const w = x.w, m = this.media, c = this.cover;
+        const fresh = c.art && !(m && m.changed && c.art.at < m.changed - COVER_STALE_MS);
+        const key = fresh ? 'art' + c.version : 'none';
+        if (!force && key === x.last) return;
+        x.last = key;
+        const r = isNum(w.radius) ? w.radius : 10;
+        this._blitDiff(x, (fresh && c.image(w.w, w.h, r)) || coverPlaceholder(w.w, w.h, r));
     }
 
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */
@@ -3494,6 +3514,7 @@ class HudApp {
             x.c.uniform(x.ref, 'u_xs', g.xs, { type: 'vec4' });
             x.c.uniform(x.ref, 'u_n', [g.n]);
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
+        else if (w.type === 'cover') this._coverPaint(x, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
             // with a "rate": looked at once per rate, on its own clock, painted only when it changed (a slow text that never

@@ -86,6 +86,7 @@ const raw = (k, v) => Math.round((v - SCALE[k][1]) / SCALE[k][0]);
 let mode = 'demo', manual = {}, drive = null;
 // the drive mode buttons, sent once a second as the car does on change (wire numbers: 1 Sport, 4 Comfort, 7 Eco Pro)
 setInterval(() => { if (drive !== null) hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: drive }); }, 1000);
+let lastCover = null, coverSeq = 0;      // the bench's album art (mediaCover)
 setInterval(() => {
     if (mode !== 'manual') return;
     const v = manual, num = (k, d) => (typeof v[k] === 'number' && isFinite(v[k]) ? v[k] : d);
@@ -116,6 +117,18 @@ setInterval(() => {
             firstLineType: 'TITLE', secondLineText: String(manual.mediaArtist || ''), secondLineType: 'ARTIST', threeRowText: '' });
         hu.feed(MS, 'trackProgress', { sink: 'FRONT', menuEntry: 1, trackId: 7, elapsed: Math.round(num('mediaElapsed', 0) * 1000),
             total: Math.round(num('mediaTotal', 0) * 1000), hasProgress: true, isSeekable: true });
+        // the album art (field coverArt), once per picture, when the POST carries `mediaCover` (a JPEG file's path): sent in
+        // 3 pieces at their offsets, as a big picture comes from the head unit
+        if (typeof manual.mediaCover === 'string' && manual.mediaCover !== lastCover) {
+            lastCover = manual.mediaCover;
+            let jpg = null;
+            try { jpg = require('fs').readFileSync(manual.mediaCover); } catch (e) { /* none */ }
+            const id = ++coverSeq, total = jpg ? jpg.length : 0, step = Math.ceil(total / 3) || 1;
+            if (!jpg) hu.feed(MS, 'coverArt', { sink: 'FRONT', menuEntry: 1, trackId: 7, coverArt: [], coverArtId: id, totalSize: 0, offset: 0 });
+            for (let off = 0; jpg && off < total; off += step) {
+                hu.feed(MS, 'coverArt', { sink: 'FRONT', menuEntry: 1, trackId: 7, coverArt: Array.from(jpg.slice(off, off + step)), coverArtId: id, totalSize: total, offset: off });
+            }
+        }
     }
     // tyres (TPMS, the fields the car answers a read with): pressure in 0.1 bar, temperature raw - 40 C; the rear pair a notch higher
     const tp = Math.round(num('tyreP', 2.3) * 10), tt = Math.round(num('tyreT', 24) + 40);
