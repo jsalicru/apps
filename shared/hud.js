@@ -3398,6 +3398,11 @@ class HudApp {
         const fresh = c.art && !(m && m.changed && c.art.at < m.changed - COVER_STALE_MS);
         const key = fresh ? 'art' + c.version : 'none';
         if (!force && key === x.last) return;
+        // why the placeholder (0.29.3, art missing on the car after 0.29.2): logged each time it takes the art's place
+        if (key === 'none' && (this.coverWhyN = (this.coverWhyN || 0) + 1) <= 20) {
+            this.log.info('cover art: placeholder shown - ' + (!c.art ? 'no picture (' + (c.lastNote || 'folder not looked at yet') + ')'
+                : 'the picture (' + c.art.id + ') is ' + Math.round((m.changed - c.art.at) / 1000) + ' s older than the track change'));
+        }
         x.last = key;
         const r = isNum(w.radius) ? w.radius : 10;
         this._blitDiff(x, (fresh && c.image(w.w, w.h, r)) || coverPlaceholder(w.w, w.h, r));
