@@ -11,11 +11,15 @@
 const fs = require('fs');
 const path = require('path');
 const decodeJpeg = require('./jpeg_decoder');
+const decodePng = require('./png_decoder');
 
 // The head unit's own copies of the art it shows (car logs Nov 28 2026: coverArt notifications came with 0 bytes, while
 // cover_MGU_MediaEngineWifi_4.jpg was written here for the phone's song, -rwxr-xr-x). Read as a second source.
 const COVER_DIRS = ['/var/cache/mediaramdisk/covers', '/tmp/mediaramdisk_hu/covers'];
 const POLL_MS = 1500;
+const MEDIA_ROOT = '/var/cache/mediaramdisk';
+const MEDIA_DEPTH = 5, MEDIA_ENTRIES = 1500, MIN_BYTES = 1500;
+const SKIP_NAME = /\.(db|db-journal|db-wal|db-shm|json|txt|log|xml|ini|conf|dummy|lock|pid|sock)$|^shutdown/i;
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const LOG_FIRST = 6;
@@ -68,6 +72,15 @@ class CoverArt {
     }
 
     _decode(id, buf) {
+        if (buf[0] === 0x89 && buf[1] === 0x50) {
+            const t1 = Date.now();
+            let png;
+            try { png = decodePng(buf); } catch (e) { this.log.warn('cover art: could not decode PNG (' + e.message + ')'); return; }
+            this.art = { id, w: png.width, h: png.height, rgba: png.data, at: Date.now() };
+            this.version++;
+            this.log.info('cover art: ' + png.width + 'x' + png.height + ' PNG, ' + buf.length + ' bytes, decoded in ' + (Date.now() - t1) + ' ms');
+            return;
+        }
         if (!(buf[0] === 0xff && buf[1] === 0xd8)) {
             this.log.warn('cover art: not a JPEG (starts ' + buf.slice(0, 8).toString('hex') + '), not shown');
             return;
@@ -105,37 +118,102 @@ class CoverArt {
         this.log.info('cover art (folder): ' + msg);
     }
 
+    /**
+     * The newest picture in the head unit's media RAM disk (jsalicru, Nov 28 2026: the art showed for Spotify on the
+     * phone, kept in covers/, but not for the head unit's own Spotify app, which keeps its files in spotify/). The covers
+     * folder is looked at every time; the whole disk (every source's folder: spotify, sxmapp, online, external, cdda)
+     * every other time, at most MEDIA_ENTRIES files MEDIA_DEPTH deep. A picture is told by its first bytes (JPEG or
+     * PNG), whatever its name. It counts as the playing track's when it was written after the track changed (its time
+     * is the file's), so an old one left from another source shows the placeholder instead of the wrong cover.
+     */
     async _pollFiles() {
-        let dir = null, list = null, err = '';
+        this.polls = (this.polls || 0) + 1;
+        const files = [];
+        const st = (f) => new Promise((res) => fs.stat(f, (e, s) => res(e ? null : s)));
+        const ls = (d) => new Promise((res) => fs.readdir(d, (e, l) => res(e ? { err: e.code } : { list: l })));
+        let coversErr = '';
         for (const d of COVER_DIRS) {
-            try { list = await new Promise((res, rej) => fs.readdir(d, (e, l) => e ? rej(e) : res(l))); dir = d; break; }
-            catch (e) { err = err || (d + ': ' + e.code); }
+            const r = await ls(d);
+            if (r.err) { coversErr = coversErr || (d + ': ' + r.err); continue; }
+            for (const f of r.list) { const s2 = await st(path.join(d, f)); if (s2 && s2.isFile()) files.push({ p: path.join(d, f), t: s2.mtime.getTime(), size: s2.size }); }
+            coversErr = '';
+            break;
         }
-        if (!dir) { this._fileNote('not readable (' + err + ')'); return; }
+        if (this.polls % 2 === 0) {
+            let n = 0;
+            const unread = [];
+            const walk = async (d, depth) => {
+                if (depth > MEDIA_DEPTH || n >= MEDIA_ENTRIES) return;
+                const r = await ls(d);
+                if (r.err) { if (unread.length < 6) unread.push(d.replace(MEDIA_ROOT, '') + ' ' + r.err); return; }
+                for (const f of r.list) {
+                    if (++n > MEDIA_ENTRIES) return;
+                    const p = path.join(d, f);
+                    if (COVER_DIRS.indexOf(p) >= 0 || SKIP_NAME.test(f)) continue;
+                    const s2 = await st(p);
+                    if (!s2) continue;
+                    if (s2.isDirectory()) await walk(p, depth + 1);
+                    else if (s2.isFile() && s2.size >= MIN_BYTES && s2.size <= MAX_BYTES) files.push({ p, t: s2.mtime.getTime(), size: s2.size });
+                }
+            };
+            await walk(MEDIA_ROOT, 1);
+            this.walked = { at: Date.now(), n, unread };
+            this.walkFiles = files.filter((f) => COVER_DIRS.every((c) => f.p.indexOf(c + '/') !== 0));
+        } else if (this.walkFiles) {
+            for (const f of this.walkFiles) files.push(f);      // the last walk's, re-checked below when picked
+        }
+        files.sort((x, y) => y.t - x.t);
+        // the newest few that are pictures (first bytes)
         let best = null;
-        for (const f of list) {
-            if (!/\.(jpe?g)$/i.test(f)) continue;
-            try {
-                const st = await new Promise((res, rej) => fs.stat(path.join(dir, f), (e, s) => e ? rej(e) : res(s)));
-                if (st.isFile() && st.size > 0 && (!best || st.mtime.getTime() > best.t)) best = { f, t: st.mtime.getTime(), size: st.size };
-            } catch (e) { /* gone meanwhile */ }
+        for (const f of files.slice(0, 6)) {
+            const kind = await this._kind(f.p);
+            f.kind = kind;
+            if (kind) { best = f; break; }
         }
+        this._listOnTrack(files);
         if (!best) {
-            this._fileNote('empty');
+            this._fileNote(coversErr ? 'covers not readable (' + coversErr + '), no picture elsewhere' : 'no picture in the media folders');
             if (this.art && this.art.file) { this.art = null; this.version++; }
             this.fileKey = null;
             return;
         }
-        const key = best.f + ':' + best.size + ':' + best.t;
-        if (key === this.fileKey) { if (this.art && this.art.file) this.art.at = Date.now(); return; }
-        if (best.size > MAX_BYTES) { this._fileNote(best.f + ' too big'); return; }
+        const key = best.p + ':' + best.size + ':' + best.t;
+        if (key === this.fileKey) return;
         let buf;
-        try { buf = await new Promise((res, rej) => fs.readFile(path.join(dir, best.f), (e, b) => e ? rej(e) : res(b))); }
-        catch (e) { this._fileNote(best.f + ' not readable (' + e.code + ')'); return; }
+        try { buf = await new Promise((res, rej) => fs.readFile(best.p, (e, b) => e ? rej(e) : res(b))); }
+        catch (e) { this._fileNote(best.p + ' not readable (' + e.code + ')'); return; }
         this.fileKey = key;
-        this._fileNote('reading ' + dir + '/' + best.f);
+        this._fileNote('reading ' + best.p + ' (' + best.kind + ', ' + best.size + ' bytes)');
         this._decode('file:' + key, buf);
-        if (this.art && this.art.id === 'file:' + key) this.art.file = true;
+        if (this.art && this.art.id === 'file:' + key) { this.art.file = true; this.art.at = best.t; this.art.path = best.p; }
+    }
+
+    /** 'jpeg' / 'png' by a file's first bytes, else null (cached per name, size and time). */
+    async _kind(p) {
+        this.kinds = this.kinds || {};
+        const fd = await new Promise((res) => fs.open(p, 'r', (e, d) => res(e ? null : d)));
+        if (fd === null) return null;
+        const b = Buffer.alloc(8);
+        await new Promise((res) => fs.read(fd, b, 0, 8, 0, () => res()));
+        fs.close(fd, () => {});
+        if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
+        if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+        return null;
+    }
+
+    /** Once a track (and up to 12 times an app start): the newest files in the media folders, for the log. */
+    track(title) {
+        if (!title || title === this.trackTitle) return;
+        this.trackTitle = title; this.trackAt = Date.now(); this.trackListed = false;
+    }
+
+    _listOnTrack(files) {
+        if (this.trackListed || !this.trackAt || Date.now() - this.trackAt < 4000 || !this.walked || this.walked.at < this.trackAt) return;
+        this.trackListed = true;
+        if ((this.listed = (this.listed || 0) + 1) > 12) return;
+        const now = Date.now();
+        this.log.info('cover art (folder): new track; ' + this.walked.n + ' entries looked at' + (this.walked.unread.length ? ', not readable: ' + this.walked.unread.join(', ') : '') +
+            '; newest: ' + files.slice(0, 8).map((f) => f.p.replace(MEDIA_ROOT + '/', '') + ' ' + f.size + ' B ' + Math.round((now - f.t) / 1000) + ' s ago' + (f.kind ? ' ' + f.kind : '')).join(' | '));
     }
 
     /** Forget the picture (the track changed and no new one came). */
