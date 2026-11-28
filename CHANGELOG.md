@@ -4,7 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
-- **P3 Clusters 0.28.2 (Vetro):** the cleaner right side from 0.28.0 on its own (no needle change): no frame lines down the right end or along the top, the glass fading out toward them, the red foot line ending before the corner, and the map out to the panel's end with soft, feathered edges.
+- **P3 Clusters 0.28.3:** takes back 0.28.2 (the cluster went black on load again); the same code as 0.27.1 / 0.28.1, the last that ran.
 
 - **P3 Clusters 0.28.1:** takes back 0.28.0, which turned the cluster black as soon as it loaded on the car; this is 0.27.1 again (the last version that ran). The clean right edge and the 60 fps needle come back one at a time once we know which one did it.
 
