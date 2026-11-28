@@ -8,7 +8,14 @@
  * head unit's own copy for the phone was cover_MGU_MediaEngineWifi_8.jpg, 37 KB); decoded here with the vendored
  * jpeg-js, then cut square (the middle), scaled to the widget and given round corners. Node 8 (the car's).
  */
+const fs = require('fs');
+const path = require('path');
 const decodeJpeg = require('./jpeg_decoder');
+
+// The head unit's own copies of the art it shows (car logs Nov 28 2026: coverArt notifications came with 0 bytes, while
+// cover_MGU_MediaEngineWifi_4.jpg was written here for the phone's song, -rwxr-xr-x). Read as a second source.
+const COVER_DIRS = ['/var/cache/mediaramdisk/covers', '/tmp/mediaramdisk_hu/covers'];
+const POLL_MS = 1500;
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const LOG_FIRST = 6;
@@ -43,7 +50,7 @@ class CoverArt {
         }
         if (!total || !b || !b.length) {
             // no picture for this track
-            if (this.art) { this.art = null; this.version++; }
+            if (this.art && !this.art.file) { this.art = null; this.version++; }
             this.part = null;
             return;
         }
@@ -76,6 +83,59 @@ class CoverArt {
         this.art = { id, w: img.width, h: img.height, rgba: img.data, at: Date.now() };
         this.version++;
         this.log.info('cover art: ' + img.width + 'x' + img.height + ' JPEG, ' + buf.length + ' bytes, decoded in ' + (Date.now() - t0) + ' ms');
+    }
+
+    /**
+     * Watch the head unit's covers folder: the newest picture there is the one it shows. Read when it changes (name,
+     * size, time); while it stays, the shown picture counts as current (art.at). Logs once how the folder reads.
+     */
+    watchFiles(active) {
+        if (this.fileTimer) return;
+        this.fileTimer = setInterval(() => {
+            if (this.fileBusy || (active && !active())) return;
+            this.fileBusy = true;
+            this._pollFiles().catch((e) => this._fileNote('error ' + e.message)).then(() => { this.fileBusy = false; });
+        }, POLL_MS);
+        if (this.fileTimer.unref) this.fileTimer.unref();
+    }
+
+    _fileNote(msg) {
+        if (msg === this.lastNote) return;
+        this.lastNote = msg;
+        this.log.info('cover art (folder): ' + msg);
+    }
+
+    async _pollFiles() {
+        let dir = null, list = null, err = '';
+        for (const d of COVER_DIRS) {
+            try { list = await new Promise((res, rej) => fs.readdir(d, (e, l) => e ? rej(e) : res(l))); dir = d; break; }
+            catch (e) { err = err || (d + ': ' + e.code); }
+        }
+        if (!dir) { this._fileNote('not readable (' + err + ')'); return; }
+        let best = null;
+        for (const f of list) {
+            if (!/\.(jpe?g)$/i.test(f)) continue;
+            try {
+                const st = await new Promise((res, rej) => fs.stat(path.join(dir, f), (e, s) => e ? rej(e) : res(s)));
+                if (st.isFile() && st.size > 0 && (!best || st.mtime.getTime() > best.t)) best = { f, t: st.mtime.getTime(), size: st.size };
+            } catch (e) { /* gone meanwhile */ }
+        }
+        if (!best) {
+            this._fileNote('empty');
+            if (this.art && this.art.file) { this.art = null; this.version++; }
+            this.fileKey = null;
+            return;
+        }
+        const key = best.f + ':' + best.size + ':' + best.t;
+        if (key === this.fileKey) { if (this.art && this.art.file) this.art.at = Date.now(); return; }
+        if (best.size > MAX_BYTES) { this._fileNote(best.f + ' too big'); return; }
+        let buf;
+        try { buf = await new Promise((res, rej) => fs.readFile(path.join(dir, best.f), (e, b) => e ? rej(e) : res(b))); }
+        catch (e) { this._fileNote(best.f + ' not readable (' + e.code + ')'); return; }
+        this.fileKey = key;
+        this._fileNote('reading ' + dir + '/' + best.f);
+        this._decode('file:' + key, buf);
+        if (this.art && this.art.id === 'file:' + key) this.art.file = true;
     }
 
     /** Forget the picture (the track changed and no new one came). */

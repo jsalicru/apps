@@ -1036,6 +1036,7 @@ class HudApp {
         // the album art probe on the cluster app only (Vetro's now playing)
         this.cover = new CoverArt(this.log);   // the album art (cover_art.js), drawn by "cover" widgets
         this.artProbe = null;
+        try { if (this.ctx.spec && this.ctx.spec.id === 'cluster_themes') this.cover.watchFiles(() => this._mediaOn()); } catch (e) { this.log.warn('cover art: ' + e); }
         try { if (this.ctx.spec && this.ctx.spec.id === 'cluster_themes') this.artProbe = new ArtProbe(this.log, this.ctx.dataDir); } catch (e) { this.log.warn('art probe: ' + e); }
         extra[MEDIA_IF] = {
             $instance: MEDIA_INST,

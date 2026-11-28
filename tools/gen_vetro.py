@@ -107,7 +107,7 @@ def build(fonts):
     COV, COV_Y = 256, 104                                 # the cover's side and top
     TX = MX + COV + 26                                   # the column beside the cover
     NP_END = 1820
-    MEDIA = [MX, COV_Y + COV + 120, NP_END - MX]
+    MEDIA = [MX, COV_Y + COV + 150, NP_END - MX]
     # bars' boxes: right ends on a curve round the dial, so the stack leans with it
     bars, rows_y = [], [ROW_Y + i * ROW_DY for i in range(4)]
     # (jsalicru, Nov 28 2026) their right ends follow the curve of the panel's right edge round the dial: LCURVE_GAP px
@@ -229,12 +229,12 @@ def build(fonts):
     tg = 'vetroRight=music&!mapUp'
     widgets.append({'id': 'np_cover', 'type': 'cover', 'class': 'content', 'z': 5, 'x': MX, 'y': COV_Y, 'w': COV, 'h': COV,
                     'radius': 12, 'own': True, 'toggle': tg})
-    TW = NP_END - TX
-    text('np_artist', TX, COV_Y + 96, TW, '{{mediaArtist}}', 'vt_artist', 'dim', 'left', toggle=tg, showWhen='media', ellipsis=True)
-    text('np_title', MX, COV_Y + COV + 64, NP_END - MX, '{{mediaTitle}}', 'v_title', 'fg', 'left', toggle=tg, showWhen='media', ellipsis=True)
+    # under the cover, full width: the artist, then the song under it (jsalicru, Nov 28 2026)
+    text('np_artist', MX, COV_Y + COV + 50, NP_END - MX, '{{mediaArtist}}', 'vt_artist', 'dim', 'left', toggle=tg, showWhen='media', ellipsis=True)
+    text('np_title', MX, COV_Y + COV + 98, NP_END - MX, '{{mediaTitle}}', 'v_title', 'fg', 'left', toggle=tg, showWhen='media', ellipsis=True)
     text('np_at', MX, MEDIA[1] + 42, 120, '{{mediaElapsed}}', 'vt_time', 'dim', 'left', toggle=tg, showWhen='media')
     text('np_left', NP_END, MEDIA[1] + 42, 120, '{{mediaLeft}}', 'vt_time', 'dim', 'right', toggle=tg, showWhen='media')
-    text('np_none', MX, COV_Y + COV + 64, NP_END - MX, 'Nothing playing', 'vt_head', 'dim', 'left', toggle=tg, showWhen='!media')
+    text('np_none', MX, COV_Y + COV + 50, NP_END - MX, 'Nothing playing', 'vt_head', 'dim', 'left', toggle=tg, showWhen='!media')
 
     # --- the strip: covered, nothing in it; BMW's gear and programme area (x 1214 to 1525 on the G80) left clear, as this
     #     repo's other themes (jsbaughman's 1380 / 1460 gave the M3 black boxes) ------------------------------------------------
