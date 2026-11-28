@@ -493,6 +493,8 @@ const unitName = (map, v) => map[v] || (Object.values(map).indexOf(v) >= 0 ? v :
 const PROGRAMS = { S_MINUS_PROGRAMM: 'S', M_MINUS_PROGRAMM: 'M', 1: 'S', 2: 'M' };
 const MODE_NAME = { comfort: 'Comfort', sport: 'Sport', eco: 'Eco Pro' };
 const FRESH_MS = 3000;
+const GLIDE = { boost: true, oilP: true };   // readings whose bars glide between readings (_glide)
+const GLIDE_MIN_MS = 60, GLIDE_MAX_MS = 600;
 const TZ_AUTO = -9999;           // the "timeZone" setting's Automatic: the head unit's own time zone
 // A plug-in hybrid's high-voltage battery charge: read-only UDS 22 DDBC from its battery unit (SME, 0x07), 0.1 %.
 // The read Redline 2.0 and eDrive use (cauliflowermossgrape/idrive7-apps, MIT; apps/redline/electrical.js).
@@ -2021,6 +2023,23 @@ class HudApp {
             out[m] = this.gEnv[((n % G_SECTORS) + G_SECTORS) % G_SECTORS];
         }
         return out;
+    }
+
+    /**
+     * A reading shown moving smoothly (jsalicru, Nov 28 2026: boost and oil pressure jumped): when the reading changes,
+     * the shown value runs in a straight line from where it is to the new one over the time the last reading took to
+     * come (60 to 600 ms), so it arrives about when the next one is due; one reading of lag at most.
+     */
+    _glide(name, v, now) {
+        const g = this.glides || (this.glides = {});
+        let s = g[name];
+        const at = (z) => (z.dur > 0 ? z.from + (z.to - z.from) * Math.min(1, (now - z.t0) / z.dur) : z.to);
+        if (!s || now - s.changed > 5000) s = g[name] = { from: v, to: v, t0: now, dur: 0, changed: now };
+        else if (v !== s.to) {
+            const dur = Math.min(GLIDE_MAX_MS, Math.max(GLIDE_MIN_MS, now - s.changed));
+            s = g[name] = { from: at(s), to: v, t0: now, dur, changed: now };
+        }
+        return at(s);
     }
 
     _raw(name) {
@@ -3898,7 +3917,13 @@ class HudApp {
             const mapOn = !!(w.hole && this.setting('mapUp') === true);
             const bars = (mapOn && w.mapBars ? w.mapBars.map((m) => Object.assign({}, w.bars[m.of], { x: m.x, y: m.y, w: m.w })) : (w.bars || []))
                 .slice(0, 4).map((b) => this._vetroBar(b));
-            const bv = bars.map((b) => { const v = this._raw(b.signal); return isNum(v) ? q((v - b.min) / (b.max - b.min)) + 2 * this._zoneOf(b, v) : 0; });
+            // boost and oil pressure come in steps (a few readings a second): their fills glide between readings (_glide)
+            const bv = bars.map((b) => {
+                const v = this._raw(b.signal);
+                if (!isNum(v)) return 0;
+                const f = GLIDE[b.signal] ? this._glide(b.signal, v, now) : v;
+                return q((f - b.min) / (b.max - b.min)) + 2 * this._zoneOf(b, v);
+            });
             const low = isNum(w.tyreLow) ? w.tyreLow : 33;
             const ts = ['FL', 'FR', 'RL', 'RR'].map((k) => { const v = this._tyre('p', k); return isNum(v) ? (Math.round(v * 14.5038) < low ? 2 : 1) : 0; });
             const fuel = this._raw('fuel'), rng = this._raw('range');
