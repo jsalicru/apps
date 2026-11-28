@@ -76,10 +76,18 @@ class ArtProbe {
             let size = -1;
             try { size = fs.statSync(CATALOG).size; } catch (e) { this._note('catalog not readable (' + e.code + ')'); return resolve(); }
             const hits = [], media = [];
+            // (Nov 28 2026) also: every catalog name about engine speed (a faster rpm than CDS statusEngineSpeed2?) and
+            // about ethanol / flex fuel, each with the interface it sits in (the last interface name seen before it)
+            const rpmNames = {}, ethNames = {};
+            let iface = '';
             let tail = '', read = 0, done = false;
             const finish = (why) => {
                 if (done) return; done = true;
                 this._note('catalog: ' + size + ' bytes, ' + read + ' read, ' + hits.length + ' snippets about art / cover / image, ' + media.length + ' about HmiMediaState' + (why ? ' (' + why + ')' : ''));
+                const list = (o) => Object.keys(o).map((k) => k + '   (in ' + (o[k] || '?') + ')').join('\n') || '(none)';
+                this._note('catalog: ' + Object.keys(rpmNames).length + ' names about engine speed, ' + Object.keys(ethNames).length + ' about ethanol / flex fuel');
+                this._write('--- catalog names about engine speed / rpm ---\n' + list(rpmNames));
+                this._write('--- catalog names about ethanol / flex fuel / fuel quality ---\n' + list(ethNames));
                 this._write('--- catalog snippets mentioning HmiMediaState ---\n' + (media.join('\n') || '(none)'));
                 this._write('--- catalog snippets mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
                 resolve();
@@ -91,6 +99,14 @@ class ArtProbe {
                 const txt = tail + chunk;
                 const take = (re, out) => { re.lastIndex = 0; let m; while ((m = re.exec(txt)) && out.length < CAT_MAX) out.push(txt.slice(Math.max(0, m.index - 80), m.index + 120).replace(/\s+/g, ' ')); };
                 take(/hmimediastate/gi, media);
+                const nm = /"([A-Za-z][\w.]{2,120})":\{"(events|fields|methods|dataRef|members|eventId|getter|items)"|"name":"([A-Za-z]\w{2,80})"/g;
+                let m;
+                while ((m = nm.exec(txt))) {
+                    const k = m[1] || m[3];
+                    if (m[2] === 'events' || m[2] === 'fields' || m[2] === 'methods') { iface = k; continue; }
+                    if (/enginespeed|\brpm|rpm\b|Rpm|RPM|drehzahl|crankshaft/i.test(k) && Object.keys(rpmNames).length < 120 && !(k in rpmNames)) rpmNames[k] = iface;
+                    if (/ethanol|flex.?fuel|alcohol|e85|fuelquality|fuelgrade|fueltype|fuelsort|kraftstoffsorte/i.test(k) && Object.keys(ethNames).length < 120 && !(k in ethNames)) ethNames[k] = iface;
+                }
                 take(/cover|artwork|albumart|album_art|thumbnail|coverart/gi, hits);
                 tail = chunk.slice(-200);
                 if (read > CAT_READ_MAX) { st.destroy(); finish('stopped at ' + CAT_READ_MAX + ' bytes'); }
