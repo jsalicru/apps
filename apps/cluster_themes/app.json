@@ -23,6 +23,7 @@
     "page.js",
     "waze.js",
     "art_probe.js",
+    "usb_copy.js",
     "previews.js",
     "sensors.js",
     "badges.js",
@@ -1540,6 +1541,12 @@
       "label": "BMW lettering on the badge",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "copyLogsUsb",
+      "label": "Copy logs to USB stick",
+      "type": "bool",
+      "default": false
     },
     {
       "key": "demo",

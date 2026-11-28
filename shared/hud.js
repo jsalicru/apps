@@ -331,7 +331,8 @@ const shaders = require('./shaders');
 const calibration = require('./calibration');
 const Car = require('./kit/car');
 const Waze = require('./waze');
-const ArtProbe = require('./art_probe');          // where the head unit keeps album art (read-only discovery, art-probe.txt)
+const ArtProbe = require('./art_probe');
+const usbCopy = require('./usb_copy');           // "Copy logs to USB stick": the logs and art-probe.txt to a stick          // where the head unit keeps album art (read-only discovery, art-probe.txt)
 const Screen = require('./screen');
 const badges = require('./badges');
 const Runs = require('./runs');
@@ -718,7 +719,19 @@ class HudApp {
         this.slotBumps = {};             // { slot id: sensor id }: a hot temperature shown there for now (smart_temps.js)
         this._setupVehicleData();
         this.layouts.onChange(() => this._rebuild());
-        ctx.settings.onChange((key) => {
+        ctx.settings.onChange((key, value) => {
+            // "Copy logs to USB stick" (jsalicru, Nov 28 2026): a one-shot, it copies and switches itself off; the result on
+            // the status line for two minutes. Nothing to redraw
+            if (key === 'copyLogsUsb') {
+                if (value === true) {
+                    let msg;
+                    try { msg = usbCopy.copyLogs(this.ctx.dataDir, this.log); } catch (e) { msg = 'USB copy failed: ' + e; this.log.warn(msg); }
+                    this.usbNote = { text: msg, until: Date.now() + 120000 };
+                    setImmediate(() => ctx.settings.set('copyLogsUsb', false));
+                }
+                this._status();
+                return;
+            }
             // a theme or layout picked anywhere (the page asks first, the kit's All settings list doesn't): no longer stepping aside
             if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
@@ -1627,7 +1640,8 @@ class HudApp {
     _status() {
         // the Waze map's state rides along while that setting is on (and redraws the page's Map tab when it changes)
         const s = this.statusText() + (this.waze && this.setting('mapInTheme') === true ? '; Waze: ' + this.waze.info().text : '')
-            + (this.setting('readingsCheck') === true && this.rates ? '; readings a second: ' + this.rates : '');
+            + (this.setting('readingsCheck') === true && this.rates ? '; readings a second: ' + this.rates : '')
+            + (this.usbNote && Date.now() < this.usbNote.until ? '; ' + this.usbNote.text : '');
         const d = this.modeDiagLines().join('\n');
         if (s === this.lastStatus && d === this.lastDiag) return;
         this.lastStatus = s; this.lastDiag = d;
