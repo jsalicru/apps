@@ -3991,9 +3991,14 @@ void main() {
     }
     // --- the bars (in the left panel; two under the car while the map shows): recessed tracks (an inset shadow along their top and left, a light lip along the foot and the
     //     right end), a crisp light fill from the left, a blue start, a small red mark at the end
+    // the five bars in a local array first (0.27.1: 0.26 picked them with "i < 4 ? u_bars[i] : fuel", whose unrolled
+    // fifth pass reads u_bars[4], past the array: a GPU may take the whole cluster down for that), every index in range
+    vec4 BS[5];
+    BS[0] = u_bars[0]; BS[1] = u_bars[1]; BS[2] = u_bars[2]; BS[3] = u_bars[3];
+    BS[4] = vec4(F.x, F.y, F.z, F.w + 4.0 * lowF);       // the fifth: the fuel (amber: band 2)
     for (int i = 0; i < 5; i++) {
-        vec4 B = i < 4 ? u_bars[i] : vec4(F.x, F.y, F.z, F.w + 4.0 * lowF);     // the fifth: the fuel (amber: band 2)
-        if (i == 4 && F.z < 1.0) continue;
+        vec4 B = BS[i];
+        if (B.z < 1.0) continue;
         // the value's whole part above 1 carries its band (jsalicru, Sweep's colours): 2 cold (blue), 4 warm (orange), 6 hot (red)
         float zn = floor(B.w * 0.5);
         B.w -= zn * 2.0;
