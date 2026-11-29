@@ -253,14 +253,17 @@ def build(fonts):
                     'own': True, 'toggle': tg, 'conn': 3, 'center': [CX, CY], 'arcs': [
                         {'signal': 'oil', 'min': 50, 'max': 150, 'r': EDGE_R, 'width': EDGE_W, 'a0': -36, 'a1': 20, 'from': 'a1',
                          'color': [255, 150, 60], 'ticks': 4, 'mark': [-36, -32], 'zones': ZONES['oil']}]})
-    widgets.append({'id': 'ml_fuelr', 'type': 'rings', 'class': 'content', 'z': 5, 'x': 982, 'y': 506, 'w': 286, 'h': 214,
-                    'own': True, 'toggle': tg, 'conn': 3, 'center': [CX, CY], 'arcs': [
-                        {'signal': 'fuel', 'min': 0, 'max': 1, 'r': EDGE_R, 'width': EDGE_W, 'a0': 30, 'a1': 84, 'from': 'a1',
-                         'color': [150, 190, 255], 'ticks': 4, 'mark': [80, 84], 'lowRange': FUEL_LOW}]})
-    widgets.append({'id': 'ml_boost', 'type': 'rings', 'class': 'content', 'z': 5, 'x': 765, 'y': 175, 'w': 350, 'h': 390,
-                    'own': True, 'toggle': tg + '&showBoost', 'conn': 3, 'center': [CX, CY], 'arcs': [
-                        {'signal': 'boost', 'min': 0, 'max': 2.068, 'r': RING_R, 'width': RING_W, 'a0': BOOST_A[0], 'a1': BOOST_A[1],
-                         'from': 'a0', 'color': [255, 180, 40], 'ticks': 6, 'peak': True}]})
+    # the fuel and the boost each in two boxes that don't overlap (the same arc in both, each painting its own part):
+    # far less empty layer than one box round the whole arc (pixel memory; jsalicru: save the memory)
+    FUEL_ARC = {'signal': 'fuel', 'min': 0, 'max': 1, 'r': EDGE_R, 'width': EDGE_W, 'a0': 30, 'a1': 84, 'from': 'a1',
+                'color': [150, 190, 255], 'ticks': 4, 'mark': [80, 84], 'lowRange': FUEL_LOW}
+    BOOST_ARC = {'signal': 'boost', 'min': 0, 'max': 2.068, 'r': RING_R, 'width': RING_W, 'a0': BOOST_A[0], 'a1': BOOST_A[1],
+                 'from': 'a0', 'color': [255, 180, 40], 'ticks': 6, 'peak': True}
+    for id_, box, arc, t in (('ml_fuelr', (985, 614, 153, 97), FUEL_ARC, tg), ('ml_fuelr2', (1138, 512, 124, 146), FUEL_ARC, tg),
+                             ('ml_boostr', (778, 188, 182, 365), BOOST_ARC, tg + '&showBoost'),
+                             ('ml_boostr2', (960, 188, 134, 82), BOOST_ARC, tg + '&showBoost')):
+        widgets.append({'id': id_, 'type': 'rings', 'class': 'content', 'z': 5, 'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3],
+                        'own': True, 'toggle': t, 'conn': 3, 'center': [CX, CY], 'arcs': [arc]})
     text('ml_oil_l', 1222, 220, 120, 'OIL TEMP', 'vt_lbl', 'accent', 'right', toggle=tg)
     text('ml_oil', 1222, 250, 120, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
          lowWhen=[dict(z, signal='oil') for z in ZONES['oil']])
@@ -277,6 +280,13 @@ def build(fonts):
         a = math.radians(BOOST_A[0] + (BOOST_A[1] - BOOST_A[0]) * k / 6.0)
         x, y = CX + (RING_R - 32) * math.cos(a), CY + (RING_R - 32) * math.sin(a)
         text('ml_bs%d' % v, x, y + 5, 40, str(v), 'vt_lbl', 'dim', 'center', toggle=tg + '&showBoost&uPress=us')
+
+    # Map + Music's readings on the rings' connection: the dial's own (1st) is full with the speed, gear and needle
+    for w in widgets:
+        if w['id'].startswith('ml_'):
+            w['conn'] = 3
+            if w['id'] == 'ml_oil':
+                w.pop('own', None)
 
     # --- the strip: covered, nothing in it; BMW's gear and programme area (x 1214 to 1525 on the G80) left clear, as this
     #     repo's other themes (jsbaughman's 1380 / 1460 gave the M3 black boxes) ------------------------------------------------
