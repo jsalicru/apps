@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.5 (Vetro Map + Music):** the oil temperature's reading moved under the mph, just over the line between the speed and the gear box (OIL TEMP, the number, °F); its arc stays on the tach's edge under the 8. Layout only.
+
 - **P3 Clusters 0.31.4 (Vetro):** the song on the music panel for music from the phone. The car's log showed CarPlay's now-playing lines are only the artist and the album (the radio's carry the title), so the panel showed the album. The app now also listens to the head unit's home-screen media widget (HmiMediaState mainMenuMetadata) and its track list with the selected track (tracks, trackSelection), and takes the song from there when the lines have none; the album only when nothing else has a song. The first 12 of each are logged whole ("media main / tracks / sel (whole):").
 
 - **P3 Clusters 0.31.3 (Vetro):** **Map + Music** is now an on / off checkbox in Vetro's settings (it was the "Waze map" choice), so one tap swaps the map between the left (music on the right) and the right (gauges on the left), and a favorite button saved on that row can do it from anywhere. A car that had chosen Map + Music in 0.31.x keeps it until the box is first touched.
