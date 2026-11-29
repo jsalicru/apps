@@ -3369,18 +3369,33 @@ class HudApp {
         const m = this.media || (this.media = { title: '', artist: '', elapsed: 0, total: 0, at: 0, moved: 0 });
         this.mediaLogged = (this.mediaLogged || 0) + 1;
         if (this.mediaLogged <= 6) this.log.info('media ' + kind + ': ' + JSON.stringify(v).slice(0, 300));
+        if (kind === 'meta') {
+            const sig = JSON.stringify(v);
+            if (sig !== this.metaLast && (this.metaLogged = (this.metaLogged || 0) + 1) <= 12) this.log.info('media meta (whole): ' + sig.slice(0, 1500));
+            this.metaLast = sig;
+        }
         if (this.artProbe) try { this.artProbe.raw(kind, v); } catch (e) { /* only a probe */ }
         if (kind === 'meta') {
             const type = (t) => MEDIA_TYPES[t] || String(t || '').toUpperCase();
             const lines = [[mediaText(v.firstLineText), type(v.firstLineType)], [mediaText(v.secondLineText), type(v.secondLineType)]];
-            let title = '', artist = '';
-            lines.forEach(([t, k]) => { if (!t) return; if (k === 'TITLE' && !title) title = t; else if (k === 'ARTIST' && !artist) artist = t; });
-            if (!title) title = (lines.find(([t, k]) => t && k !== 'ARTIST' && t !== artist) || [''])[0];
-            if (!artist) artist = (lines.find(([t]) => t && t !== title) || [''])[0];
-            if (!title && v.threeRowText) {
-                const rows = String(v.threeRowText).split(/[\r\n]+/).map(mediaText).filter(Boolean);
-                title = rows[0] || ''; artist = rows[1] || '';
+            let title = '', artist = '', album = '';
+            lines.forEach(([t, k]) => {
+                if (!t) return;
+                if (k === 'TITLE' && !title) title = t; else if (k === 'ARTIST' && !artist) artist = t; else if (k === 'ALBUM' && !album) album = t;
+            });
+            // (0.30.2) no line tagged TITLE (the phone sends ARTIST + ALBUM): the song from the three rows or any other
+            // song-like field, never the album while something else is there
+            if (!title) {
+                const rows = String(v.threeRowText || '').split(/[\r\n|]+/).map(mediaText).filter(Boolean);
+                const other = (t) => t && t !== artist && t !== album;
+                title = rows.find(other) || '';
+                if (!title) Object.keys(v).forEach((k) => {
+                    if (!title && /title|song|track(name|text)|name$/i.test(k) && !/line|type/i.test(k) && typeof v[k] === 'string' && other(mediaText(v[k]))) title = mediaText(v[k]);
+                });
+                if (!title) title = (lines.find(([t, k]) => t && k !== 'ARTIST' && k !== 'ALBUM' && t !== artist) || [''])[0];
+                if (!title) title = album;     // only the album to show
             }
+            if (!artist) artist = (lines.find(([t]) => t && t !== title && t !== album) || [''])[0];
             if (title !== m.title || artist !== m.artist) {
                 m.elapsed = 0; m.total = 0; m.moved = 0;
                 // the first song after the app starts isn't a change: its cover may have been written before (0.29.4)
