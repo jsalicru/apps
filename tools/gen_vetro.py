@@ -47,7 +47,11 @@ MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # "Map + Music" (setting "vetroMap" left; jsalicru, Nov 28 2026): the map in the left panel, now playing on the right as
 # without the map, and while the map shows the oil temperature and the fuel on the tach's right edge between the 8 and the
 # 0, the boost on its inner ring from the 0 round the left and over the top (his sketch); the bars give way to the map
-MAP_L = [0, LEFT[1], 620, LEFT[2] - LEFT[1]]
+# (jsalicru, Nov 28 2026, car photo: the map's right end was a straight line, leaving the panel bare where the dial's
+# ring curves away at the top and bottom) the map runs on to x 840 under the dial; the dash fades it out round the ring
+# (from R + 20 out), so it hugs the ring top to bottom
+MAP_L = [0, LEFT[1], 840, LEFT[2] - LEFT[1]]
+MAP_L_AIM = [0.37, 0.55]                                 # the car's arrow at x ~310, the middle of the part in view
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring
 BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
@@ -136,7 +140,7 @@ def build(fonts):
                     'coldLimit': [48.89, 71.11, 4000], 'yellowLines': 2, 'waveBelow': 1200, 'revCurves': REV_CURVES, 'revTails': REV_TAILS})
     d0 = widgets[-1]
     d0['toggle'] = 'vetroMap=right'
-    dml = dict(d0, id='dash_ml', toggle='vetroMap=left', hole=MAP_L, holeAim=[0.5, 0.55], mapNoBars=True)
+    dml = dict(d0, id='dash_ml', toggle='vetroMap=left', hole=MAP_L, holeAim=MAP_L_AIM, mapNoBars=True)
     widgets.append(dml)
 
     # --- the dial's foot in BMW's strip (y 660 on): the same dash shader on a small layer left of the gear gap, plain
