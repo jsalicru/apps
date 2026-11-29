@@ -84,6 +84,7 @@ CLUSTER_FONTS = [
     ('vt_tiny', 'Michroma-Regular.ttf', 11, 'PEAK'),
     ('vt_lbl', 'Michroma-Regular.ttf', 11, UPPER + DIGITS + ' '),        # Vetro's Map + Music labels (OIL TEMP, FUEL, BOOST, the ring's scale)
     ('vt_pk', 'Michroma-Regular.ttf', 17, DIGITS + '.-'),
+    ('vt_mid', 'Michroma-Regular.ttf', 23, DIGITS + '.-'),        # Vetro's Map + Music: oil and fuel beside the gear
     ('vt_time', 'Michroma-Regular.ttf', 19, DIGITS + ':-'),   # now playing's times (jsalicru)
     ('vt_artist', 'Barlow-Medium.ttf', 24, ''.join(chr(i) for i in range(32, 127))),   # now playing's artist (jsalicru)
     # the smaller tach for cars with the driver camera ("Leave room for the driver camera"), 0.81 of the above

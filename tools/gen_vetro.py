@@ -222,7 +222,7 @@ def build(fonts):
         widgets.append({'id': 'fuel_icon' + sfx, 'type': 'icon', 'icon': 'fuel', 'z': 5, 'x': fx - 44, 'y': fy - 4, 'w': 32, 'h': 32,
                         'color': 'fg', 'toggle': mt})
         # the range over the bar's right end, as the gauges' readings (jsalicru, Nov 28 2026)
-        text('range' + sfx, fx + fw - 44, fy - 8, 160, '{{range}}', 'vt_val', 'fg', 'right', toggle=mt, lowWhen=low)
+        text('range' + sfx, fx + fw - 44, fy - 8, 160, '{{range}}', 'vt_mid', 'fg', 'right', toggle=mt, lowWhen=low)
         text('range_u' + sfx, fx + fw - 38, fy - 8, 50, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=mt, lowWhen=low)
 
     # --- the right panel: the drive mode by its stroke, the heading, the car, the tyres' readings in their boxes
@@ -274,15 +274,15 @@ def build(fonts):
                         'own': True, 'toggle': t, 'conn': 3, 'center': [CX, CY], 'arcs': [arc]})
     # (jsalicru, Nov 28 2026) the oil temperature's reading on one small line in the gear box's top right corner
     # (jsalicru, Nov 29 2026) right of the gear: OIL over its temperature, a fine line, the fuel's range over FUEL
-    ONX, OLX = 1196, 1112                                  # the numbers' right edge, the labels' left edge
+    ONX, OLX = 1188, 1110                                  # the numbers' right edge, the labels' left edge
     text('ml_oil_l', OLX, 452, 60, 'OIL', 'vt_lbl', 'accent', 'left', toggle=tg)
-    text('ml_oil', ONX, 483, 100, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
+    text('ml_oil', ONX, 483, 100, '{{oil}}', 'vt_mid', 'fg', 'right', toggle=tg, own=True,
          lowWhen=[dict(z, signal='oil') for z in ZONES['oil']])
     text('ml_oil_u', ONX + 4, 483, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
     widgets.append({'id': 'ml_rule', 'type': 'rule', 'class': 'content', 'z': 5, 'x': OLX - 6, 'y': 494, 'w': 132, 'h': 3,
                     'own': True, 'toggle': tg, 'conn': 3, 'color': [170, 190, 215], 'alpha': 0.5})
     lowF = {'signal': 'range', 'below': FUEL_LOW, 'color': 'accent'}
-    text('ml_fuel', ONX, 528, 100, '{{range}}', 'vt_val', 'fg', 'right', toggle=tg, lowWhen=lowF)
+    text('ml_fuel', ONX, 528, 100, '{{range}}', 'vt_mid', 'fg', 'right', toggle=tg, lowWhen=lowF)
     text('ml_fuel_u', ONX + 4, 528, 40, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=tg, lowWhen=lowF)
     text('ml_fuel_l', OLX, 547, 60, 'FUEL', 'vt_lbl', 'cool', 'left', toggle=tg)
     text('ml_boost_l', 858, 414, 80, 'BOOST', 'vt_lbl', 'accent', 'left', toggle=tg + '&showBoost')
@@ -341,7 +341,7 @@ if __name__ == '__main__':
     fdir = root + '/apps/cluster_themes/hud/fonts/'
     fonts = {}
     for f in ('vt_num', 'vt_speed', 'vt_gear', 'vt_word', 'vt_unit', 'vt_small', 'vt_val', 'vt_tp', 'vt_range', 'vt_mode',
-              'vt_deg', 'vt_tt', 'vt_head', 'vt_p', 'vt_tiny', 'vt_lbl', 'vt_pk', 'vt_time', 'v_title', 'vt_artist'):
+              'vt_deg', 'vt_tt', 'vt_head', 'vt_p', 'vt_tiny', 'vt_lbl', 'vt_mid', 'vt_pk', 'vt_time', 'v_title', 'vt_artist'):
         j = json.load(open(fdir + f + '.json'))
         fonts[f] = {'cellHeight': j['cellHeight'], 'baseline': j['baseline']}
     path = root + '/apps/cluster_themes/hud/layouts/vetro.json'

@@ -4108,7 +4108,7 @@ void main() {
         // the curved right end, dim on the top and left
         for (int i = 0; i < 2; i++) {
             float y0 = C.y + (i == 0 ? -0.27 : 0.115) * R, y1 = C.y + (i == 0 ? 0.085 : 0.62) * R;
-            float rr = R - (i == 0 ? 25.0 : 34.0);
+            float rr = R - 25.0;   // (jsalicru, Nov 29 2026) the gear box's bright edge on the speed box's circle (was R - 34)
             float bd = max(max(C.x - 1.0 - p.x, max(y0 - p.y, p.y - y1)), d - rr);
             vec2 cc = vec2(C.x + 8.0, clamp(p.y, y0 + 9.0, y1 - 9.0));
             if (p.x < cc.x && (p.y < y0 + 9.0 || p.y > y1 - 9.0)) bd = max(bd, length(p - cc) - 9.0);
