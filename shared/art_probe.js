@@ -78,7 +78,11 @@ class ArtProbe {
             const hits = [], media = [];
             // (Nov 28 2026) also: every catalog name about engine speed (a faster rpm than CDS statusEngineSpeed2?) and
             // about ethanol / flex fuel, each with the interface it sits in (the last interface name seen before it)
-            const rpmNames = {}, ethNames = {}, btnNames = {};   // btn: the BC button / stalk / steering wheel keys (0.30.1)
+            const rpmNames = {}, ethNames = {}, btnNames = {};
+            // (0.31.8) where the button signals are: every interface field / event / method that uses one of these types,
+            // with the text round it, so the next build can subscribe to the right interface and field
+            const btnUses = [];
+            const BTN_T = /StatusPushButtonFBM|PushButtonsStateFront|PushButtonStateFond|IndicatorSteeringColumn|OperationKeyButtonSpecialFunction|PushButtonSpecialFunction|KeyInputData|OperationModeButtons|OperationMyCarButton|ControlElementsTypes|IcUiControlTypes|InputRelayTypes|ColumnStalks|SteeringWheelPushButton|OperationPushButtonSkip|favorites/g;   // btn: the BC button / stalk / steering wheel keys (0.30.1)
             // (0.29.5) where the art could be asked for: the catalog around these, read again at their offsets afterwards
             const spots = [];
             const SPOT = /"de\.bmw\.infotainment\.hmi\.hmimediastate\.HmiMediaState":\{|"albumArtPath"|"albumArt"|"currentCoverArt"|"setDownloadCover"|"COVER_FILE"|"albumCoverPicture"|"coverArtUrl"|"imageUrl"|"artworkUrl"|"coverUrl"|IcUiControlTypes\.Commands":\{|IcUiControlTypes\.Executions":\{/g;
@@ -93,6 +97,9 @@ class ArtProbe {
                 this._write('--- catalog names about ethanol / flex fuel / fuel quality ---\n' + list(ethNames));
                 this._write('--- catalog names about the BC button, stalks, steering wheel keys, cluster menu control ---\n' + list(btnNames));
                 this._note('catalog: ' + Object.keys(btnNames).length + ' names about buttons / stalks / BC');
+                this._write('--- interfaces using the button types (0.31.8): the interface last seen, then the text round the use ---\n'
+                    + (btnUses.map((u) => '[' + u.iface + '] ' + u.sn).join('\n') || '(none)'));
+                this._note('catalog: ' + btnUses.length + ' uses of the button types in interfaces');
                 this._spots(spots);
                 this._write('--- catalog snippets mentioning HmiMediaState ---\n' + (media.join('\n') || '(none)'));
                 this._write('--- catalog snippets mentioning art / cover / album / image ---\n' + (hits.join('\n') || '(none)'));
@@ -114,14 +121,27 @@ class ArtProbe {
                         if (!spots.some((x) => Math.abs(x.at - at) < 3000)) spots.push({ at, what: q[0].replace(/[":{]/g, '') });
                     }
                 }
+                const ifaceAtStart = iface, starts = [];
                 const nm = /"([A-Za-z][\w.]{2,120})":\{"(events|fields|methods|dataRef|members|eventId|getter|items)"|"name":"([A-Za-z]\w{2,80})"/g;
                 let m;
                 while ((m = nm.exec(txt))) {
                     const k = m[1] || m[3];
-                    if (m[2] === 'events' || m[2] === 'fields' || m[2] === 'methods') { iface = k; continue; }
+                    if (m[2] === 'events' || m[2] === 'fields' || m[2] === 'methods') { iface = k; starts.push([m.index, k]); continue; }
                     if (/enginespeed|\brpm|rpm\b|Rpm|RPM|drehzahl|crankshaft/i.test(k) && Object.keys(rpmNames).length < 120 && !(k in rpmNames)) rpmNames[k] = iface;
                     if (/bordcomputer|onboardcomputer|boardcomputer|tripcomputer|^bc[A-Z_]|[a-z]BC[A-Z]|BCButton|steeringcolumn|steeringwheel|lenkstock|lenkrad|szl|stalk|turnsignallever|indicatorlever|wiperlever|taster|thumbwheel|favorit|mfl|icuicontrol|buttonevent|keyinput|pushbutton|button(press|state|status|action)|operation.*button|button.*operation/i.test(k) && Object.keys(btnNames).length < 250 && !(k in btnNames)) btnNames[k] = iface;
                     if (/ethanol|flex.?fuel|alcohol|e85|fuelquality|fuelgrade|fueltype|fuelsort|kraftstoffsorte/i.test(k) && Object.keys(ethNames).length < 120 && !(k in ethNames)) ethNames[k] = iface;
+                }
+                if (iface) {
+                    BTN_T.lastIndex = 0;
+                    let b;
+                    while ((b = BTN_T.exec(txt)) && btnUses.length < 120) {
+                        let at = ifaceAtStart;
+                        starts.forEach(([i, k]) => { if (i < b.index) at = k; });
+                        if (!at) continue;
+                        const iface = at;
+                        const sn = txt.slice(Math.max(0, b.index - 260), b.index + 160).replace(/\s+/g, ' ');
+                        if (!btnUses.some((u) => u.sn === sn)) btnUses.push({ iface, sn });
+                    }
                 }
                 take(/cover|artwork|albumart|album_art|thumbnail|coverart/gi, hits);
                 tail = chunk.slice(-200);

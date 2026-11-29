@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.8:** logging only, to find where the favorite buttons (1-8), the BC button and the stalks reach the head unit. The probe now writes, for every interface field, event or method that uses the button types (the favorite buttons' StatusPushButtonFBM / PushButtonsStateFront, the column stalks, special function keys, the key relay), the interface it is in and the text round it (art-probe.txt), so the next build can listen to them. No display changes.
+
 - **P3 Clusters 0.31.7 (Vetro Map + Music):** in the gear's box, the oil temperature on top and OIL under it. Layout only.
 
 - **P3 Clusters 0.31.6 (Vetro Map + Music):** the oil temperature's reading moved into the gear's box, right of the gear, labelled just OIL. Layout only.
