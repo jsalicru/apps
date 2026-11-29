@@ -358,7 +358,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { rule: true, rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -383,6 +383,23 @@ function mono() { const t = process.hrtime(); return t[0] * 1000 + t[1] / 1e6; }
 // is then made with "time" 1, which the renderer redraws every frame: try it on the car, it costs the GPU more
 const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true };
 const REV_W = 30;                // 1/s: the revs' follower (e36.Needle), a steady sweep trails by 2 / 30 s (67 ms)
+/**
+ * A "rule" widget: a thin line across the widget, brightest in the middle and fading out at both ends (a divider;
+ * Vetro's Map + Music between the oil and fuel readings). Painted once, no shader.
+ */
+function paintRule(w, h, col, alpha) {
+    const out = Buffer.alloc(w * h * 4), cy = (h - 1) / 2;
+    for (let y = 0; y < h; y++) {
+        const v = Math.max(0, 1 - Math.abs(y - cy) / Math.max(0.6, h / 2 - 0.4));
+        for (let x = 0; x < w; x++) {
+            const t = x / (w - 1), e = Math.min(1, Math.min(t, 1 - t) / 0.22);
+            const o = (y * w + x) * 4;
+            out[o] = col[0]; out[o + 1] = col[1]; out[o + 2] = col[2];
+            out[o + 3] = Math.round(255 * alpha * v * e * e * (3 - 2 * e));
+        }
+    }
+    return out;
+}
 const COVER_STALE_MS = 2500;      // a cover older than the track change by this much isn't the new track's
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const LABEL_MS = 2000;           // a text that only changes with the settings: looked at every 2 s (labelRate)
@@ -2733,6 +2750,7 @@ class HudApp {
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
         else if (w.type === 'cover') this._coverPaint(x, true);
         else if (w.type === 'rings') this._ringsUpdate(x, Date.now(), true);
+        else if (w.type === 'rule') this._blit(x, null, paintRule(w.w, w.h, w.color || [170, 190, 215], w.alpha || 0.55));
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));

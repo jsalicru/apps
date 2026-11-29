@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Nov 29 2026
+
+- **P3 Clusters 0.32.0 (Vetro):** in Map + Music with the map up, the gear and AUTO / MANUAL move left in their box, and the right half holds OIL over the oil temperature, a fine line fading out at both ends, and the fuel's range over FUEL (new vt_mid font; the line is a painted "rule" image widget). The fuel's reading left its place under the tach. In every Vetro mode the gear box's bright right edge now sits on the speed box's circle (R - 25, was R - 34): the one shader change, a constant.
+
 ## Nov 28 2026
 
 - **P3 Clusters 0.31.9 (Vetro Map + Music):** the oil temperature on one small line in the gear box's top right corner (OIL, the number, °F), by the oil arc. Layout only.
