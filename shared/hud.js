@@ -421,7 +421,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroMap', 'revScale'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroMap', 'vetroMapMusic', 'revScale'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -925,8 +925,14 @@ class HudApp {
         // "mapHere": not saved, the map is up and this layout has a window for it now (a window with "holeIf" may be off)
         if (key === 'mapHere') return !!this.mapLayout && this.setting('mapUp');
         // "mapL" / "mapR": not saved, the map is up in Vetro's left panel ("vetroMap" left: Map + Music) / its right one
-        if (key === 'mapL') return this.setting('mapUp') === true && this.ctx.settings.get('vetroMap') === 'left';
-        if (key === 'mapR') return this.setting('mapUp') === true && this.ctx.settings.get('vetroMap') !== 'left';
+        if (key === 'mapL') return this.setting('mapUp') === true && this.setting('vetroMap') === 'left';
+        if (key === 'mapR') return this.setting('mapUp') === true && this.setting('vetroMap') !== 'left';
+        // "vetroMap": from the on / off setting "Map + Music" (0.31.3: one tap flips it, so a favorite button saved on that
+        // row can swap the map's side); 0.31.0's choice setting of the same name still counts until that's been set
+        if (key === 'vetroMap') {
+            const mm = this.ctx.settings.get('vetroMapMusic');
+            return mm === true ? 'left' : mm === false ? 'right' : this.ctx.settings.get('vetroMap') === 'left' ? 'left' : 'right';
+        }
         // "uTemp" / "uPress": not saved, 'us' or 'metric' for temperatures / pressures as the readings show them (the
         // Temperature and Pressure settings, "Match speed" following Units): the gauges' scale numbers toggle on these
         if (key === 'uTemp') return this._us('temp') ? 'us' : 'metric';

@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.3 (Vetro):** **Map + Music** is now an on / off checkbox in Vetro's settings (it was the "Waze map" choice), so one tap swaps the map between the left (music on the right) and the right (gauges on the left), and a favorite button saved on that row can do it from anywhere. A car that had chosen Map + Music in 0.31.x keeps it until the box is first touched.
+
 - **P3 Clusters 0.31.2 (Vetro Map + Music):** the map hugs the tach. The car showed the map ending in a straight line, the panel bare where the dial's ring curves away at its top and bottom; the map now runs on under the dial (to x 840) and the dash fades it out round the ring, top to bottom. The car's arrow stays where it was. Layout only.
 
 - **P3 Clusters 0.31.1 (Vetro Map + Music):** leaner with the map up. Nothing is kept behind the map: the bars, their readings, icons, the peak and the fuel aren't made at all while it shows (checked layer by layer on the bench), and the bar shader draws no bars there. 0.31.0 put 9 layers on the dial's connection with the map up (one too many, so the app fell back to big sheets); the new readings now sit on their own connection, and the fuel and boost arcs are each two tight layers instead of one big box. Pixel memory with the map up: 10.7 MiB (was 11.9).
