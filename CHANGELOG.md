@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.2 (Vetro Map + Music):** the map hugs the tach. The car showed the map ending in a straight line, the panel bare where the dial's ring curves away at its top and bottom; the map now runs on under the dial (to x 840) and the dash fades it out round the ring, top to bottom. The car's arrow stays where it was. Layout only.
+
 - **P3 Clusters 0.31.1 (Vetro Map + Music):** leaner with the map up. Nothing is kept behind the map: the bars, their readings, icons, the peak and the fuel aren't made at all while it shows (checked layer by layer on the bench), and the bar shader draws no bars there. 0.31.0 put 9 layers on the dial's connection with the map up (one too many, so the app fell back to big sheets); the new readings now sit on their own connection, and the fuel and boost arcs are each two tight layers instead of one big box. Pixel memory with the map up: 10.7 MiB (was 11.9).
 
 - **P3 Clusters 0.31.0 (Vetro): Map + Music.** A new Vetro setting, **Waze map**: "Right, gauges on the left" (as before) or "Map + Music: left, music on the right". With Map + Music, while Waze's map shows it takes the left panel (the bars give way) and now playing stays on the right; the oil temperature and the fuel move to the tach's right edge between the 8 and the 0 (oil upper, red mark at the hot end; fuel lower, its range under it, amber under 50 miles, red mark at reserve), and the boost to the dial's inner ring, from the 0 round the left and over the top (0 to 30 psi, the peak marked). With the map down it's Vetro as before. The arcs are drawn by the app (shared/ring_gauge.js), not the shader: no shader changes. New small label font (vt_lbl).

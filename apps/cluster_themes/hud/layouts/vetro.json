@@ -282,13 +282,13 @@
       "hole": [
         0,
         36,
-        620,
+        840,
         610
       ],
       "holeWhen": "mapUp",
       "holeInset": 0,
       "holeAim": [
-        0.5,
+        0.37,
         0.55
       ],
       "media": [
