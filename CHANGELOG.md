@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.4 (Vetro):** the song on the music panel for music from the phone. The car's log showed CarPlay's now-playing lines are only the artist and the album (the radio's carry the title), so the panel showed the album. The app now also listens to the head unit's home-screen media widget (HmiMediaState mainMenuMetadata) and its track list with the selected track (tracks, trackSelection), and takes the song from there when the lines have none; the album only when nothing else has a song. The first 12 of each are logged whole ("media main / tracks / sel (whole):").
+
 - **P3 Clusters 0.31.3 (Vetro):** **Map + Music** is now an on / off checkbox in Vetro's settings (it was the "Waze map" choice), so one tap swaps the map between the left (music on the right) and the right (gauges on the left), and a favorite button saved on that row can do it from anywhere. A car that had chosen Map + Music in 0.31.x keeps it until the box is first touched.
 
 - **P3 Clusters 0.31.2 (Vetro Map + Music):** the map hugs the tach. The car showed the map ending in a straight line, the panel bare where the dial's ring curves away at its top and bottom; the map now runs on under the dial (to x 840) and the dash fades it out round the ring, top to bottom. The car's arrow stays where it was. Layout only.
