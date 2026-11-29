@@ -273,14 +273,18 @@ def build(fonts):
         widgets.append({'id': id_, 'type': 'rings', 'class': 'content', 'z': 5, 'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3],
                         'own': True, 'toggle': t, 'conn': 3, 'center': [CX, CY], 'arcs': [arc]})
     # (jsalicru, Nov 28 2026) the oil temperature's reading on one small line in the gear box's top right corner
-    text('ml_oil_l', 1098, 470, 60, 'OIL', 'vt_lbl', 'accent', 'left', toggle=tg)
-    text('ml_oil', 1206, 472, 80, '{{oil}}', 'vt_pk', 'fg', 'right', toggle=tg, own=True,
+    # (jsalicru, Nov 29 2026) right of the gear: OIL over its temperature, a fine line, the fuel's range over FUEL
+    ONX, OLX = 1196, 1112                                  # the numbers' right edge, the labels' left edge
+    text('ml_oil_l', OLX, 452, 60, 'OIL', 'vt_lbl', 'accent', 'left', toggle=tg)
+    text('ml_oil', ONX, 483, 100, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
          lowWhen=[dict(z, signal='oil') for z in ZONES['oil']])
-    text('ml_oil_u', 1209, 472, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
+    text('ml_oil_u', ONX + 4, 483, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
+    widgets.append({'id': 'ml_rule', 'type': 'rule', 'class': 'content', 'z': 5, 'x': OLX - 6, 'y': 494, 'w': 132, 'h': 3,
+                    'own': True, 'toggle': tg, 'conn': 3, 'color': [170, 190, 215], 'alpha': 0.5})
     lowF = {'signal': 'range', 'below': FUEL_LOW, 'color': 'accent'}
-    text('ml_fuel_l', 1098, 508, 60, 'FUEL', 'vt_lbl', 'cool', 'left', toggle=tg)
-    text('ml_fuel', 1206, 510, 80, '{{range}}', 'vt_pk', 'fg', 'right', toggle=tg, lowWhen=lowF)
-    text('ml_fuel_u', 1209, 510, 40, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=tg, lowWhen=lowF)
+    text('ml_fuel', ONX, 528, 100, '{{range}}', 'vt_val', 'fg', 'right', toggle=tg, lowWhen=lowF)
+    text('ml_fuel_u', ONX + 4, 528, 40, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=tg, lowWhen=lowF)
+    text('ml_fuel_l', OLX, 547, 60, 'FUEL', 'vt_lbl', 'cool', 'left', toggle=tg)
     text('ml_boost_l', 858, 414, 80, 'BOOST', 'vt_lbl', 'accent', 'left', toggle=tg + '&showBoost')
     text('ml_boost_v', 912, 444, 90, '{{boost}}', 'vt_val', 'fg', 'right', toggle=tg + '&showBoost', rate=FAST, own=True)
     text('ml_boost_u', 916, 444, 44, '{{u:boostLc}}', 'vt_small', 'dim', 'left', toggle=tg + '&showBoost')

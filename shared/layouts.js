@@ -47,6 +47,7 @@ const TYPES = {
     icon: ['icon'],
     cover: [],
     rings: [],
+    rule: [],
     swatch: [],
     swatchimg: [],
     boxes: ['boxes'],
