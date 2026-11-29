@@ -1060,6 +1060,11 @@ class HudApp {
             $instance: MEDIA_INST,
             playerMetadata: (v) => this._mediaFeed('meta', v),
             trackProgress: (v) => this._mediaFeed('progress', v),
+            // (0.31.4) the song for sources whose player lines are only ARTIST + ALBUM (the phone over CarPlay): the
+            // home screen's media widget (mainMenuMetadata) and the track list with the selected track
+            mainMenuMetadata: (v) => this._mediaAlt('main', v),
+            tracks: (v) => this._mediaAlt('tracks', v),
+            trackSelection: (v) => this._mediaAlt('sel', v),
             coverArt: (v) => { try { this.cover.feed(v); } catch (e) { this.log.warn('cover art: ' + e); } },
         };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
@@ -3376,18 +3381,55 @@ class HudApp {
      * and trackProgress (elapsed, total). Only the front screen's (sink FRONT). The first few values are logged, so a
      * car's log shows what it really sends (the time unit, which source fills it).
      */
-    _mediaFeed(kind, v) {
+    /**
+     * (0.31.4) HmiMediaState's other now-playing fields, for the song when playerMetadata has no line tagged TITLE (the
+     * car's log: CarPlay sends ARTIST + ALBUM only). Kept per kind; the first few of each are logged whole. A change
+     * reruns the last playerMetadata, so the panel picks the song up whichever comes first.
+     */
+    _mediaAlt(kind, v) {
+        if (!v || typeof v !== 'object') return;
+        if (v.sink !== undefined && v.sink !== 0 && v.sink !== 'FRONT') return;
+        const alt = this.mediaAltV || (this.mediaAltV = {});
+        const sig = JSON.stringify(v);
+        if (alt[kind + 'Sig'] === sig) return;
+        alt[kind + 'Sig'] = sig;
+        alt[kind] = v;
+        const n = (this.mediaAltLogged = this.mediaAltLogged || {});
+        if ((n[kind] = (n[kind] || 0) + 1) <= 12) this.log.info('media ' + kind + ' (whole): ' + sig.slice(0, 2000));
+        if (this.mediaMetaV) this._mediaFeed('meta', this.mediaMetaV, true);
+    }
+
+    /** The song from the other fields (_mediaAlt): a text that is neither the artist nor the album. */
+    _mediaAltTitle(artist, album) {
+        const alt = this.mediaAltV || {};
+        const ok = (t) => { t = mediaText(t); return t && t !== artist && t !== album ? t : ''; };
+        // the selected track in the track list
+        const tr = alt.tracks && Array.isArray(alt.tracks.tracks) ? alt.tracks.tracks : [];
+        const selId = alt.sel ? String(alt.sel.selectedTrackId) : null;
+        const sel = selId !== null && tr.find((t) => String(t.trackId) === selId);
+        if (sel) { const t = ok(sel.firstLine) || ok(sel.secondLine); if (t) return t; }
+        // the home screen's media widget: its lines in order, the first that isn't the artist or album
+        const mm = alt.main;
+        if (mm) {
+            const keys = Object.keys(mm).filter((k) => typeof mm[k] === 'string' && /text|line|title|name/i.test(k) && !/type/i.test(k));
+            for (const k of keys) { const t = ok(mm[k]); if (t) return t; }
+        }
+        return '';
+    }
+
+    _mediaFeed(kind, v, again) {
         if (!v || typeof v !== 'object') return;
         if (v.sink !== undefined && v.sink !== 0 && v.sink !== 'FRONT') return;
         const m = this.media || (this.media = { title: '', artist: '', elapsed: 0, total: 0, at: 0, moved: 0 });
-        this.mediaLogged = (this.mediaLogged || 0) + 1;
-        if (this.mediaLogged <= 6) this.log.info('media ' + kind + ': ' + JSON.stringify(v).slice(0, 300));
-        if (kind === 'meta') {
+        if (kind === 'meta') this.mediaMetaV = v;
+        if (!again) this.mediaLogged = (this.mediaLogged || 0) + 1;
+        if (!again && this.mediaLogged <= 6) this.log.info('media ' + kind + ': ' + JSON.stringify(v).slice(0, 300));
+        if (kind === 'meta' && !again) {
             const sig = JSON.stringify(v);
             if (sig !== this.metaLast && (this.metaLogged = (this.metaLogged || 0) + 1) <= 12) this.log.info('media meta (whole): ' + sig.slice(0, 1500));
             this.metaLast = sig;
         }
-        if (this.artProbe) try { this.artProbe.raw(kind, v); } catch (e) { /* only a probe */ }
+        if (this.artProbe && !again) try { this.artProbe.raw(kind, v); } catch (e) { /* only a probe */ }
         if (kind === 'meta') {
             const type = (t) => MEDIA_TYPES[t] || String(t || '').toUpperCase();
             const lines = [[mediaText(v.firstLineText), type(v.firstLineType)], [mediaText(v.secondLineText), type(v.secondLineType)]];
@@ -3406,6 +3448,7 @@ class HudApp {
                     if (!title && /title|song|track(name|text)|name$/i.test(k) && !/line|type/i.test(k) && typeof v[k] === 'string' && other(mediaText(v[k]))) title = mediaText(v[k]);
                 });
                 if (!title) title = (lines.find(([t, k]) => t && k !== 'ARTIST' && k !== 'ALBUM' && t !== artist) || [''])[0];
+                if (!title) title = this._mediaAltTitle(artist, album);
                 if (!title) title = album;     // only the album to show
             }
             if (!artist) artist = (lines.find(([t]) => t && t !== title && t !== album) || [''])[0];
