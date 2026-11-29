@@ -82,6 +82,7 @@ CLUSTER_FONTS = [
     ('vt_head', 'Barlow-Medium.ttf', 28, UPPER + LOWER + ' '),
     ('vt_p', 'BarlowSemiCondensed-SemiBold.ttf', 15, 'P'),
     ('vt_tiny', 'Michroma-Regular.ttf', 11, 'PEAK'),
+    ('vt_lbl', 'Michroma-Regular.ttf', 11, UPPER + DIGITS + ' '),        # Vetro's Map + Music labels (OIL TEMP, FUEL, BOOST, the ring's scale)
     ('vt_pk', 'Michroma-Regular.ttf', 17, DIGITS + '.-'),
     ('vt_time', 'Michroma-Regular.ttf', 19, DIGITS + ':-'),   # now playing's times (jsalicru)
     ('vt_artist', 'Barlow-Medium.ttf', 24, ''.join(chr(i) for i in range(32, 127))),   # now playing's artist (jsalicru)

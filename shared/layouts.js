@@ -46,6 +46,7 @@ const TYPES = {
     mtach: ['side', 'y0', 'y8', 'ym', 'xm', 'kTop', 'kBot', 'wBot', 'wTop'],
     icon: ['icon'],
     cover: [],
+    rings: [],
     swatch: [],
     swatchimg: [],
     boxes: ['boxes'],
