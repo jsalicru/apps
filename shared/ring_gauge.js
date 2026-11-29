@@ -40,23 +40,23 @@ class RingGauge {
                 const ringCov = clamp(half + 0.5 - Math.abs(d - a.r), 0, 1);
                 const t = clamp((ang - a.a0) / span, 0, 1);
                 const i = (y * w.w + x) * 4;
-                if (ringCov > 0 && endCov > 0) list.push(i, t, 0, ringCov * endCov);
+                if (ringCov > 0 && endCov > 0) list.push(i, t, 0, ringCov * endCov, clamp((d - a.r) / half, -1, 1));
                 // ticks: short lines just inside the track
                 for (const ta of tickAt) {
                     const off = Math.abs(arcLen(ang - ta)), rr = d - (a.r - half - 4);
                     const c = clamp(1.2 - off, 0, 1) * clamp(0.5 - rr, 0, 1) * clamp(rr + 8.5, 0, 1);
-                    if (c > 0) list.push(i, t, 1, c);
+                    if (c > 0) list.push(i, t, 1, c, 0);
                 }
                 // the red end mark: a thin arc just outside the track
                 if (a.mark) {
                     const mc = clamp(2 + 0.5 - Math.abs(d - (a.r + half + 5)), 0, 1)
                         * clamp(0.5 + arcLen(Math.min(ang - a.mark[0], a.mark[1] - ang)), 0, 1);
-                    if (mc > 0) list.push(i, t, 2, mc);
+                    if (mc > 0) list.push(i, t, 2, mc, 0);
                 }
                 // the peak marker: a short bright bar across the track
                 if (a.peak) {
                     const pc = clamp(half + 4.5 - Math.abs(d - a.r), 0, 1);
-                    if (pc > 0) list.push(i, t, 3, pc);
+                    if (pc > 0) list.push(i, t, 3, pc, 0);
                 }
             }
         }
@@ -71,14 +71,23 @@ class RingGauge {
         const buf = Buffer.alloc(this.buf.length);
         (this.w.arcs || []).forEach((a, k) => {
             const p = this.px[k], L = p.list, v = vals[k], col = cols[k] || a.color, pk = peaks ? peaks[k] : -1;
-            for (let j = 0; j < L.length; j += 4) {
-                const i = L[j], t = a.from === 'a1' ? 1 - L[j + 1] : L[j + 1], kind = L[j + 2], cov = L[j + 3];
+            for (let j = 0; j < L.length; j += 5) {
+                const i = L[j], t = a.from === 'a1' ? 1 - L[j + 1] : L[j + 1], kind = L[j + 2], cov = L[j + 3], s = L[j + 4];
                 let r, g, b, al;
                 if (kind === 0) {
                     // the track dark glass; the fill to the value, soft at its leading edge
                     const f = v === null || v === undefined ? 0 : clamp((v - t) / p.step + 0.5, 0, 1);
-                    r = 255 * (1 - f) + col[0] * f; g = 255 * (1 - f) + col[1] * f; b = 255 * (1 - f) + col[2] * f;
-                    al = cov * (0.22 + 0.74 * f);
+                    // (Nov 29 2026, jsalicru: a slightly dimensional look) the fill shaded as a rounded tube lit from
+                    // the outside: darker along its inner edge, a soft highlight just in from its outer edge; the
+                    // empty track a shallow groove, its inner edge a touch darker
+                    const round = Math.sqrt(Math.max(0, 1 - s * s));
+                    const lit = 0.62 + 0.38 * round + 0.10 * s;
+                    const spec = Math.exp(-Math.pow((s - 0.42) / 0.22, 2)) * 0.55;
+                    const fr = Math.min(255, col[0] * lit + (255 - col[0]) * spec), fg = Math.min(255, col[1] * lit + (255 - col[1]) * spec),
+                        fb = Math.min(255, col[2] * lit + (255 - col[2]) * spec);
+                    const gw = 255 * (0.85 + 0.15 * s);
+                    r = gw * (1 - f) + fr * f; g = gw * (1 - f) + fg * f; b = gw * (1 - f) + fb * f;
+                    al = cov * (0.22 + 0.04 * s + (0.74 - 0.04 * s) * f);
                 } else if (kind === 1) { r = 200; g = 210; b = 225; al = cov * 0.55; }
                 else if (kind === 2) { r = 235; g = 40; b = 40; al = cov; }
                 else {
