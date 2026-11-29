@@ -43,7 +43,14 @@ BAR_R, BAR_W = 640, 482                                # the left bars: one colu
 # always; it was in the left panel to 0.25): the window from under the panel's header (the drive mode, the red line) to
 # just over its foot, from under the dial's ring (where it fades out) to the panel's slanted right end
 MAP = [1180, RIGHT[0] + 44, 1920 - 1180, RIGHT[1] - 10 - (RIGHT[0] + 44)]
-MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
+MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
+# "Map + Music" (setting "vetroMap" left; jsalicru, Nov 28 2026): the map in the left panel, now playing on the right as
+# without the map, and while the map shows the oil temperature and the fuel on the tach's right edge between the 8 and the
+# 0, the boost on its inner ring from the 0 round the left and over the top (his sketch); the bars give way to the map
+MAP_L = [0, LEFT[1], 620, LEFT[2] - LEFT[1]]
+EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
+RING_R, RING_W = 170, 9                                  # the boost ring
+BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
 ROW_Y, ROW_DY = 130, 110                                # the bars' rows (always in the left panel); the fuel a row under the last
 FACES = {                                                # the numbers' colours per face: (0..7, 8)
     'black': (('num', 'numLow'), ('numRed', 'numRedLow')),
@@ -127,10 +134,13 @@ def build(fonts):
                     'tbox': [68, 37, 69, 1], 'hole': MAP, 'holeWhen': 'mapUp', 'holeInset': 0, 'holeAim': [MAP_AIM, 0.5],
                     'media': MEDIA, 'mediaIf': 'vetroRight=music',
                     'coldLimit': [48.89, 71.11, 4000], 'yellowLines': 2, 'waveBelow': 1200, 'revCurves': REV_CURVES, 'revTails': REV_TAILS})
+    d0 = widgets[-1]
+    d0['toggle'] = 'vetroMap=right'
+    dml = dict(d0, id='dash_ml', toggle='vetroMap=left', hole=MAP_L, holeAim=[0.5, 0.55], mapNoBars=True)
+    widgets.append(dml)
 
     # --- the dial's foot in BMW's strip (y 660 on): the same dash shader on a small layer left of the gear gap, plain
     #     black round the dial as the strip covers (jsalicru, Nov 28 2026: the tach bigger and lower)
-    d0 = widgets[-1]
     lx = 740                                            # (the foot is x 771 to 1149 at y 660; BMW's belt light x 587 to 626 left clear)
     widgets.append({'id': 'dash_low', 'type': 'rdash', 'class': 'content', 'z': 1, 'x': lx, 'y': H, 'w': STRIP_R - lx, 'h': 720 - H,
                     'plain': True, 'tach': d0['tach'], 'red': RED, 'left': d0['left'], 'right': d0['right'], 'bars': d0['bars'],
@@ -169,7 +179,7 @@ def build(fonts):
     # --- the bars: the reading over the right end (the number, the unit small after it), the icon before the track; in
     #     the left panel, or the first two under the car while the map shows
     J = lambda *ts: '&'.join(t for t in ts if t) or None
-    places = [(b['x'], b['y'], b['w'], i, None, '') for i, b in enumerate(bars)]     # always on the left (Nov 28)
+    places = [(b['x'], b['y'], b['w'], i, '!mapL', '') for i, b in enumerate(bars)]  # on the left; gone under Map + Music's map
     for x0, by, bw, i, mt, sfx in places:
         icon, tok, unit, ufont, sig, mn, mx = ROWS[i]
         rx = x0 + bw
@@ -193,14 +203,14 @@ def build(fonts):
             text('b%d_p%s' % (i, sfx), x0 - 14, by + 5, 14, 'P', 'vt_p', 'fg', 'center', toggle=mt)
     # --- the peak boost (setting "vetroPeak"): PEAK and its reading in amber over the boost bar's left end (the marker on
     #     the bar is the shader's); in the left panel, or under the car while the map shows
-    for x0, by, mt, sfx in ((bars[0]['x'], bars[0]['y'], None, ''),):
+    for x0, by, mt, sfx in ((bars[0]['x'], bars[0]['y'], '!mapL', ''),):
         tg = J('vetroPeak&showBoost', mt)
         text('pk_l' + sfx, x0, by - 9, 44, '{{pullPeakLabel}}', 'vt_tiny', 'accent', 'left', toggle=tg)
         text('pk_v' + sfx, x0 + 48, by - 9, 80, '{{pullPeak}}', 'vt_pk', 'accent', 'left', toggle=tg)
     # --- the fuel with the gauges (left; right under them while the map shows): the pump icon before the cells, the
     #     range after them, white, amber under 50 miles as the cells (jsalicru)
     low = {'signal': 'range', 'below': FUEL_LOW, 'color': 'accent'}
-    for (fx, fy, fw), mt, sfx in ((F, None, ''),):
+    for (fx, fy, fw), mt, sfx in ((F, '!mapL', ''),):
         widgets.append({'id': 'fuel_icon' + sfx, 'type': 'icon', 'icon': 'fuel', 'z': 5, 'x': fx - 44, 'y': fy - 4, 'w': 32, 'h': 32,
                         'color': 'fg', 'toggle': mt})
         # the range over the bar's right end, as the gauges' readings (jsalicru, Nov 28 2026)
@@ -211,12 +221,12 @@ def build(fonts):
     text('mode', tx + 30, RIGHT[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left')
     # the heading: the tyres or now playing (none over the gauges while the map shows)
     hx = MX
-    text('tyre_head', hx, RIGHT[0] + 86, 200, 'Tires', 'vt_head', 'head', 'left', toggle='vetroRight=tires&!mapUp')
-    text('music_head', MX + COV + 26, COV_Y + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapUp')
+    text('tyre_head', hx, RIGHT[0] + 86, 200, 'Tires', 'vt_head', 'head', 'left', toggle='vetroRight=tires&!mapR')
+    text('music_head', MX + COV + 26, COV_Y + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR')
     # the car and the tyres' readings (setting "vetroRight" tires, the map down)
     cx_, cy_, dx_, dy_ = CAR
     cw, bh, pf, py, ty = 150, 37, 'vt_tp', 40, 64
-    tg = 'vetroRight=tires&!mapUp'
+    tg = 'vetroRight=tires&!mapR'
     widgets.append({'id': 'tyre_car', 'type': 'icon', 'icon': 'carXray', 'z': 5, 'x': cx_ - cw // 2, 'y': cy_ - cw,
                     'w': cw, 'h': 2 * cw, 'toggle': tg})
     for pos, sx, sy in (('FL', -1, -1), ('FR', 1, -1), ('RL', -1, 1), ('RR', 1, 1)):
@@ -226,7 +236,7 @@ def build(fonts):
         text('tt_' + pos, bx, y0 + ty, 110, '{{tyreT:%s}}{{u:temp}}' % pos, 'vt_tt', 'cool', 'center', toggle=tg)
     # now playing (setting "vetroRight" music, the map down): the song, the artist under it, the progress track (the
     # shader's) with the time gone and the time left under its ends; a quiet line while nothing plays
-    tg = 'vetroRight=music&!mapUp'
+    tg = 'vetroRight=music&!mapR'
     widgets.append({'id': 'np_cover', 'type': 'cover', 'class': 'content', 'z': 5, 'x': MX, 'y': COV_Y, 'w': COV, 'h': COV,
                     'radius': 12, 'own': True, 'toggle': tg})
     # under the cover, full width: the artist, then the song under it (jsalicru, Nov 28 2026)
@@ -235,6 +245,38 @@ def build(fonts):
     text('np_at', MX, MEDIA[1] + 42, 120, '{{mediaElapsed}}', 'vt_time', 'dim', 'left', toggle=tg, showWhen='media')
     text('np_left', NP_END, MEDIA[1] + 42, 120, '{{mediaLeft}}', 'vt_time', 'dim', 'right', toggle=tg, showWhen='media')
     text('np_none', MX, COV_Y + COV + 50, NP_END - MX, 'Nothing playing', 'vt_head', 'dim', 'left', toggle=tg, showWhen='!media')
+
+    # --- Map + Music, while the map shows: oil and fuel on the tach's right edge, boost on the inner ring (ring_gauge.js)
+    tg = 'vetroMap=left&mapL'
+    # (each arc its own small layer: the cluster's pixel memory is nearly full with this theme)
+    widgets.append({'id': 'ml_oilr', 'type': 'rings', 'class': 'content', 'z': 5, 'x': 1212, 'y': 158, 'w': 100, 'h': 340,
+                    'own': True, 'toggle': tg, 'conn': 3, 'center': [CX, CY], 'arcs': [
+                        {'signal': 'oil', 'min': 50, 'max': 150, 'r': EDGE_R, 'width': EDGE_W, 'a0': -36, 'a1': 20, 'from': 'a1',
+                         'color': [255, 150, 60], 'ticks': 4, 'mark': [-36, -32], 'zones': ZONES['oil']}]})
+    widgets.append({'id': 'ml_fuelr', 'type': 'rings', 'class': 'content', 'z': 5, 'x': 982, 'y': 506, 'w': 286, 'h': 214,
+                    'own': True, 'toggle': tg, 'conn': 3, 'center': [CX, CY], 'arcs': [
+                        {'signal': 'fuel', 'min': 0, 'max': 1, 'r': EDGE_R, 'width': EDGE_W, 'a0': 30, 'a1': 84, 'from': 'a1',
+                         'color': [150, 190, 255], 'ticks': 4, 'mark': [80, 84], 'lowRange': FUEL_LOW}]})
+    widgets.append({'id': 'ml_boost', 'type': 'rings', 'class': 'content', 'z': 5, 'x': 765, 'y': 175, 'w': 350, 'h': 390,
+                    'own': True, 'toggle': tg + '&showBoost', 'conn': 3, 'center': [CX, CY], 'arcs': [
+                        {'signal': 'boost', 'min': 0, 'max': 2.068, 'r': RING_R, 'width': RING_W, 'a0': BOOST_A[0], 'a1': BOOST_A[1],
+                         'from': 'a0', 'color': [255, 180, 40], 'ticks': 6, 'peak': True}]})
+    text('ml_oil_l', 1222, 220, 120, 'OIL TEMP', 'vt_lbl', 'accent', 'right', toggle=tg)
+    text('ml_oil', 1222, 250, 120, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
+         lowWhen=[dict(z, signal='oil') for z in ZONES['oil']])
+    text('ml_oil_u', 1226, 250, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
+    lowF = {'signal': 'range', 'below': FUEL_LOW, 'color': 'accent'}
+    text('ml_fuel_l', 1095, 590, 120, 'FUEL', 'vt_lbl', 'cool', 'right', toggle=tg)
+    text('ml_fuel', 1095, 620, 120, '{{range}}', 'vt_val', 'fg', 'right', toggle=tg, lowWhen=lowF)
+    text('ml_fuel_u', 1099, 620, 50, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=tg, lowWhen=lowF)
+    text('ml_boost_l', 858, 414, 80, 'BOOST', 'vt_lbl', 'accent', 'left', toggle=tg + '&showBoost')
+    text('ml_boost_v', 912, 444, 90, '{{boost}}', 'vt_val', 'fg', 'right', toggle=tg + '&showBoost', rate=FAST, own=True)
+    text('ml_boost_u', 916, 444, 44, '{{u:boostLc}}', 'vt_small', 'dim', 'left', toggle=tg + '&showBoost')
+    # the ring's scale: 0 to 30 psi, a number every 10 (psi only)
+    for k, v in ((0, 0), (2, 10), (4, 20), (6, 30)):
+        a = math.radians(BOOST_A[0] + (BOOST_A[1] - BOOST_A[0]) * k / 6.0)
+        x, y = CX + (RING_R - 32) * math.cos(a), CY + (RING_R - 32) * math.sin(a)
+        text('ml_bs%d' % v, x, y + 5, 40, str(v), 'vt_lbl', 'dim', 'center', toggle=tg + '&showBoost&uPress=us')
 
     # --- the strip: covered, nothing in it; BMW's gear and programme area (x 1214 to 1525 on the G80) left clear, as this
     #     repo's other themes (jsbaughman's 1380 / 1460 gave the M3 black boxes) ------------------------------------------------
@@ -246,7 +288,7 @@ def build(fonts):
     ]
     # connections (8 layers each): the right panel on 1, the left side on 2, the dial and the strip on 0
     for w in widgets:
-        if w['id'] in ('dash', 'dash_low', 'needle') or w['id'].startswith('strip'):
+        if w['id'] in ('dash', 'dash_ml', 'dash_low', 'needle') or w['id'].startswith('strip') or 'conn' in w:
             continue
         if w['x'] >= 1250:
             w['conn'] = 1
@@ -276,7 +318,7 @@ if __name__ == '__main__':
     fdir = root + '/apps/cluster_themes/hud/fonts/'
     fonts = {}
     for f in ('vt_num', 'vt_speed', 'vt_gear', 'vt_word', 'vt_unit', 'vt_small', 'vt_val', 'vt_tp', 'vt_range', 'vt_mode',
-              'vt_deg', 'vt_tt', 'vt_head', 'vt_p', 'vt_tiny', 'vt_pk', 'vt_time', 'v_title', 'vt_artist'):
+              'vt_deg', 'vt_tt', 'vt_head', 'vt_p', 'vt_tiny', 'vt_lbl', 'vt_pk', 'vt_time', 'v_title', 'vt_artist'):
         j = json.load(open(fdir + f + '.json'))
         fonts[f] = {'cellHeight': j['cellHeight'], 'baseline': j['baseline']}
     path = root + '/apps/cluster_themes/hud/layouts/vetro.json'

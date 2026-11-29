@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.0 (Vetro): Map + Music.** A new Vetro setting, **Waze map**: "Right, gauges on the left" (as before) or "Map + Music: left, music on the right". With Map + Music, while Waze's map shows it takes the left panel (the bars give way) and now playing stays on the right; the oil temperature and the fuel move to the tach's right edge between the 8 and the 0 (oil upper, red mark at the hot end; fuel lower, its range under it, amber under 50 miles, red mark at reserve), and the boost to the dial's inner ring, from the 0 round the left and over the top (0 to 30 psi, the peak marked). With the map down it's Vetro as before. The arcs are drawn by the app (shared/ring_gauge.js), not the shader: no shader changes. New small label font (vt_lbl).
+
 - **P3 Clusters 0.30.2 (Vetro):** the song, not the album, on the music panel. When the head unit tags its two lines ARTIST and ALBUM (the phone), the song now comes from its three-row text or any other song field it sends; the album is shown only when there is nothing else. The log keeps each of the first 12 songs' whole now-playing data ("media meta (whole):"), so a source that hides the song elsewhere can be found.
 
 - **P3 Clusters 0.30.1:** logging only, to find out whether the BC button on the stalk reaches the head unit (to switch Vetro's right panel between map and music). The probe now lists every name in the head unit's signal catalog about the BC button / on-board computer, the stalks and steering column switch, steering wheel keys and the cluster's menu control, with the interface each is in, and writes out IcUiControl's command list (art-probe.txt).

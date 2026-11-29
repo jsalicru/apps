@@ -159,7 +159,167 @@
           7400,
           0.375
         ]
-      }
+      },
+      "toggle": "vetroMap=right"
+    },
+    {
+      "id": "dash_ml",
+      "type": "rdash",
+      "class": "content",
+      "z": 1,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "tach": [
+        960,
+        370,
+        340,
+        180,
+        225,
+        8
+      ],
+      "red": 7200,
+      "left": [
+        0,
+        36,
+        646,
+        0
+      ],
+      "right": [
+        36,
+        646,
+        1890,
+        1862
+      ],
+      "bars": [
+        {
+          "x": 158,
+          "y": 130,
+          "w": 472,
+          "signal": "boost",
+          "min": 0,
+          "max": 2.758,
+          "alt": "intake",
+          "altMin": 0,
+          "altMax": 100,
+          "altWhen": "showBoost",
+          "altZones": [
+            {
+              "above": 82.22,
+              "color": "hot"
+            }
+          ]
+        },
+        {
+          "x": 158,
+          "y": 240,
+          "w": 416,
+          "signal": "oil",
+          "min": 50,
+          "max": 150,
+          "zones": [
+            {
+              "above": 126.67,
+              "color": "hot"
+            },
+            {
+              "above": 112.78,
+              "color": "warn"
+            },
+            {
+              "below": 71.11,
+              "color": "cold"
+            }
+          ]
+        },
+        {
+          "x": 158,
+          "y": 350,
+          "w": 398,
+          "signal": "oilP",
+          "min": 0,
+          "max": 5.516
+        },
+        {
+          "x": 158,
+          "y": 460,
+          "w": 413,
+          "signal": "coolant",
+          "min": 50,
+          "max": 130,
+          "zones": [
+            {
+              "above": 115.56,
+              "color": "hot"
+            },
+            {
+              "below": 71.11,
+              "color": "cold"
+            }
+          ]
+        }
+      ],
+      "fuel": [
+        158,
+        570,
+        465
+      ],
+      "fuelLow": 80.47,
+      "car": [
+        1560,
+        372,
+        175,
+        90
+      ],
+      "tyresIf": "vetroRight=tires",
+      "tbox": [
+        68,
+        37,
+        69,
+        1
+      ],
+      "hole": [
+        0,
+        36,
+        620,
+        610
+      ],
+      "holeWhen": "mapUp",
+      "holeInset": 0,
+      "holeAim": [
+        0.5,
+        0.55
+      ],
+      "media": [
+        1370,
+        550,
+        450
+      ],
+      "mediaIf": "vetroRight=music",
+      "coldLimit": [
+        48.89,
+        71.11,
+        4000
+      ],
+      "yellowLines": 2,
+      "waveBelow": 1200,
+      "revCurves": {
+        "race": 1.4748,
+        "race55": 1.8499
+      },
+      "revTails": {
+        "race": [
+          7400,
+          0.375
+        ],
+        "race55": [
+          7400,
+          0.375
+        ]
+      },
+      "toggle": "vetroMap=left",
+      "mapNoBars": true
     },
     {
       "id": "dash_low",
@@ -2035,7 +2195,7 @@
       "font": "vt_val",
       "color": "fg",
       "align": "right",
-      "toggle": "showBoost",
+      "toggle": "showBoost&!mapL",
       "rate": 45,
       "own": true,
       "conn": 2
@@ -2052,7 +2212,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "showBoost",
+      "toggle": "showBoost&!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2066,7 +2226,7 @@
       "w": 35,
       "h": 35,
       "color": "fg",
-      "toggle": "showBoost",
+      "toggle": "showBoost&!mapL",
       "conn": 2
     },
     {
@@ -2081,7 +2241,7 @@
       "font": "vt_val",
       "color": "fg",
       "align": "right",
-      "toggle": "!showBoost",
+      "toggle": "!showBoost&!mapL",
       "own": true,
       "lowWhen": [
         {
@@ -2104,7 +2264,7 @@
       "font": "vt_deg",
       "color": "dim",
       "align": "left",
-      "toggle": "!showBoost",
+      "toggle": "!showBoost&!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2118,7 +2278,7 @@
       "w": 35,
       "h": 35,
       "color": "fg",
-      "toggle": "!showBoost",
+      "toggle": "!showBoost&!mapL",
       "conn": 2
     },
     {
@@ -2134,6 +2294,7 @@
       "color": "fg",
       "align": "right",
       "own": true,
+      "toggle": "!mapL",
       "lowWhen": [
         {
           "above": 126.67,
@@ -2165,6 +2326,7 @@
       "font": "vt_deg",
       "color": "dim",
       "align": "left",
+      "toggle": "!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2178,7 +2340,7 @@
       "w": 35,
       "h": 35,
       "color": "fg",
-      "toggle": null,
+      "toggle": "!mapL",
       "conn": 2
     },
     {
@@ -2194,6 +2356,7 @@
       "color": "fg",
       "align": "right",
       "own": true,
+      "toggle": "!mapL",
       "conn": 2
     },
     {
@@ -2208,6 +2371,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
+      "toggle": "!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2221,7 +2385,7 @@
       "w": 35,
       "h": 35,
       "color": "fg",
-      "toggle": null,
+      "toggle": "!mapL",
       "conn": 2
     },
     {
@@ -2236,6 +2400,7 @@
       "font": "vt_p",
       "color": "fg",
       "align": "center",
+      "toggle": "!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2252,6 +2417,7 @@
       "color": "fg",
       "align": "right",
       "own": true,
+      "toggle": "!mapL",
       "lowWhen": [
         {
           "above": 115.56,
@@ -2278,6 +2444,7 @@
       "font": "vt_deg",
       "color": "dim",
       "align": "left",
+      "toggle": "!mapL",
       "conn": 2,
       "rate": 2000
     },
@@ -2291,7 +2458,7 @@
       "w": 35,
       "h": 35,
       "color": "fg",
-      "toggle": null,
+      "toggle": "!mapL",
       "conn": 2
     },
     {
@@ -2306,7 +2473,7 @@
       "font": "vt_tiny",
       "color": "accent",
       "align": "left",
-      "toggle": "vetroPeak&showBoost",
+      "toggle": "vetroPeak&showBoost&!mapL",
       "conn": 2
     },
     {
@@ -2321,7 +2488,7 @@
       "font": "vt_pk",
       "color": "accent",
       "align": "left",
-      "toggle": "vetroPeak&showBoost",
+      "toggle": "vetroPeak&showBoost&!mapL",
       "conn": 2
     },
     {
@@ -2334,7 +2501,7 @@
       "w": 32,
       "h": 32,
       "color": "fg",
-      "toggle": null,
+      "toggle": "!mapL",
       "conn": 2
     },
     {
@@ -2349,6 +2516,7 @@
       "font": "vt_val",
       "color": "fg",
       "align": "right",
+      "toggle": "!mapL",
       "lowWhen": {
         "signal": "range",
         "below": 80.47,
@@ -2368,6 +2536,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
+      "toggle": "!mapL",
       "lowWhen": {
         "signal": "range",
         "below": 80.47,
@@ -2400,7 +2569,7 @@
       "font": "vt_head",
       "color": "head",
       "align": "left",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2416,7 +2585,7 @@
       "font": "vt_head",
       "color": "head",
       "align": "left",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2429,7 +2598,7 @@
       "y": 222,
       "w": 150,
       "h": 300,
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1
     },
     {
@@ -2444,7 +2613,7 @@
       "font": "vt_tp",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2460,7 +2629,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2476,7 +2645,7 @@
       "font": "vt_tt",
       "color": "cool",
       "align": "center",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2492,7 +2661,7 @@
       "font": "vt_tp",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2508,7 +2677,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2524,7 +2693,7 @@
       "font": "vt_tt",
       "color": "cool",
       "align": "center",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2540,7 +2709,7 @@
       "font": "vt_tp",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2556,7 +2725,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2572,7 +2741,7 @@
       "font": "vt_tt",
       "color": "cool",
       "align": "center",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2588,7 +2757,7 @@
       "font": "vt_tp",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2604,7 +2773,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 2000
     },
@@ -2620,7 +2789,7 @@
       "font": "vt_tt",
       "color": "cool",
       "align": "center",
-      "toggle": "vetroRight=tires&!mapUp",
+      "toggle": "vetroRight=tires&!mapR",
       "conn": 1,
       "rate": 1000
     },
@@ -2635,7 +2804,7 @@
       "h": 256,
       "radius": 12,
       "own": true,
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "conn": 1
     },
     {
@@ -2650,7 +2819,7 @@
       "font": "vt_artist",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "showWhen": "media",
       "ellipsis": true,
       "conn": 1,
@@ -2668,7 +2837,7 @@
       "font": "v_title",
       "color": "fg",
       "align": "left",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "showWhen": "media",
       "ellipsis": true,
       "conn": 1,
@@ -2686,7 +2855,7 @@
       "font": "vt_time",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "showWhen": "media",
       "conn": 1,
       "rate": 1000
@@ -2703,7 +2872,7 @@
       "font": "vt_time",
       "color": "dim",
       "align": "right",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "showWhen": "media",
       "conn": 1,
       "rate": 1000
@@ -2720,9 +2889,359 @@
       "font": "vt_head",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapUp",
+      "toggle": "vetroRight=music&!mapR",
       "showWhen": "!media",
       "conn": 1,
+      "rate": 2000
+    },
+    {
+      "id": "ml_oilr",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
+      "x": 1212,
+      "y": 158,
+      "w": 100,
+      "h": 340,
+      "own": true,
+      "toggle": "vetroMap=left&mapL",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "oil",
+          "min": 50,
+          "max": 150,
+          "r": 322,
+          "width": 11,
+          "a0": -36,
+          "a1": 20,
+          "from": "a1",
+          "color": [
+            255,
+            150,
+            60
+          ],
+          "ticks": 4,
+          "mark": [
+            -36,
+            -32
+          ],
+          "zones": [
+            {
+              "above": 126.67,
+              "color": "hot"
+            },
+            {
+              "above": 112.78,
+              "color": "warn"
+            },
+            {
+              "below": 71.11,
+              "color": "cold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml_fuelr",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
+      "x": 982,
+      "y": 506,
+      "w": 286,
+      "h": 214,
+      "own": true,
+      "toggle": "vetroMap=left&mapL",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "fuel",
+          "min": 0,
+          "max": 1,
+          "r": 322,
+          "width": 11,
+          "a0": 30,
+          "a1": 84,
+          "from": "a1",
+          "color": [
+            150,
+            190,
+            255
+          ],
+          "ticks": 4,
+          "mark": [
+            80,
+            84
+          ],
+          "lowRange": 80.47
+        }
+      ]
+    },
+    {
+      "id": "ml_boost",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
+      "x": 765,
+      "y": 175,
+      "w": 350,
+      "h": 390,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&showBoost",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "boost",
+          "min": 0,
+          "max": 2.068,
+          "r": 170,
+          "width": 9,
+          "a0": 95,
+          "a1": 315,
+          "from": "a0",
+          "color": [
+            255,
+            180,
+            40
+          ],
+          "ticks": 6,
+          "peak": true
+        }
+      ]
+    },
+    {
+      "id": "ml_oil_l",
+      "type": "text",
+      "z": 5,
+      "x": 1102,
+      "y": 209,
+      "w": 120,
+      "h": 15,
+      "text": "OIL TEMP",
+      "font": "vt_lbl",
+      "color": "accent",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL",
+      "rate": 2000
+    },
+    {
+      "id": "ml_oil",
+      "type": "text",
+      "z": 5,
+      "x": 1102,
+      "y": 226,
+      "w": 120,
+      "h": 27,
+      "text": "{{oil}}",
+      "font": "vt_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL",
+      "own": true,
+      "lowWhen": [
+        {
+          "above": 126.67,
+          "color": "hot",
+          "signal": "oil"
+        },
+        {
+          "above": 112.78,
+          "color": "warn",
+          "signal": "oil"
+        },
+        {
+          "below": 71.11,
+          "color": "cold",
+          "signal": "oil"
+        }
+      ]
+    },
+    {
+      "id": "ml_oil_u",
+      "type": "text",
+      "z": 5,
+      "x": 1226,
+      "y": 231,
+      "w": 40,
+      "h": 21,
+      "text": "{{u:temp}}",
+      "font": "vt_deg",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL",
+      "rate": 2000
+    },
+    {
+      "id": "ml_fuel_l",
+      "type": "text",
+      "z": 5,
+      "x": 975,
+      "y": 579,
+      "w": 120,
+      "h": 15,
+      "text": "FUEL",
+      "font": "vt_lbl",
+      "color": "cool",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL",
+      "rate": 2000
+    },
+    {
+      "id": "ml_fuel",
+      "type": "text",
+      "z": 5,
+      "x": 975,
+      "y": 596,
+      "w": 120,
+      "h": 27,
+      "text": "{{range}}",
+      "font": "vt_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL",
+      "lowWhen": {
+        "signal": "range",
+        "below": 80.47,
+        "color": "accent"
+      }
+    },
+    {
+      "id": "ml_fuel_u",
+      "type": "text",
+      "z": 5,
+      "x": 1099,
+      "y": 607,
+      "w": 50,
+      "h": 18,
+      "text": "{{u:distLc}}",
+      "font": "vt_small",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL",
+      "lowWhen": {
+        "signal": "range",
+        "below": 80.47,
+        "color": "accent"
+      }
+    },
+    {
+      "id": "ml_boost_l",
+      "type": "text",
+      "z": 5,
+      "x": 858,
+      "y": 403,
+      "w": 80,
+      "h": 15,
+      "text": "BOOST",
+      "font": "vt_lbl",
+      "color": "accent",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&showBoost",
+      "rate": 2000
+    },
+    {
+      "id": "ml_boost_v",
+      "type": "text",
+      "z": 5,
+      "x": 822,
+      "y": 420,
+      "w": 90,
+      "h": 27,
+      "text": "{{boost}}",
+      "font": "vt_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL&showBoost",
+      "rate": 45,
+      "own": true
+    },
+    {
+      "id": "ml_boost_u",
+      "type": "text",
+      "z": 5,
+      "x": 916,
+      "y": 431,
+      "w": 44,
+      "h": 18,
+      "text": "{{u:boostLc}}",
+      "font": "vt_small",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&showBoost",
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs0",
+      "type": "text",
+      "z": 5,
+      "x": 928,
+      "y": 501,
+      "w": 40,
+      "h": 15,
+      "text": "0",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs10",
+      "type": "text",
+      "z": 5,
+      "x": 805,
+      "y": 392,
+      "w": 40,
+      "h": 15,
+      "text": "10",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs20",
+      "type": "text",
+      "z": 5,
+      "x": 875,
+      "y": 243,
+      "w": 40,
+      "h": 15,
+      "text": "20",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs30",
+      "type": "text",
+      "z": 5,
+      "x": 1038,
+      "y": 266,
+      "w": 40,
+      "h": 15,
+      "text": "30",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
       "rate": 2000
     },
     {

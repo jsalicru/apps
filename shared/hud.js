@@ -332,7 +332,8 @@ const calibration = require('./calibration');
 const Car = require('./kit/car');
 const Waze = require('./waze');
 const ArtProbe = require('./art_probe');
-const { CoverArt, placeholder: coverPlaceholder } = require('./cover_art');   // the album art (HmiMediaState coverArt), Vetro's music panel
+const { CoverArt, placeholder: coverPlaceholder } = require('./cover_art');
+const { RingGauge } = require('./ring_gauge');   // arc gauges painted here (Vetro's Map + Music: oil, fuel, boost round the dial)   // the album art (HmiMediaState coverArt), Vetro's music panel
 const usbCopy = require('./usb_copy');           // "Copy logs to USB stick": the logs and art-probe.txt to a stick          // where the head unit keeps album art (read-only discovery, art-probe.txt)
 const Screen = require('./screen');
 const badges = require('./badges');
@@ -357,7 +358,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -420,7 +421,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'revScale'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroMap', 'revScale'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -923,6 +924,9 @@ class HudApp {
         if (key === 'mapUp') return !!(this.waze && this.waze.up && this.ctx.settings.get('mapInTheme') === true);
         // "mapHere": not saved, the map is up and this layout has a window for it now (a window with "holeIf" may be off)
         if (key === 'mapHere') return !!this.mapLayout && this.setting('mapUp');
+        // "mapL" / "mapR": not saved, the map is up in Vetro's left panel ("vetroMap" left: Map + Music) / its right one
+        if (key === 'mapL') return this.setting('mapUp') === true && this.ctx.settings.get('vetroMap') === 'left';
+        if (key === 'mapR') return this.setting('mapUp') === true && this.ctx.settings.get('vetroMap') !== 'left';
         // "uTemp" / "uPress": not saved, 'us' or 'metric' for temperatures / pressures as the readings show them (the
         // Temperature and Pressure settings, "Match speed" following Units): the gauges' scale numbers toggle on these
         if (key === 'uTemp') return this._us('temp') ? 'us' : 'metric';
@@ -2717,6 +2721,7 @@ class HudApp {
         else if (w.type === 'nav') this._navCreate(x);
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
         else if (w.type === 'cover') this._coverPaint(x, true);
+        else if (w.type === 'rings') this._ringsUpdate(x, Date.now(), true);
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));
@@ -2922,15 +2927,17 @@ class HudApp {
             const C2 = mapOn && w.mapCar ? w.mapCar : C;
             // the tyres only while they show: "tyresIf" (jsalicru: the right panel's "vetroRight" setting) and, with the
             // map up, only if the layout has a smaller car for then ("mapCar"); else their boxes go off the layer
-            const tyOn = !(w.tyresIf && !this._toggleOn(w.tyresIf)) && !(mapOn && !w.mapCar);
+            // (0.31.0) a window left of the dial (Vetro's Map + Music) leaves the right panel as it is
+            const rightOff = mapOn && !(w.hole[0] + w.hole[2] / 2 < T[0]);
+            const tyOn = !(w.tyresIf && !this._toggleOn(w.tyresIf)) && !(rightOff && !w.mapCar);
             c.uniform(ref, 'u_car', tyOn ? [C2[0] - w.x, C2[1] - w.y, C2[2], C2[3]] : [-9999, -9999, 0, 0]);
             // now playing's progress track ("media" [x, y, w], shown by "mediaIf" with the map down)
             const M = w.media;
-            x.mediaOn = !!(M && !mapOn && !(w.mediaIf && !this._toggleOn(w.mediaIf)));
+            x.mediaOn = !!(M && !rightOff && !(w.mediaIf && !this._toggleOn(w.mediaIf)));
             c.uniform(ref, 'u_media', x.mediaOn ? [M[0] - w.x, M[1] - w.y, M[2], 0] : [0, 0, 0, 0]);
             c.uniform(ref, 'u_tbox', (mapOn && w.mapTbox) || w.tbox || [68, 37, 69, 1]);
             c.uniform(ref, 'u_hole', this._hole(w));
-            c.uniform(ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, F[2], 0]);
+            c.uniform(ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, mapOn && w.mapNoBars ? 0 : F[2], 0]);
         } else if (w.type === 'gdash') {
             // Circuit (tools/gen_circuit.py): "tach" [cx, cy, r, start deg, sweep deg, thousands], "zones" [amber, red] rpm,
             // "left" / "right" [cx, cy, r] (the side dials), "gbox" [cx, cy, half w, half h] (the gear's box), "car"
@@ -3435,6 +3442,33 @@ class HudApp {
         this._blitDiff(x, (fresh && c.image(w.w, w.h, r)) || coverPlaceholder(w.w, w.h, r));
     }
 
+    /**
+     * A "rings" widget (ring_gauge.js; Vetro's Map + Music): each arc's reading 0..1 of its min..max (boost and oil
+     * pressure gliding as the bars do), its colour by "zones" (Sweep's bands) or amber with the range under "lowRange" km,
+     * the boost peak on an arc with "peak". Repainted only when something it shows changed (a small rectangle goes up).
+     */
+    _ringsUpdate(x, now, force) {
+        const w = x.w;
+        if (!x.ring) x.ring = new RingGauge(w);
+        const q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 300) / 300;
+        const ZC = { 1: [64, 150, 255], 2: [255, 138, 18], 3: [255, 51, 36] };
+        const vals = [], cols = [], peaks = [];
+        (w.arcs || []).forEach((a) => {
+            const raw = this._raw(a.signal);
+            if (!isNum(raw)) { vals.push(null); cols.push(null); peaks.push(-1); return; }
+            const f = GLIDE[a.signal] ? this._glide(a.signal, raw, now) : raw;
+            vals.push(q((f - a.min) / (a.max - a.min)));
+            const z = this._zoneOf(a, raw), rng = this._raw('range');
+            cols.push(z ? ZC[z] : isNum(a.lowRange) && isNum(rng) && rng < a.lowRange ? [255, 170, 40] : null);
+            const pk = a.peak ? this._pullShown() : null;
+            peaks.push(pk !== null ? q((pk - a.min) / (a.max - a.min)) : -1);
+        });
+        const key = vals.concat(cols.map(String), peaks).join('|');
+        if (!force && key === x.last) return;
+        x.last = key;
+        this._blitDiff(x, x.ring.paint(vals, cols, peaks));
+    }
+
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */
     _mediaOn() { return !!(this.media && this.media.title); }
 
@@ -3623,6 +3657,7 @@ class HudApp {
             x.c.uniform(x.ref, 'u_n', [g.n]);
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
         else if (w.type === 'cover') this._coverPaint(x, force);
+        else if (w.type === 'rings') this._ringsUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
             // with a "rate": looked at once per rate, on its own clock, painted only when it changed (a slow text that never
@@ -4004,7 +4039,7 @@ class HudApp {
             const rpm = this._raw('rpm');
             const rv = isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / (T[5] * 1000))) * 2000) / 2000 : 0;
             const mapOn = !!(w.hole && this.setting('mapUp') === true);
-            const bars = (mapOn && w.mapBars ? w.mapBars.map((m) => Object.assign({}, w.bars[m.of], { x: m.x, y: m.y, w: m.w })) : (w.bars || []))
+            const bars = (mapOn && w.mapNoBars ? [] : mapOn && w.mapBars ? w.mapBars.map((m) => Object.assign({}, w.bars[m.of], { x: m.x, y: m.y, w: m.w })) : (w.bars || []))
                 .slice(0, 4).map((b) => this._vetroBar(b));
             // boost and oil pressure come in steps (a few readings a second): their fills glide between readings (_glide)
             const bv = bars.map((b) => {
@@ -4052,8 +4087,8 @@ class HudApp {
             x.c.uniform(x.ref, 'u_bars', bu, { type: 'vec4' });
             x.c.uniform(x.ref, 'u_tyre', ts);
             const F = mapOn && w.mapFuel ? w.mapFuel : w.fuel;
-            x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, F[2], fl]);
-            x.c.uniform(x.ref, 'u_peak', [pkF]);
+            x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, mapOn && w.mapNoBars ? 0 : F[2], fl]);
+            x.c.uniform(x.ref, 'u_peak', [mapOn && w.mapNoBars ? -1 : pkF]);
             if (x.mediaOn) { const M = w.media; x.c.uniform(x.ref, 'u_media', [M[0] - w.x, M[1] - w.y, mf < 0 ? 0 : M[2], Math.max(0, mf)]); }
         } else if (w.type === 'adash') {
             const Sc = w.scale, q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
