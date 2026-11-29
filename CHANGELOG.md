@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 28 2026
 
+- **P3 Clusters 0.31.7 (Vetro Map + Music):** in the gear's box, the oil temperature on top and OIL under it. Layout only.
+
 - **P3 Clusters 0.31.6 (Vetro Map + Music):** the oil temperature's reading moved into the gear's box, right of the gear, labelled just OIL. Layout only.
 
 - **P3 Clusters 0.31.5 (Vetro Map + Music):** the oil temperature's reading moved under the mph, just over the line between the speed and the gear box (OIL TEMP, the number, °F); its arc stays on the tach's edge under the 8. Layout only.
