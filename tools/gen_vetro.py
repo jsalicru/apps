@@ -269,10 +269,10 @@ def build(fonts):
         widgets.append({'id': id_, 'type': 'rings', 'class': 'content', 'z': 5, 'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3],
                         'own': True, 'toggle': t, 'conn': 3, 'center': [CX, CY], 'arcs': [arc]})
     # (jsalicru, Nov 28 2026) the oil temperature's reading in the gear's box, right of the gear, under the line
-    text('ml_oil_l', 1236, 452, 120, 'OIL', 'vt_lbl', 'accent', 'right', toggle=tg)
-    text('ml_oil', 1200, 486, 120, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
+    text('ml_oil_l', 1236, 494, 120, 'OIL', 'vt_lbl', 'accent', 'right', toggle=tg)
+    text('ml_oil', 1200, 468, 120, '{{oil}}', 'vt_val', 'fg', 'right', toggle=tg, own=True,
          lowWhen=[dict(z, signal='oil') for z in ZONES['oil']])
-    text('ml_oil_u', 1204, 486, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
+    text('ml_oil_u', 1204, 468, 40, '{{u:temp}}', 'vt_deg', 'dim', 'left', toggle=tg)
     lowF = {'signal': 'range', 'below': FUEL_LOW, 'color': 'accent'}
     text('ml_fuel_l', 1095, 590, 120, 'FUEL', 'vt_lbl', 'cool', 'right', toggle=tg)
     text('ml_fuel', 1095, 620, 120, '{{range}}', 'vt_val', 'fg', 'right', toggle=tg, lowWhen=lowF)
