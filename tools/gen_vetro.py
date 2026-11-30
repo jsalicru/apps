@@ -42,7 +42,13 @@ BAR_R, BAR_W = 640, 482                                # the left bars: one colu
 # the Waze map (setting "Show Waze map inside the theme"; jsalicru, Nov 28 2026: in the right panel, the gauges on the left
 # always; it was in the left panel to 0.25): the window from under the panel's header (the drive mode, the red line) to
 # just over its foot, from under the dial's ring (where it fades out) to the panel's slanted right end
-MAP = [1180, RIGHT[0] + 44, 1920 - 1180, RIGHT[1] - 10 - (RIGHT[0] + 44)]
+# (jsalicru, Nov 30 2026: as big as the map can be at the phone's own pixels) waze-on-cluster sends a 1088x480 picture, so
+# a window at most 480 tall shows it 1:1 (a taller one enlarges it): each window keeps its width and is 480 tall, centred
+# in the room it had. NATIVE_H is the picture's height; hud.js _mapHost then hosts a part of the window's own size.
+NATIVE_H = 480
+def native(box):
+    return [box[0], box[1] + (box[3] - NATIVE_H) // 2, box[2], NATIVE_H]
+MAP = native([1180, RIGHT[0] + 44, 1920 - 1180, RIGHT[1] - 10 - (RIGHT[0] + 44)])
 MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # "Map + Music" (setting "vetroMap" left; jsalicru, Nov 28 2026): the map in the left panel, now playing on the right as
 # without the map, and while the map shows the oil temperature and the fuel on the tach's right edge between the 8 and the
@@ -50,8 +56,8 @@ MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # (jsalicru, Nov 28 2026, car photo: the map's right end was a straight line, leaving the panel bare where the dial's
 # ring curves away at the top and bottom) the map runs on to x 840 under the dial; the dash fades it out round the ring
 # (from R + 20 out), so it hugs the ring top to bottom
-MAP_L = [0, LEFT[1], 840, LEFT[2] - LEFT[1]]
-MAP_L_AIM = [0.37, 0.55]                                 # the car's arrow at x ~310, the middle of the part in view
+MAP_L = native([0, LEFT[1], 840, LEFT[2] - LEFT[1]])
+MAP_L_AIM = [0.37, 0.5]                                  # the car's arrow at x ~310, mid-height (0.5: the part 1:1)
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring
 BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
