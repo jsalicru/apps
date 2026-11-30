@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Nov 30 2026
+
+- **P3 Clusters 0.32.2:** logging only, to find the button that can switch Vetro's Map + Music. The probe's catalog (Nov 30 run) showed where the head unit reports the buttons; the app now listens to them and writes every value it gets to its log as `button: <interface>.<field> #n = {...}`, repeats dropped, at most 600 lines a start (the roller and volume only their first 40): the favorite buttons 1 to 8 and the centre-stack keys (CenterStack: statusFunctionalBookmarkButtons, Mode, Skip, Audio, AM/FM, volume), the steering wheel's keys (SteeringWheelPushButton: FAV, menu / special function, phone, voice, the roller), the left stalk (body.Light: IndicatorSteeringColumn), and the mode / My Car buttons (MyCarButton). Each interface is optional in app.json, so a unit without one still installs the app. Nothing is set or called; no display or shader changes.
+
 ## Nov 29 2026
 
 - **P3 Clusters 0.32.1 (Vetro Map + Music):** the boost, oil and fuel arcs look dimensional: the fill shaded as a rounded tube lit from outside the dial (darker inner edge, a soft highlight in from the outer edge), the empty track a shallow groove. Painted by the app (ring_gauge.js), no shader changes.

@@ -1084,6 +1084,15 @@ class HudApp {
             trackSelection: (v) => this._mediaAlt('sel', v),
             coverArt: (v) => { try { this.cover.feed(v); } catch (e) { this.log.warn('cover art: ' + e); } },
         };
+        // (0.32.2) logging only, the cluster app: every button / key / stalk value the head unit sends (button_log.js), to
+        // find the one that can toggle Vetro's Map + Music. Added after the media state, so every vehicle signal comes first
+        try {
+            if (this.ctx.spec && this.ctx.spec.id === 'cluster_themes') {
+                const ButtonLog = require('./button_log');   // only P3 Clusters ships it (app.json "shared")
+                const bl = new ButtonLog(this.log).signals();
+                Object.keys(bl).forEach((iface) => { extra[iface] = bl[iface]; });
+            }
+        } catch (e) { this.log.warn('button log: ' + e); }
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // "Play demo": this.car becomes the show's stand-in (the car's own data unless the show plays)
         this.demo = new DemoShow(this.car, this._demoHooks(), this.log);
