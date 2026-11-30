@@ -58,6 +58,14 @@ MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # (from R + 20 out), so it hugs the ring top to bottom
 MAP_L = native([0, LEFT[1], 840, LEFT[2] - LEFT[1]])
 MAP_L_AIM = [0.37, 0.5]                                  # the car's arrow at x ~310, mid-height (0.5: the part 1:1)
+# (jsalicru, Nov 30 2026: both sides the same size as the map) while Map + Music's map shows, the left panel hugs the map
+# window and the right panel takes the same top and foot ("mapLeft" / "mapRight", the right end's slant kept), now
+# playing set smaller to fit: a COV_ML cover from ML_COV_Y, the rest under it as before
+def right_x(y):
+    return round(RIGHT[2] + (RIGHT[3] - RIGHT[2]) * (y - RIGHT[0]) / float(RIGHT[1] - RIGHT[0]), 1)
+LEFT_ML = [LEFT[0], MAP_L[1], MAP_L[1] + MAP_L[3], LEFT[3]]
+RIGHT_ML = [MAP_L[1], MAP_L[1] + MAP_L[3], right_x(MAP_L[1]), right_x(MAP_L[1] + MAP_L[3])]
+COV_ML, ML_COV_Y = 200, RIGHT_ML[0] + 50
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring
 BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
@@ -146,7 +154,8 @@ def build(fonts):
                     'coldLimit': [48.89, 71.11, 4000], 'yellowLines': 2, 'waveBelow': 1200, 'revCurves': REV_CURVES, 'revTails': REV_TAILS})
     d0 = widgets[-1]
     d0['toggle'] = 'vetroMap=right'
-    dml = dict(d0, id='dash_ml', toggle='vetroMap=left', hole=MAP_L, holeAim=MAP_L_AIM, mapNoBars=True)
+    dml = dict(d0, id='dash_ml', toggle='vetroMap=left', hole=MAP_L, holeAim=MAP_L_AIM, mapNoBars=True,
+               mapLeft=LEFT_ML, mapRight=RIGHT_ML, mapMedia=[MX, ML_COV_Y + COV_ML + 150, NP_END - MX])
     widgets.append(dml)
 
     # --- the dial's foot in BMW's strip (y 660 on): the same dash shader on a small layer left of the gear gap, plain
@@ -232,11 +241,13 @@ def build(fonts):
         text('range_u' + sfx, fx + fw - 38, fy - 8, 50, '{{u:distLc}}', 'vt_small', 'dim', 'left', toggle=mt, lowWhen=low)
 
     # --- the right panel: the drive mode by its stroke, the heading, the car, the tyres' readings in their boxes
-    text('mode', tx + 30, RIGHT[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left')
+    text('mode', tx + 30, RIGHT[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='!mapL')
+    text('mode_ml', tx + 30, RIGHT_ML[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='mapL')
     # the heading: the tyres or now playing (none over the gauges while the map shows)
     hx = MX
     text('tyre_head', hx, RIGHT[0] + 86, 200, 'Tires', 'vt_head', 'head', 'left', toggle='vetroRight=tires&!mapR')
-    text('music_head', MX + COV + 26, COV_Y + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR')
+    for sfx, cov, cy, mtg in (('', COV, COV_Y, '&!mapL'), ('_ml', COV_ML, ML_COV_Y, '&mapL')):
+        text('music_head' + sfx, MX + cov + 26, cy + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR' + mtg)
     # the car and the tyres' readings (setting "vetroRight" tires, the map down)
     cx_, cy_, dx_, dy_ = CAR
     cw, bh, pf, py, ty = 150, 37, 'vt_tp', 40, 64
@@ -250,15 +261,18 @@ def build(fonts):
         text('tt_' + pos, bx, y0 + ty, 110, '{{tyreT:%s}}{{u:temp}}' % pos, 'vt_tt', 'cool', 'center', toggle=tg)
     # now playing (setting "vetroRight" music, the map down): the song, the artist under it, the progress track (the
     # shader's) with the time gone and the time left under its ends; a quiet line while nothing plays
-    tg = 'vetroRight=music&!mapR'
-    widgets.append({'id': 'np_cover', 'type': 'cover', 'class': 'content', 'z': 5, 'x': MX, 'y': COV_Y, 'w': COV, 'h': COV,
-                    'radius': 12, 'own': True, 'toggle': tg})
-    # under the cover, full width: the artist, then the song under it (jsalicru, Nov 28 2026)
-    text('np_artist', MX, COV_Y + COV + 50, NP_END - MX, '{{mediaArtist}}', 'vt_artist', 'dim', 'left', toggle=tg, showWhen='media', ellipsis=True)
-    text('np_title', MX, COV_Y + COV + 98, NP_END - MX, '{{mediaTitle}}', 'v_title', 'fg', 'left', toggle=tg, showWhen='media', ellipsis=True)
-    text('np_at', MX, MEDIA[1] + 42, 120, '{{mediaElapsed}}', 'vt_time', 'dim', 'left', toggle=tg, showWhen='media')
-    text('np_left', NP_END, MEDIA[1] + 42, 120, '{{mediaLeft}}', 'vt_time', 'dim', 'right', toggle=tg, showWhen='media')
-    text('np_none', MX, COV_Y + COV + 50, NP_END - MX, 'Nothing playing', 'vt_head', 'dim', 'left', toggle=tg, showWhen='!media')
+    # (Nov 30) a smaller set while Map + Music's map shows (the right panel then as tall as the map window)
+    for sfx, cov, cy, mtg in (('', COV, COV_Y, '&!mapL'), ('_ml', COV_ML, ML_COV_Y, '&mapL')):
+        tg = 'vetroRight=music&!mapR' + mtg
+        my = cy + cov + 150                              # the progress track's middle ("media" / "mapMedia")
+        widgets.append({'id': 'np_cover' + sfx, 'type': 'cover', 'class': 'content', 'z': 5, 'x': MX, 'y': cy, 'w': cov, 'h': cov,
+                        'radius': 12, 'own': True, 'toggle': tg})
+        # under the cover, full width: the artist, then the song under it (jsalicru, Nov 28 2026)
+        text('np_artist' + sfx, MX, cy + cov + 50, NP_END - MX, '{{mediaArtist}}', 'vt_artist', 'dim', 'left', toggle=tg, showWhen='media', ellipsis=True)
+        text('np_title' + sfx, MX, cy + cov + 98, NP_END - MX, '{{mediaTitle}}', 'v_title', 'fg', 'left', toggle=tg, showWhen='media', ellipsis=True)
+        text('np_at' + sfx, MX, my + 42, 120, '{{mediaElapsed}}', 'vt_time', 'dim', 'left', toggle=tg, showWhen='media')
+        text('np_left' + sfx, NP_END, my + 42, 120, '{{mediaLeft}}', 'vt_time', 'dim', 'right', toggle=tg, showWhen='media')
+        text('np_none' + sfx, MX, cy + cov + 50, NP_END - MX, 'Nothing playing', 'vt_head', 'dim', 'left', toggle=tg, showWhen='!media')
 
     # --- Map + Music, while the map shows: oil and fuel on the tach's right edge, boost on the inner ring (ring_gauge.js)
     tg = 'vetroMap=left&mapL'

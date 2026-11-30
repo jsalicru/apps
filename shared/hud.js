@@ -2949,7 +2949,9 @@ class HudApp {
             // the left panel reaches further left while the map shows in it ("mapLeft", jsalicru)
             const L2 = w.mapLeft && w.hole && this.setting('mapUp') === true ? w.mapLeft : L;
             c.uniform(ref, 'u_left', [L2[0] - w.x, L2[1] - w.y, L2[2] - w.y, L2[3]]);
-            c.uniform(ref, 'u_right', [Rg[0] - w.y, Rg[1] - w.y, Rg[2] - w.x, Rg[3] - w.x]);
+            // ... and the right panel takes another top and foot while it shows ("mapRight", jsalicru: Vetro's Map + Music)
+            const R2 = w.mapRight && w.hole && this.setting('mapUp') === true ? w.mapRight : Rg;
+            c.uniform(ref, 'u_right', [R2[0] - w.y, R2[1] - w.y, R2[2] - w.x, R2[3] - w.x]);
             // while the map shows in the left panel ("hole", "holeWhen" mapUp), the tyres smaller ("mapCar", "mapTbox") and
             // two of the bars under the car ("mapBars")
             const mapOn = !!(w.hole && this.setting('mapUp') === true);
@@ -2961,7 +2963,7 @@ class HudApp {
             const tyOn = !(w.tyresIf && !this._toggleOn(w.tyresIf)) && !(rightOff && !w.mapCar);
             c.uniform(ref, 'u_car', tyOn ? [C2[0] - w.x, C2[1] - w.y, C2[2], C2[3]] : [-9999, -9999, 0, 0]);
             // now playing's progress track ("media" [x, y, w], shown by "mediaIf" with the map down)
-            const M = w.media;
+            const M = mapOn && w.mapMedia ? w.mapMedia : w.media;
             x.mediaOn = !!(M && !rightOff && !(w.mediaIf && !this._toggleOn(w.mediaIf)));
             c.uniform(ref, 'u_media', x.mediaOn ? [M[0] - w.x, M[1] - w.y, M[2], 0] : [0, 0, 0, 0]);
             c.uniform(ref, 'u_tbox', (mapOn && w.mapTbox) || w.tbox || [68, 37, 69, 1]);
@@ -4156,7 +4158,7 @@ class HudApp {
             const F = mapOn && w.mapFuel ? w.mapFuel : w.fuel;
             x.c.uniform(x.ref, 'u_fuel', [F[0] - w.x, F[1] - w.y, mapOn && w.mapNoBars ? 0 : F[2], fl]);
             x.c.uniform(x.ref, 'u_peak', [mapOn && w.mapNoBars ? -1 : pkF]);
-            if (x.mediaOn) { const M = w.media; x.c.uniform(x.ref, 'u_media', [M[0] - w.x, M[1] - w.y, mf < 0 ? 0 : M[2], Math.max(0, mf)]); }
+            if (x.mediaOn) { const M = mapOn && w.mapMedia ? w.mapMedia : w.media; x.c.uniform(x.ref, 'u_media', [M[0] - w.x, M[1] - w.y, mf < 0 ? 0 : M[2], Math.max(0, mf)]); }
         } else if (w.type === 'adash') {
             const Sc = w.scale, q = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
             const rpm = this._raw('rpm');
