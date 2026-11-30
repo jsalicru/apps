@@ -71,9 +71,9 @@ mgu.run({
                 tempUnits: ['apex', 'vetro'], pressureUnits: ['apex', 'vetro'], shiftLight: ['apex', 'vetro'], backdrops: ['apex', 'vetro'], apexBackdrop: ['apex'], apexFont: ['apex'], tachStyle: ['apex'], apexZones: ['apex'],
                 gearStyle: ['apex'], gearSource: ['apex'], tachSpeed: ['apex'], dialGlow: ['apex'], leftStyle: ['apex'],
                 leftTop: ['apex'], leftBottom: ['apex'], gaugeFill: ['apex'], rightPanel: ['apex'],
-                vetroMapMusic: ['vetro'], vetroRight: ['vetro'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroBright: ['vetro'], vetroPeak: ['vetro'],
+                vetroMapMusic: ['vetro'], vetroRight: ['vetro'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroBright: ['vetro'], vetroPeak: ['vetro'], vetroGrid: ['vetro'],
             },
-            settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'gearGap', 'sweepColor', 'revScale', 'sweepCenter', 'intakeBar', 'showEthanol', 'shiftFlash', 'shiftLight', 'nightDim', 'backdrops', 'apexBackdrop', 'apexFont', 'tachStyle', 'apexZones', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'vetroMapMusic', 'vetroRight', 'vetroDial', 'vetroRev', 'vetroBright', 'vetroPeak', 'cameraNotch', 'demo', 'copyLogsUsb'],
+            settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'gearGap', 'sweepColor', 'revScale', 'sweepCenter', 'intakeBar', 'showEthanol', 'shiftFlash', 'shiftLight', 'nightDim', 'backdrops', 'apexBackdrop', 'apexFont', 'tachStyle', 'apexZones', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'vetroMapMusic', 'vetroRight', 'vetroDial', 'vetroRev', 'vetroBright', 'vetroPeak', 'vetroGrid', 'cameraNotch', 'demo', 'copyLogsUsb'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
         }).start();

@@ -3555,6 +3555,88 @@
       "h": 60,
       "color": "bg",
       "stripRow": "r"
+    },
+    {
+      "id": "cal_grid",
+      "type": "grid",
+      "z": 20,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "step": 20,
+      "major": 5,
+      "toggle": "vetroGrid=true&!mapL",
+      "conn": 3
+    },
+    {
+      "id": "cal_top",
+      "type": "gridlabels",
+      "z": 21,
+      "own": true,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 24,
+      "step": 100,
+      "font": "head",
+      "toggle": "vetroGrid=true&!mapL",
+      "conn": 3
+    },
+    {
+      "id": "cal_left",
+      "type": "gridlabels",
+      "z": 21,
+      "own": true,
+      "x": 0,
+      "y": 100,
+      "w": 80,
+      "h": 560,
+      "step": 100,
+      "font": "head",
+      "toggle": "vetroGrid=true&!mapL",
+      "conn": 3
+    },
+    {
+      "id": "cal_grid_ml",
+      "type": "grid",
+      "z": 20,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "step": 20,
+      "major": 5,
+      "toggle": "vetroGrid=true&mapL",
+      "conn": 2
+    },
+    {
+      "id": "cal_top_ml",
+      "type": "gridlabels",
+      "z": 21,
+      "own": true,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 24,
+      "step": 100,
+      "font": "head",
+      "toggle": "vetroGrid=true&mapL",
+      "conn": 2
+    },
+    {
+      "id": "cal_left_ml",
+      "type": "gridlabels",
+      "z": 21,
+      "own": true,
+      "x": 0,
+      "y": 100,
+      "w": 80,
+      "h": 560,
+      "step": 100,
+      "font": "head",
+      "toggle": "vetroGrid=true&mapL",
+      "conn": 2
     }
   ]
 }

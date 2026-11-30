@@ -329,6 +329,22 @@ def build(fonts):
         {'id': 'strip_cover_r', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 1525, 'y': 660, 'w': 395, 'h': 60,
          'color': 'bg', 'stripRow': 'r'},
     ]
+    # --- the calibration grid (setting "vetroGrid", jsalicru, Nov 30 2026: a guide on car photos to clean up the panels'
+    #     edges): lines every GRID_STEP px, brighter every 100, over everything down to BMW's strip (its gear gap left
+    #     alone); the x / y of each 100 along the top and the left edge. On the 4th connection (empty in every mode but
+    #     the one below); the grid is an effect (no pixel memory), the labels two thin strips
+    # (the 4th connection holds Map + Music's rings while its map shows, the left side's next to nothing then)
+    GRID_STEP = 20
+    for sfx, ci, mt in (('', 3, '&!mapL'), ('_ml', 2, '&mapL')):
+        gt = 'vetroGrid=true' + mt
+        widgets += [
+            {'id': 'cal_grid' + sfx, 'type': 'grid', 'z': 20, 'x': 0, 'y': 0, 'w': W, 'h': 660, 'step': GRID_STEP,
+             'major': 100 // GRID_STEP, 'toggle': gt, 'conn': ci},
+            {'id': 'cal_top' + sfx, 'type': 'gridlabels', 'z': 21, 'own': True, 'x': 0, 'y': 0, 'w': W, 'h': 24, 'step': 100,
+             'font': 'head', 'toggle': gt, 'conn': ci},
+            {'id': 'cal_left' + sfx, 'type': 'gridlabels', 'z': 21, 'own': True, 'x': 0, 'y': 100, 'w': 80, 'h': 560, 'step': 100,
+             'font': 'head', 'toggle': gt, 'conn': ci},
+        ]
     # connections (8 layers each): the right panel on 1, the left side on 2, the dial and the strip on 0
     for w in widgets:
         if w['id'] in ('dash', 'dash_ml', 'dash_low', 'needle') or w['id'].startswith('strip') or 'conn' in w:
