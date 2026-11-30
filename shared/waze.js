@@ -90,10 +90,6 @@ class Waze {
                     if (!e) {
                         const j = JSON.parse(txt);
                         s = { state: String(j.state || ''), target: j.target == null ? null : String(j.target), reason: j.reason ? String(j.reason) : '' };
-                        // the size the map is decoded at (a waze-on-cluster with map sizes past 1088x480 reports it;
-                        // an older one has none: 1088x480)
-                        const mw = Number(j.map_w), mh = Number(j.map_h);
-                        if (mw >= 64 && mh >= 32 && mw <= 1920 && mh <= 720) { s.mapW = mw; s.mapH = mh; }
                     }
                 } catch (x) { s = null; }
                 this._update(s);
@@ -101,18 +97,8 @@ class Waze {
         });
     }
 
-    /** The size the phone's map is decoded at: { w, h } (1088x480 when the service doesn't say). */
-    mapSize() {
-        const s = this.st;
-        return s && s.mapW ? { w: s.mapW, h: s.mapH } : { w: 1088, h: 480 };
-    }
-
     _update(s) {
-        const was = this.mapSize();
         this.st = s;
-        const size = this.mapSize();
-        const sized = size.w !== was.w || size.h !== was.h;
-        if (sized) this.log.info('waze: the map is decoded at ' + size.w + 'x' + size.h);
         const now = Date.now();
         const raw = !!(this.wanted && s && s.target === 'panel' && s.state === 'showing');
         let up = this.up;
@@ -123,7 +109,7 @@ class Waze {
             if (now - this.downSince >= HOLD_MS) { up = false; this.downSince = 0; }
         }
         const text = this.info().text;
-        const changed = up !== this.up || text !== this.lastText || sized;
+        const changed = up !== this.up || text !== this.lastText;
         if (up !== this.up) this.log.info('waze: map ' + (up ? 'showing in the theme' : 'gone from the theme') + ' (' + text + ')');
         this.up = up;
         this.lastText = text;

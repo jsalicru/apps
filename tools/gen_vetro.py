@@ -50,9 +50,7 @@ MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # (jsalicru, Nov 28 2026, car photo: the map's right end was a straight line, leaving the panel bare where the dial's
 # ring curves away at the top and bottom) the map runs on to x 840 under the dial; the dash fades it out round the ring
 # (from R + 20 out), so it hugs the ring top to bottom
-# (Nov 30 2026) 840x608, a row in from the panel's top and foot: the size a phone can be asked to draw the map at for this
-# window (waze-on-cluster's map sizes, CarPlay's patch with res 840x608, the height a multiple of 4), so the map lands 1:1
-MAP_L = [0, LEFT[1] + 1, 840, LEFT[2] - LEFT[1] - 2]
+MAP_L = [0, LEFT[1], 840, LEFT[2] - LEFT[1]]
 MAP_L_AIM = [0.37, 0.55]                                 # the car's arrow at x ~310, the middle of the part in view
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring

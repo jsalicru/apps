@@ -618,17 +618,6 @@ function sceneIdsOf(text) {
 function rgb(c) { return [c[0] / 255, c[1] / 255, c[2] / 255]; }
 
 /**
- * Where waze-on-cluster draws a tw x th picture on a sw x sh map target: fitted with its shape kept, centred, in whole
- * pixels (cluster-render kit/map_geometry.cpp map_quad, for a target no larger than the 1088x480 map area).
- */
-function mapQuad(sw, sh, tw, th) {
-    let w, h;
-    if (tw * sh <= sw * th) { h = sh; w = Math.floor((sh * tw + Math.floor(th / 2)) / th); }
-    else { w = sw; h = Math.floor((sw * th + Math.floor(tw / 2)) / tw); }
-    return { x: Math.floor((sw - w) / 2), y: Math.floor((sh - h) / 2), w: w, h: h };
-}
-
-/**
  * The one rectangle around what differs between two RGBA images of the same size, with its pixels, or null
  * when they are the same (after idrive7-EVAHUD's eva_canvas.js, MIT). The link is what is short, not the CPU:
  * comparing a widget costs about a tenth of painting it.
@@ -733,7 +722,6 @@ class HudApp {
         // the Waze map inside the theme (Cluster Themes, config.waze; waze.js): "mapUp" is on while it shows
         this.waze = this.config.waze ? new Waze(Object.assign({ dataDir: ctx.dataDir }, this.config.waze), this.log, () => this._guard('waze', () => {
             if (this.mapLayout && this.setting('mapUp') !== this.mapShown) { if (this.mapLive) this._mapLive(); else this._rebuild(); } else this._status();
-            this._wazeWant();   // the map's size may have changed: the part hosted follows it (_mapHost sends only a change)
         })) : null;
         this.mapShown = false;           // "mapUp" when the layout was built (or last opened / closed, mapLive)
         this.mapWin = null;              // the layout's widget with the map window
@@ -1096,15 +1084,6 @@ class HudApp {
             trackSelection: (v) => this._mediaAlt('sel', v),
             coverArt: (v) => { try { this.cover.feed(v); } catch (e) { this.log.warn('cover art: ' + e); } },
         };
-        // (0.32.2) logging only, the cluster app: every button / key / stalk value the head unit sends (button_log.js), to
-        // find the one that can toggle Vetro's Map + Music. Added after the media state, so every vehicle signal comes first
-        try {
-            if (this.ctx.spec && this.ctx.spec.id === 'cluster_themes') {
-                const ButtonLog = require('./button_log');   // only P3 Clusters ships it (app.json "shared")
-                const bl = new ButtonLog(this.log).signals();
-                Object.keys(bl).forEach((iface) => { extra[iface] = bl[iface]; });
-            }
-        } catch (e) { this.log.warn('button log: ' + e); }
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // "Play demo": this.car becomes the show's stand-in (the car's own data unless the show plays)
         this.demo = new DemoShow(this.car, this._demoHooks(), this.log);
@@ -1254,10 +1233,6 @@ class HudApp {
      * the rect and the middle of the 1088x480 map in its shape as the part, so the car's arrow (the map's centre)
      * sits in the window's centre. Waze then draws the map there, just under that widget (our backdrop), so every
      * layer over it stays on top; the window is cut see-through while "mapUp" is on. Ended when not wanted.
-     * A phone that draws the map at the window's own size (waze-on-cluster's status map_w x map_h equal to the
-     * window: CarPlay's patch applied with that res) is hosted whole, so its pixels land 1:1, not enlarged. The
-     * service then fits that picture into the 1088x480 map target (mapQuad), and the part is given in the target's
-     * pixels, as always.
      */
     _mapHost(on) {
         const w = on ? this.mapWin : null;
@@ -1265,19 +1240,12 @@ class HudApp {
         let m = null;
         if (w) {
             const h = w.hole, a = h[2] / h[3];
-            const size = this.waze ? this.waze.mapSize() : { w: 1088, h: 480 };
-            const q = mapQuad(1088, 480, size.w, size.h);
-            if (size.w === h[2] && size.h === h[3]) {
-                // the phone draws for this window: the whole picture, 1:1
-                m = { x: h[0], y: h[1], w: h[2], h: h[3], src_x: q.x, src_y: q.y, src_w: q.w, src_h: q.h };
-            } else {
-                const MW = q.w, MH = q.h;
-                // "holeAim" [fx, fy]: where in the window the map's centre (the car's arrow) goes (0.5, 0.5: the middle);
-                // the biggest part of the map of the window's shape with its centre there that stays inside the map
-                const ax = Array.isArray(w.holeAim) ? w.holeAim[0] : 0.5, ay = Array.isArray(w.holeAim) ? w.holeAim[1] : 0.5;
-                let sw = Math.min(MW / 2 / Math.max(ax, 1 - ax), MH / 2 / Math.max(ay, 1 - ay) * a), sh = sw / a;
-                m = { x: h[0], y: h[1], w: h[2], h: h[3], src_x: q.x + MW / 2 - ax * sw, src_y: q.y + MH / 2 - ay * sh, src_w: sw, src_h: sh };
-            }
+            const MW = 1088, MH = 480;
+            // "holeAim" [fx, fy]: where in the window the map's centre (the car's arrow) goes (0.5, 0.5: the middle); the
+            // biggest part of the map of the window's shape with its centre there that stays inside the map
+            const ax = Array.isArray(w.holeAim) ? w.holeAim[0] : 0.5, ay = Array.isArray(w.holeAim) ? w.holeAim[1] : 0.5;
+            let sw = Math.min(MW / 2 / Math.max(ax, 1 - ax), MH / 2 / Math.max(ay, 1 - ay) * a), sh = sw / a;
+            m = { x: h[0], y: h[1], w: h[2], h: h[3], src_x: MW / 2 - ax * sw, src_y: MH / 2 - ay * sh, src_w: sw, src_h: sh };
         }
         const key = m ? ci + ' ' + JSON.stringify(m) : '';
         if (key === this.mapHostKey) return;
