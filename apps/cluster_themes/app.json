@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "P3 Clusters",
   "description": "Redraws the instrument cluster: E46 M3, E36 (a 90s E36 M3 cluster), Sweep, Dyno (BMW-coloured readout tiles), Ribbon, Apex (a needle dash with a G-meter) or Vetro (an Italian GT dial under glass with the Waze map at its side), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "vendor": "custom",
   "loggingId": "OAC1",
   "iconGlyph": "CLU",
@@ -41,8 +41,7 @@
     "hud_holiday.js",
     "garland.js",
     "e36.js",
-    "car_top.js",
-    "button_log.js"
+    "car_top.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -108,38 +107,6 @@
     "de.bmw.infrastructure.VehicleCondition": {
       "VehicleCondition": "s",
       "_optional": "the car switching off: no new layer while it does (cluster-render's switch-off guard)"
-    },
-    "de.bmw.infotainment.controlelements.CenterStack": {
-      "statusFunctionalBookmarkButtons": "rs",
-      "statusPushButtonMode": "rs",
-      "statusPushButtonSkip": "rs",
-      "statusPushButtonAudio": "rs",
-      "statusPushButtonAmFmTP": "rs",
-      "statusAudioVolumeButtonCS": "rs",
-      "_optional": "logging only: the favorite buttons and centre-stack keys (0.32.2)"
-    },
-    "de.bmw.infotainment.controlelements.SteeringWheelPushButton": {
-      "operationSteerWheelFAV": "rs",
-      "operationSteerWheelFC": "rs",
-      "statusSpecialFunctionButton": "rs",
-      "statusSpecialFunctionButton2": "rs",
-      "statusTelephoneButton": "rs",
-      "statusPTTButton1": "rs",
-      "statusSearchSwitch1": "rs",
-      "statusRotaryPress": "rs",
-      "statusRotarySteps": "rs",
-      "statusAudioVolumeButton": "rs",
-      "_optional": "logging only: the steering wheel keys (0.32.2)"
-    },
-    "de.bmw.body.Light": {
-      "IndicatorSteeringColumn": "s",
-      "IndicatorSteeringColumnComplete": "s",
-      "_optional": "logging only: the left stalk (0.32.2)"
-    },
-    "de.bmw.infotainment.controlelements.MyCarButton": {
-      "operationModeButtons": "s",
-      "operationMyCarButton": "s",
-      "_optional": "logging only: the mode / My Car buttons (0.32.2)"
     }
   },
   "screens": [
