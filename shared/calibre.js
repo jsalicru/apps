@@ -1,20 +1,20 @@
 'use strict';
 /**
- * chrono.js - the Chrono theme's app-painted layers (tools/gen_chrono.py; jsalicru, Dec 1 2026). No shader: every piece
- * here is an image layer the app paints.
+ * calibre.js - the Calibre theme's app-painted layers (tools/gen_calibre.py; jsalicru, Dec 1 2026). No shader: every
+ * piece here is an image layer the app paints.
  *
- *   art         a picture made by gen_chrono.py (hud/art/<name>.json: { w, h, png } with the PNG in base64), decoded once
- *               (png_decoder.js) and sent once: the dials, the needle caps, the gear's ring. "art": the picture's name,
- *               "artUs" / "artMetric" a name per speed unit (the speedometer's scale). Dimmed with the night colours.
+ *   art         a picture made by gen_calibre.py (hud/art/<name>.json: { w, h, png } with the PNG in base64), decoded once
+ *               (png_decoder.js) and sent once: the dials, the needle caps. Dimmed with the night colours.
  *   tachlive    the rev counter's live marks: the red zone, which starts low on a cold engine and rises to the Redline
- *               setting as the oil warms (as Vetro's and Sweep's), with a yellow zone under it, and the shift ring, a light
+ *               setting as the oil warms (as Vetro's and Sweep's), with a yellow zone under it, and the shift light, a light
  *               pipe in the groove under the bezel from "ringFrom" rpm round to the top of the scale, its segments lit up
  *               to the revs over the last "ringSpan" rpm before the shift point (amber, all red over the last 400 rpm),
  *               the whole ring flashing red from the shift point. "center" [x, y] (target px), "band" [r0, r1], "ring" [r0,
  *               r1], "scale" [start deg (clockwise from 12 o'clock), sweep deg, max rpm], "segment" rpm.
- *   subneedle   a complication's needle: "center" [x, y], "len", "scale" [start, sweep], "signal", "min", "max"
- *               (signal units: deg C for oil, 0..1 for fuel), and a small cap; with "text" (a template) its reading under
- *               the cap in "font", "dy" px under the centre, coloured by the theme role hud.js picks (one layer for both).
+ *   subneedle   a register's hand: "center" [x, y], "len" (its tip, px from the centre), "r0" (where it starts: a hand
+ *               mounted on a ring, the middle left free; 0: from the centre with a tail and a cap), "scale" [start, sweep]
+ *               (the sweep may be negative: anticlockwise), "signal", "min", "max" (signal units: deg C for oil, 0..1 for
+ *               fuel), "col" [r, g, b]; with "text" (a template) its reading under the centre in "font", "dy" px down.
  *   chprog      now playing's progress: a thin line, the played part warm white with a dot at its end.
  *
  * Each painter keeps the list of pixels it can touch (found once), so a repaint walks only those; the app sends only the
@@ -116,8 +116,11 @@ class TachLive {
     }
 }
 
-const NEEDLE = [255, 104, 30];
-/** A complication's needle: a slim tapered blade from the centre with a short tail, a soft shadow, a small dark cap. */
+const NEEDLE = [255, 92, 26];
+/**
+ * A register's hand: a slim tapered blade with a soft shadow. From the centre (a short dark tail, a small cap) or, with
+ * "r0", only from r0 out (mounted on a ring: the middle stays free for the digital readings).
+ */
 class SubNeedle {
     constructor(w) {
         this.w = w;
@@ -126,34 +129,44 @@ class SubNeedle {
 
     /** frac 0..1 of the scale; k the night brightness; reading (optional): an RGBA picture { w, h, buf } to put under the cap. */
     paint(frac, k, reading) {
-        const w = this.w, b = this.buf, cx = w.center[0] - w.x, cy = w.center[1] - w.y, L = w.len, tail = L * 0.22;
+        const w = this.w, b = this.buf, cx = w.center[0] - w.x, cy = w.center[1] - w.y, L = w.len;
+        const r0 = w.r0 || 0, tail = r0 > 0 ? -r0 : L * 0.22, span = L - Math.max(r0, 0);
+        const wBase = w.width || 1.9, wTip = w.tipWidth || 0.6;
         b.fill(0);
         const ang = (w.scale[0] + w.scale[1] * clamp(frac, 0, 1)) * Math.PI / 180;
         const ux = Math.sin(ang), uy = -Math.cos(ang);
         const night = k === undefined ? 1 : k;
+        const col = Array.isArray(w.col) ? w.col : NEEDLE;
         const put = (i, c, a) => {
             if (a <= 0) return;
             const ba = b[i + 3] / 255, oa = a + ba * (1 - a);
             for (let q = 0; q < 3; q++) b[i + q] = Math.round((c[q] * a + b[i + q] * ba * (1 - a)) / Math.max(oa, 1e-3));
             b[i + 3] = Math.round(oa * 255);
         };
+        // the hand's half width "along" px from the centre (tapered from its base to the tip); 0 off the hand
+        const half = (along) => {
+            if (along < (r0 > 0 ? r0 : -tail) || along > L) return 0;
+            if (r0 <= 0 && along < 0) return wBase;
+            return wBase - (wBase - wTip) * clamp((along - Math.max(r0, 0)) / span, 0, 1);
+        };
         for (let y = 0; y < w.h; y++) {
             for (let x = 0; x < w.w; x++) {
                 const px = x + 0.5 - cx, py = y + 0.5 - cy, i = (y * w.w + x) * 4;
                 // shadow: the blade's shape, a little down and right, soft
-                const sx = px - 1.2, sy = py - 2.0;
+                const sx = px - 1.2, sy = py - 2.4;
                 const sa = sx * ux + sy * uy, sc = Math.abs(-sx * uy + sy * ux);
-                const sw = 2.2 - 1.4 * clamp(sa / L, 0, 1);
-                const sh = clamp((sw + 1.2 - sc) / 2.4, 0, 1) * clamp((L - sa) / 2, 0, 1) * clamp((sa + tail) / 2, 0, 1);
-                put(i, [0, 0, 0], sh * 0.55);
+                const sw = half(clamp(sa, r0 > 0 ? r0 : -tail, L));
+                const sh = clamp((sw + 1.4 - sc) / 2.8, 0, 1) * clamp((L - sa) / 2, 0, 1) * clamp((sa - (r0 > 0 ? r0 : -tail)) / 2, 0, 1);
+                put(i, [0, 0, 0], sh * 0.6);
                 const along = px * ux + py * uy, across = Math.abs(-px * uy + py * ux);
-                const hw = along >= 0 ? 1.9 - 1.3 * clamp(along / L, 0, 1) : 1.9;
-                const cov = clamp(0.5 + hw - across, 0, 1) * clamp(0.5 + L - along, 0, 1) * clamp(0.5 + tail + along, 0, 1);
+                const hw = half(clamp(along, r0 > 0 ? r0 : -tail, L));
+                const cov = clamp(0.5 + hw - across, 0, 1) * clamp(0.5 + L - along, 0, 1) * clamp(0.5 + along - (r0 > 0 ? r0 : -tail), 0, 1);
                 if (cov > 0) {
                     const lit = clamp(1 - across / Math.max(hw, 0.6), 0, 1);
-                    const c = along >= 0 ? [NEEDLE[0], NEEDLE[1] + 40 * lit, NEEDLE[2] + 30 * lit] : [40, 40, 44];
+                    const c = along >= 0 ? [col[0], Math.min(255, col[1] + 40 * lit), Math.min(255, col[2] + 30 * lit)] : [40, 40, 44];
                     put(i, [c[0] * night, c[1] * night, c[2] * night], cov);
                 }
+                if (r0 > 0) continue;
                 // the cap: dark with a fine metal edge
                 const d = Math.sqrt(px * px + py * py), rc = w.cap || 6;
                 const capCov = clamp(0.5 + rc - d, 0, 1);

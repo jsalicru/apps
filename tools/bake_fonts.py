@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bake the HUD's bitmap font atlases from the TTFs in tools/fonts-src/ (Barlow, Michroma, Orbitron, DSEG7, Outfit).
+"""Bake the HUD's bitmap font atlases from the TTFs in tools/fonts-src/ (Barlow, Michroma, Orbitron, DSEG7, Outfit, Inter Display).
 
     UV_CACHE_DIR=... uv run --no-project --with pillow python tools/bake_fonts.py [app_id ...]
 
@@ -65,18 +65,16 @@ CLUSTER_FONTS = [
     ('a_unit', 'Outfit[wght].ttf', 34, LOWER + '/', 0, 'Bold', None, '', 0.2),   # the speed's unit (mph, km/h)
     ('a_tach', 'Outfit[wght].ttf', 58, DIGITS, 0, 'ExtraBold', None, '', 0.2),   # the rev counter's numbers, as the speed
     ('a_speed_m', 'Outfit[wght].ttf', 70, DIGITS, 0, 'ExtraBold', None, '', 0.2),   # the speed in map view, 20 % bigger
-    # Chrono (tools/gen_chrono.py): Barlow, DIN-like as BMW's own print; the dials' numbers are drawn into the art
-    ('ch_gear', 'BarlowSemiCondensed-Medium.ttf', 196, DIGITS + 'PRNDSM-'),
-    ('ch_gear_s', 'BarlowSemiCondensed-Medium.ttf', 92, DIGITS + 'PRNDSM-'),
-    ('ch_speed', 'BarlowSemiCondensed-Medium.ttf', 84, DIGITS + '-'),
-    ('ch_speed_s', 'BarlowSemiCondensed-Medium.ttf', 50, DIGITS + '-'),
-    ('ch_val', 'BarlowSemiCondensed-Medium.ttf', 34, DIGITS + '.:-'),
-    ('ch_comp', 'BarlowSemiCondensed-Medium.ttf', 19, DIGITS + '.-°'),
-    ('ch_word', 'Barlow-Medium.ttf', 15, UPPER + DIGITS + ' ·.°-'),
-    ('ch_small', 'Barlow-Medium.ttf', 19, UPPER + LOWER + DIGITS + ':.-°/· '),
-    ('ch_unit', 'Barlow-Medium.ttf', 22, LOWER + UPPER + '°/'),
-    ('ch_title', 'BarlowSemiCondensed-SemiBold.ttf', 27, ''.join(chr(i) for i in range(32, 127))),
-    ('ch_artist', 'Barlow-Medium.ttf', 20, ''.join(chr(i) for i in range(32, 127))),
+    # Calibre (tools/gen_calibre.py): Inter Display, a clean grotesk; the dials' numerals are drawn into the art
+    ('cal_gear', 'InterDisplay-Regular.otf', 100, DIGITS + 'PRNDSM-'),
+    ('cal_gear_s', 'InterDisplay-Regular.otf', 66, DIGITS + 'PRNDSM-'),
+    ('cal_speed', 'InterDisplay-Regular.otf', 60, DIGITS + '-'),
+    ('cal_val', 'InterDisplay-Regular.otf', 30, DIGITS + '.:-+'),
+    ('cal_lab', 'InterDisplay-Medium.otf', 13, UPPER + DIGITS + ' ·.°-'),
+    ('cal_unit', 'InterDisplay-Regular.otf', 17, LOWER + UPPER + '°/ '),
+    ('cal_small', 'InterDisplay-Regular.otf', 17, UPPER + LOWER + DIGITS + ':.-°/· '),
+    ('cal_title', 'InterDisplay-Medium.otf', 23, ''.join(chr(i) for i in range(32, 127))),
+    ('cal_artist', 'InterDisplay-Regular.otf', 19, ''.join(chr(i) for i in range(32, 127))),
     # Vetro (tools/gen_vetro.py): Michroma, a free face after Microgramma / Eurostile Extended (SIL OFL), its "1" a plain
     # bar (its I) as on the Italian dials; Barlow where Michroma has no glyph (the degree sign) and for the small print
     ('vt_num', 'Michroma-Regular.ttf', 54, DIGITS, 1, None, {'1': 'I'}),
@@ -230,7 +228,7 @@ if __name__ == '__main__':
         out = os.path.join(APPS, app, 'hud', 'fonts')
         os.makedirs(out, exist_ok=True)
         print(app)
-        only = os.environ.get('BAKE_ONLY')      # a name prefix: bake just those (ch_ for Chrono's)
+        only = os.environ.get('BAKE_ONLY')      # a name prefix: bake just those (cal_ for Calibre's)
         for spec in FONTS[app]:
             if only and not spec[0].startswith(only):
                 continue

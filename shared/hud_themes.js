@@ -34,16 +34,16 @@ const THEMES = {
         numBlack: [30, 30, 34, 255], numBlackLow: [8, 8, 10, 255],         // the red face's redline number
         shade: [0, 0, 0, 210],
     },
-    // Chrono (layout chrono.json, tools/gen_chrono.py): a fine watch, two dials under polished bezels; warm white print
-    // (no pure white), grey small print, orange needles; Sweep's temperature colours on the readings (jsalicru)
-    chrono: {
-        name: 'Chrono',
-        fg: [244, 241, 234, 255], dim: [150, 152, 156, 255], faint: [92, 94, 98, 255], track: [44, 45, 48, 255],
-        arc: [244, 241, 234, 255], glow: 0.6, stripe: false,
-        bar: { low: [244, 241, 234], mid: [255, 150, 30], high: [236, 36, 28], midAt: 'shift' },
+    // Calibre (layout calibre.json, tools/gen_calibre.py): titanium and sapphire, after a fine movement; warm white print
+    // (no pure white), grey small print, orange-red needles; Sweep's temperature colours on the readings (jsalicru)
+    calibre: {
+        name: 'Calibre',
+        fg: [238, 236, 230, 255], dim: [132, 134, 138, 255], faint: [82, 84, 88, 255], track: [40, 41, 44, 255],
+        arc: [238, 236, 230, 255], glow: 0.6, stripe: false,
+        bar: { low: [238, 236, 230], mid: [255, 150, 30], high: [236, 36, 28], midAt: 'shift' },
         rev: { from: [236, 36, 28], to: [236, 36, 28] },
-        bg: [3, 3, 4, 255], panel: [0, 0, 0, 255], line: [110, 112, 118, 255], head: [225, 228, 232, 255],
-        ink: [12, 12, 14, 255], accent: [255, 120, 40, 255], well: [0, 0, 0, 255],
+        bg: [3, 3, 4, 255], panel: [0, 0, 0, 255], line: [96, 98, 104, 255], head: [225, 228, 232, 255],
+        ink: [12, 12, 14, 255], accent: [255, 96, 32, 255], well: [0, 0, 0, 255],
         hot: [240, 52, 40, 255], cool: [120, 180, 255, 255], low: [255, 170, 40, 255],
         cold: [64, 150, 255, 255], warn: [255, 138, 18, 255],
         chrome: [170, 172, 176, 255],

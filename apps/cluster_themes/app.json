@@ -42,7 +42,7 @@
     "garland.js",
     "e36.js",
     "car_top.js",
-    "chrono.js"
+    "calibre.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -163,8 +163,8 @@
           "Vetro"
         ],
         [
-          "chrono",
-          "Chrono"
+          "calibre",
+          "Calibre"
         ],
         [
           "grid",
@@ -217,8 +217,8 @@
           "Vetro"
         ],
         [
-          "chrono",
-          "Chrono"
+          "calibre",
+          "Calibre"
         ]
       ]
     },
@@ -261,8 +261,8 @@
           "Vetro"
         ],
         [
-          "chrono",
-          "Chrono"
+          "calibre",
+          "Calibre"
         ]
       ]
     },
@@ -305,8 +305,8 @@
           "Vetro"
         ],
         [
-          "chrono",
-          "Chrono"
+          "calibre",
+          "Calibre"
         ]
       ]
     },

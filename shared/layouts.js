@@ -47,7 +47,7 @@ const TYPES = {
     icon: ['icon'],
     cover: [],
     rings: [],
-    art: ['art'],                    // Chrono (chrono.js): a picture from hud/art/
+    art: ['art'],                    // Calibre (calibre.js): a picture from hud/art/
     tachlive: ['center', 'band', 'ring', 'scale'],
     subneedle: ['center', 'len', 'scale', 'signal', 'min', 'max'],
     chprog: [],

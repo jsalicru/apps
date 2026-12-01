@@ -333,7 +333,7 @@ const Car = require('./kit/car');
 const Waze = require('./waze');
 const ArtProbe = require('./art_probe');
 const { CoverArt, placeholder: coverPlaceholder } = require('./cover_art');
-const chrono = require('./chrono');                 // the Chrono theme's painted layers: dial art, the live red zone and shift ring, complication needles
+const calibre = require('./calibre');               // the Calibre theme's painted layers: dial art, the live red zone and shift ring, the register's hands
 const { RingGauge } = require('./ring_gauge');   // arc gauges painted here (Vetro's Map + Music: oil, fuel, boost round the dial)   // the album art (HmiMediaState coverArt), Vetro's music panel
 const usbCopy = require('./usb_copy');           // "Copy logs to USB stick": the logs and art-probe.txt to a stick          // where the head unit keeps album art (read-only discovery, art-probe.txt)
 const Screen = require('./screen');
@@ -2751,8 +2751,8 @@ class HudApp {
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
         else if (w.type === 'cover') this._coverPaint(x, true);
         else if (w.type === 'rings') this._ringsUpdate(x, Date.now(), true);
-        else if (w.type === 'art') this._blit(x, null, chrono.artPixels(w.art, w.w, w.h, this.nightOn ? NIGHT_DIM : 1));
-        else if (w.type === 'tachlive' || w.type === 'subneedle' || w.type === 'chprog') this._chronoUpdate(x, Date.now(), true);
+        else if (w.type === 'art') this._blit(x, null, calibre.artPixels(w.art, w.w, w.h, this.nightOn ? NIGHT_DIM : 1));
+        else if (w.type === 'tachlive' || w.type === 'subneedle' || w.type === 'chprog') this._calibreUpdate(x, Date.now(), true);
         else if (w.type === 'rule') this._blit(x, null, paintRule(w.w, w.h, w.color || [170, 190, 215], w.alpha || 0.55));
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
@@ -3496,14 +3496,17 @@ class HudApp {
 
     /**
      * A "cover" widget (Vetro's music panel): the album art (cover_art.js) at the widget's size with round corners
-     * ("radius", 10), or the placeholder while there's none. A picture that came before the track changed (more than
+     * ("radius", 10), or the placeholder while there's none ("showWhen": nothing while it isn't met). A picture that came before the track changed (more than
      * COVER_STALE_MS) is not shown on the new one: some sources send no art at all.
      */
     _coverPaint(x, force) {
         const w = x.w, m = this.media, c = this.cover;
         const fresh = c.art && !(m && m.changed && c.art.at < m.changed - COVER_STALE_MS);
-        const key = fresh ? 'art' + c.version : 'none';
+        // "showWhen" (Calibre's: "media"): nothing at all while it isn't met
+        const hidden = !!w.showWhen && !this._shownNow(w);
+        const key = hidden ? 'hidden' : fresh ? 'art' + c.version : 'none';
         if (!force && key === x.last) return;
+        if (hidden) { x.last = key; this._blitDiff(x, Buffer.alloc(w.w * w.h * 4)); return; }
         // why the placeholder (0.29.3, art missing on the car after 0.29.2): logged each time it takes the art's place
         if (key === 'none' && (this.coverWhyN = (this.coverWhyN || 0) + 1) <= 20) {
             this.log.info('cover art: placeholder shown - ' + (!c.art ? 'no picture (' + (c.lastNote || 'folder not looked at yet') + ')'
@@ -3542,12 +3545,12 @@ class HudApp {
     }
 
     /**
-     * Chrono (tools/gen_chrono.py, chrono.js): "tachlive", the red zone (from the Redline setting, lower on a cold engine as
+     * Calibre (tools/gen_calibre.py, calibre.js): "tachlive", the red zone (from the Redline setting, lower on a cold engine as
      * Vetro's, "coldLimit") and the shift ring (segments lit over the last "ringSpan" rpm before the shift point, amber,
      * red over the last 400, flashing about 5 times a second from it; "Shift light" off: never flashing); "subneedle", a
      * complication's needle. Repainted only when what they show changed; only the changed rectangle goes up.
      */
-    _chronoUpdate(x, now, force) {
+    _calibreUpdate(x, now, force) {
         const w = x.w, k = this.nightOn ? NIGHT_DIM : 1;
         if (w.type === 'chprog') {
             const mp = this._mediaOn() ? this._raw('mediaPct') : null;
@@ -3555,11 +3558,11 @@ class HudApp {
             const key = f + '|' + k;
             if (!force && key === x.last) return;
             x.last = key;
-            this._blitDiff(x, f < 0 ? Buffer.alloc(w.w * w.h * 4) : chrono.paintProgress(w, f, k));   // nothing playing: no line
+            this._blitDiff(x, f < 0 ? Buffer.alloc(w.w * w.h * 4) : calibre.paintProgress(w, f, k));   // nothing playing: no line
             return;
         }
         if (w.type === 'subneedle') {
-            if (!x.painter) x.painter = new chrono.SubNeedle(w);
+            if (!x.painter) x.painter = new calibre.SubNeedle(w);
             const v = this._raw(w.signal);
             const f = isNum(v) ? Math.round(Math.min(1, Math.max(0, (v - w.min) / (w.max - w.min))) * 300) / 300 : 0;
             // the reading under the cap: its colour by "lowWhen" (Sweep's temperature bands, the low range), as a text's
@@ -3581,7 +3584,7 @@ class HudApp {
             this._blitDiff(x, Buffer.from(x.painter.paint(f, k, rd)));
             return;
         }
-        if (!x.painter) x.painter = new chrono.TachLive(w);
+        if (!x.painter) x.painter = new calibre.TachLive(w);
         const redline = this.setting('redline'), oil = this._raw('oil'), C = w.coldLimit;
         let limit = isNum(redline) ? redline : 7200;
         if (C && isNum(oil)) limit = Math.round((C[2] + (limit - C[2]) * Math.min(1, Math.max(0, (oil - C[0]) / (C[1] - C[0])))) / 50) * 50;
@@ -3788,7 +3791,7 @@ class HudApp {
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
         else if (w.type === 'cover') this._coverPaint(x, force);
         else if (w.type === 'rings') this._ringsUpdate(x, now, force);
-        else if (w.type === 'tachlive' || w.type === 'subneedle' || w.type === 'chprog') this._chronoUpdate(x, now, force);
+        else if (w.type === 'tachlive' || w.type === 'subneedle' || w.type === 'chprog') this._calibreUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
             // with a "rate": looked at once per rate, on its own clock, painted only when it changed (a slow text that never
@@ -4157,7 +4160,7 @@ class HudApp {
             ms.forEach((m, i) => mu.push(m ? m.x - w.x : 0, m ? m.y - w.y : 0, m ? m.w : 0, mv[i]));
             x.c.uniform(x.ref, 'u_mini', mu, { type: 'vec4' });
         } else if (w.type === 'rneedle') {
-            // "signal": "speed" (Chrono's speedometer): the speed in the display unit over "max" (mph) or "metricMax" (km/h)
+            // "signal": "speed" (Calibre's speedometer): the speed in the display unit over "max" (mph) or "metricMax" (km/h)
             const T = w.tach, rpm = this._raw('rpm');
             let rv = isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / (T[5] * 1000))) * 2000) / 2000 : 0;
             if (w.signal === 'speed') {
