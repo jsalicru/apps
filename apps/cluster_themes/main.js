@@ -62,13 +62,13 @@ mgu.run({
         if (!hud) return;
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', calibre: 'tourbillon-inspired · titanium' } },
+            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', calibre: 'tourbillon-inspired · titanium', horizon: 'light on a glass horizon · map' } },
             tabs: ['look', 'readouts', 'badge', 'map', 'alerts', 'gmeter', 'settings'],
             // the Settings tab lists these only while their theme is on the cluster (shared/page.js); not listed: every theme
             settingThemes: {
                 gearGap: ['sweep'], sweepColor: ['sweep'], sweepCenter: ['sweep'], intakeBar: ['sweep'], showEthanol: ['sweep'], shiftFlash: ['sweep'],
-                revScale: ['sweep', 'vetro'], showBoost: ['sweep', 'apex', 'vetro', 'calibre'], cameraNotch: ['apex'],
-                tempUnits: ['apex', 'vetro', 'calibre'], pressureUnits: ['apex', 'vetro', 'calibre'], shiftLight: ['apex', 'vetro', 'calibre'], backdrops: ['apex', 'vetro'], apexBackdrop: ['apex'], apexFont: ['apex'], tachStyle: ['apex'], apexZones: ['apex'],
+                revScale: ['sweep', 'vetro'], showBoost: ['sweep', 'apex', 'vetro', 'calibre', 'horizon'], cameraNotch: ['apex'],
+                tempUnits: ['apex', 'vetro', 'calibre', 'horizon'], pressureUnits: ['apex', 'vetro', 'calibre', 'horizon'], shiftLight: ['apex', 'vetro', 'calibre', 'horizon'], backdrops: ['apex', 'vetro'], apexBackdrop: ['apex'], apexFont: ['apex'], tachStyle: ['apex'], apexZones: ['apex'],
                 gearStyle: ['apex'], gearSource: ['apex'], tachSpeed: ['apex'], dialGlow: ['apex'], leftStyle: ['apex'],
                 leftTop: ['apex'], leftBottom: ['apex'], gaugeFill: ['apex'], rightPanel: ['apex'],
                 vetroMapMusic: ['vetro'], vetroRight: ['vetro'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroBright: ['vetro'], vetroPeak: ['vetro'],

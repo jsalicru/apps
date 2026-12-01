@@ -199,6 +199,11 @@
  *             so the line passes under the camera. A theme with "bulbs": true draws a string of Christmas bulbs instead.
  *             Its numbers are text widgets toggled by the virtual setting "ribScale" (thousands on the scale, "c" added
  *             while the camera dip is on: "7", "7c").
+ *   hglass    effect layer (shaders.js hglass): the Horizon theme's light on its glass (the glass itself is an "art" picture
+ *             under it): the glass's top edge is an arc, centre / radius "arc" [cx, cy, R] (panel px), its scale from "ang"
+ *             [a0, a1] (degrees clockwise from 12) over 0..8000 rpm; lit to the revs, the light pours into the glass, a point
+ *             rides the head, coloured by the theme's "glassLight" { stops: 3 rgb, at: [4 of 0..1] }; "box" [half width,
+ *             base y] bounds the glass; "mapHole" [x, y, w, h]: no light there (the map's window, on the map view's widget).
  *   deco      effect layer (shaders.js deco): the Ribbon theme's whole backdrop: role "bg" over the panel, a rounded frame
  *             "pill" [x, y, w, h] (role "accent") round the gear, and the theme's holiday art ("deco": 1 snow, 2 unused,
  *             3 Fourth of July, 4 New Year, 5 Thanksgiving; colours "decoColors" [3 rgb]) kept out of "keep" [[x0, y0, x1,
@@ -382,7 +387,7 @@ function mono() { const t = process.hrtime(); return t[0] * 1000 + t[1] / 1e6; }
 // "smoothRevs" (setting, P3 Clusters): these layers' revs go as a path in the renderer's clock (shaders.js REV_PATH), like
 // the E36's needles, so the Apex band and needle, Sweep's sweep and Ribbon's line move on every display frame. The layer
 // is then made with "time" 1, which the renderer redraws every frame: try it on the car, it costs the GPU more
-const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true };
+const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true, hglass: true };
 const REV_W = 30;                // 1/s: the revs' follower (e36.Needle), a steady sweep trails by 2 / 30 s (67 ms)
 /**
  * A "rule" widget: a thin line across the widget, brightest in the middle and fading out at both ends (a divider;
@@ -499,7 +504,7 @@ function clockOf(sec) { const t = Math.max(0, Math.floor(sec)); return Math.floo
 const ROAD_DASH_M = 12;            // the Sport road: metres per dash and gap (shaders.js sdash u_road)
 const PULL_LOW = 0.2, PULL_RESET_MS = 4000, PULL_SHOW = 0.3;   // Vetro's peak boost: bar under which a pull ends, ms, bar to show from
 const REV_PEAK_DROP = 0.06, REV_PEAK_HOLD = 400, REV_PEAK_FADE = 1000, REV_PEAK_MIN = 0.45;   // Vetro's lit ladder: its peak mark
-const CUE_TYPES = { lights: true, shiftbar: true, revbar: true, revarc: true, ribbon: true, mtach: true, cdash: true, ldash: true, gdash: true, adash: true, rdash: true };
+const CUE_TYPES = { lights: true, shiftbar: true, revbar: true, revarc: true, ribbon: true, hglass: true, mtach: true, cdash: true, ldash: true, gdash: true, adash: true, rdash: true };
 // the shift-light test (page.js Alerts): rpm climbs from TEST_FROM to just past the shift point, then holds
 const TEST_FROM = 1500, TEST_CLIMB_MS = 2500, TEST_HOLD_MS = 1200;
 // night colours (Cluster Themes "nightDim"): after sunset the theme's whites and greys go to this brightness
@@ -3256,6 +3261,19 @@ class HudApp {
             c.uniform(ref, 'u_bulbs', [t.bulbs ? 1 : 0]);
             c.uniform(ref, 'u_value', [0]);
             c.uniform(ref, 'u_flash', [0]);
+        } else if (w.type === 'hglass') {
+            const G = t.glassLight || { stops: [t.fg, t.warn, t.hot], at: [0.55, 0.75, 0.78, 0.88] };
+            const rad = (d) => d * Math.PI / 180;
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_org', [w.x, w.y]);
+            c.uniform(ref, 'u_arc', w.arc);
+            c.uniform(ref, 'u_ang', [rad(w.ang[0]), rad(w.ang[1])]);
+            c.uniform(ref, 'u_box', w.box);
+            c.uniform(ref, 'u_hole', w.mapHole ? [w.mapHole[0], w.mapHole[1], w.mapHole[0] + w.mapHole[2], w.mapHole[1] + w.mapHole[3]] : [0, 0, 0, 0]);
+            [0, 1, 2].forEach((i) => c.uniform(ref, 'u_c' + i, rgb(G.stops[i])));
+            c.uniform(ref, 'u_at', G.at);
+            c.uniform(ref, 'u_value', [0]);
+            c.uniform(ref, 'u_flash', [0]);
         } else if (w.type === 'deco') {
             const D = t.decoColors || [t.accent, t.fg, t.dim], keep = (w.keep || []).slice(0, 4);
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -3932,9 +3950,9 @@ class HudApp {
                 while (pts.length < 32) pts.push(0);
                 x.c.uniform(x.ref, 'u_trail', pts, { type: 'vec4' });
             }
-        } else if (w.type === 'ribbon') {
+        } else if (w.type === 'ribbon' || w.type === 'hglass') {
             const rpm = this._raw('rpm');
-            const v = isNum(rpm) ? Math.min(1, Math.max(0, rpm / this._barMax())) : 0;
+            const v = isNum(rpm) ? Math.min(1, Math.max(0, rpm / (w.type === 'hglass' ? 8000 : this._barMax()))) : 0;
             const q = Math.round(v * 400) / 400;                    // 400 steps along the line: smooth, few messages
             this._revPathSend(x, v, now, force);   // "smoothRevs": the line on the renderer's clock
             const key = q + (this.flash ? 'f' : '');

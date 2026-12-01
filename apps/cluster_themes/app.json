@@ -167,6 +167,10 @@
           "Calibre"
         ],
         [
+          "horizon",
+          "Horizon"
+        ],
+        [
           "grid",
           "Calibration grid"
         ]
@@ -219,6 +223,10 @@
         [
           "calibre",
           "Calibre"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },
@@ -263,6 +271,10 @@
         [
           "calibre",
           "Calibre"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },
@@ -307,6 +319,10 @@
         [
           "calibre",
           "Calibre"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },

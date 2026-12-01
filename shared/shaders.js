@@ -1229,6 +1229,66 @@ void main() {
 }
 `;
 
+const HGLASS = `// The Horizon theme's light (GLSL ES 1.00), layout made by tools/gen_horizon.py: the theme's glass (a picture under this
+// layer) is one smoked slab whose top edge is a great arc, edge to edge; this draws the revs on it. The edge is lit from
+// 0 rpm to the revs, the light pours down into the glass (deeper and brighter near the head, more of it as the revs rise),
+// spills a little onto the floor above the edge, and a point of light rides the head. One colour for all of it, by the
+// revs: u_c0 to u_c1 over u_at.xy, then to u_c2 over u_at.zw (0..1 of the scale); u_flash 1 = u_c2 and the whole edge
+// lit (at the redline). Panel px: u_org is the layer's top-left; the arc's centre and radius u_arc, its scale from
+// u_ang.x to u_ang.y (radians, clockwise from 12 o'clock); the glass ends at |x - centre| = u_box.x and y = u_box.y. No
+// light inside u_hole (x0, y0, x1, y1: the map's window; all 0 = none). Branchless.
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec2 u_org;
+uniform vec3 u_arc;
+uniform vec2 u_ang;
+uniform vec2 u_box;
+uniform vec4 u_hole;
+uniform float u_value;
+uniform float u_flash;
+uniform vec3 u_c0;
+uniform vec3 u_c1;
+uniform vec3 u_c2;
+uniform vec4 u_at;
+
+void main() {
+    vec2 p = v_uv * u_size + u_org;
+    vec2 d = p - u_arc.xy;
+    float rho = length(d);
+    float a = atan(d.x, -d.y);
+    float v = clamp(u_value, 0.0, 1.0);
+    float ta = mix(u_ang.x, u_ang.y, max(v, u_flash));
+    vec3 c = mix(mix(u_c0, u_c1, smoothstep(u_at.x, u_at.y, v)), u_c2, smoothstep(u_at.z, u_at.w, v));
+    c = mix(c, u_c2, u_flash);
+    float on = step(0.0005, v + u_flash);
+    float da = (a - ta) * u_arc.z;                       // px along the edge from the head, + past it
+    float from = smoothstep(u_ang.x - 0.06, u_ang.x + 0.01, a) * on;
+    float lit = exp(-max(da, 0.0) * max(da, 0.0) / 2300.0) * from;
+    float soft = exp(-max(da, 0.0) * max(da, 0.0) / 18000.0) * from;   // the glow fades out past the head more gently
+    float near = exp(-da * da / 45000.0);
+    float dr = rho - u_arc.z;                            // + above the edge
+    float depth = max(-dr, 0.0);
+    float hole = step(u_hole.x, p.x) * step(p.x, u_hole.z) * step(u_hole.y, p.y) * step(p.y, u_hole.w);
+    float inG = clamp(0.5 - dr, 0.0, 1.0) * clamp(u_box.y - p.y + 0.5, 0.0, 1.0) * clamp(u_box.x - abs(d.x) + 0.5, 0.0, 1.0) * (1.0 - hole);
+    float pour = exp(-depth / (60.0 + 160.0 * v)) * (0.1 + 0.9 * near) * soft;
+    pour += exp(-depth / 220.0) * exp(-da * da / 14600.0) * 0.22 * v * on;
+    pour += exp(-(depth - 7.0) * (depth - 7.0) / 16.0) * 0.35 * lit;     // the chamfer under the edge
+    float halo = exp(-max(dr, 0.0) / 26.0) * step(0.0, dr) * (0.15 + 0.85 * near) * 0.45 * soft * (1.0 - hole);
+    float edge = exp(-dr * dr / 1.2) * lit * step(abs(d.x), u_box.x);
+    vec2 hp = u_arc.xy + u_arc.z * vec2(sin(ta), -cos(ta));
+    float hd = length(p - hp);
+    float spot = (exp(-hd * hd / 16.0) * 1.3 + exp(-hd * hd / 900.0) * 0.3) * on * (1.0 - hole);
+    vec3 L = c * (pour * 0.55 * inG + halo) + min(c * 1.1, vec3(1.0)) * edge + (c * 0.5 + 0.5) * spot;
+    float m = max(max(L.r, L.g), max(L.b, 0.0001));
+    gl_FragColor = vec4(L / m, min(m, 1.0));
+}
+`;
+
 const RIBBON = `// The Ribbon theme's rev line (GLSL ES 1.00): one smooth curve under the hood line that fills with the revs, glowing.
 // In panel px (y down; u_org is the layer's top-left on the panel): y(x) = a u^2 + b u + c + dip (1 - u^2), u = (x - cx) / half,
 // u_curve (a, b, c, dip), u_span (x0, x1, cx, half). dip > 0 (the driver camera setting) lowers the middle under the camera
@@ -4206,4 +4266,4 @@ void main() {
 }
 `;
 
-module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: withRevPath(RIBBON, 'u_value'), deco: DECO, mview: MVIEW, vdash: VDASH, e36dash: E36DASH, e36econ: E36ECON, e36needles: E36NEEDLES, twinface: TWINFACE, twinneedle: TWINNEEDLE, sweepdash: withRevPath(SWEEPDASH, 'u_rpm'), cdash: withRevPath(CDASH, 'u_tachA.w'), cdashClassic: CDASH_CLASSIC, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE };
+module.exports = { shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: withRevPath(RIBBON, 'u_value'), deco: DECO, mview: MVIEW, vdash: VDASH, e36dash: E36DASH, e36econ: E36ECON, e36needles: E36NEEDLES, twinface: TWINFACE, twinneedle: TWINNEEDLE, sweepdash: withRevPath(SWEEPDASH, 'u_rpm'), cdash: withRevPath(CDASH, 'u_tachA.w'), cdashClassic: CDASH_CLASSIC, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hglass: withRevPath(HGLASS, 'u_value') };
