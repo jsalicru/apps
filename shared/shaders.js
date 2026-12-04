@@ -1236,7 +1236,9 @@ const HGLASS = `// The Horizon theme's light (GLSL ES 1.00), layout made by tool
 // revs: u_c0 to u_c1 over u_at.xy, then to u_c2 over u_at.zw (0..1 of the scale); u_flash 1 = u_c2 and the whole edge
 // lit (at the redline). Panel px: u_org is the layer's top-left; the arc's centre and radius u_arc, its scale from
 // u_ang.x to u_ang.y (radians, clockwise from 12 o'clock); the glass ends at |x - centre| = u_box.x and y = u_box.y. No
-// light inside u_hole (x0, y0, x1, y1: the map's window; all 0 = none). Branchless.
+// light inside u_hole (x0, y0, x1, y1: the map's window; all 0 = none), faded as the map fades in: u_fade.x px inside
+// the edge its top is an arc round the same centre, the light going over u_fade.y px under it and u_fade.z px in from
+// its sides (0, 1, 0.001 = a hard rectangle). Branchless.
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -1249,6 +1251,7 @@ uniform vec3 u_arc;
 uniform vec2 u_ang;
 uniform vec2 u_box;
 uniform vec4 u_hole;
+uniform vec3 u_fade;
 uniform float u_value;
 uniform float u_flash;
 uniform vec3 u_c0;
@@ -1273,7 +1276,8 @@ void main() {
     float near = exp(-da * da / 45000.0);
     float dr = rho - u_arc.z;                            // + above the edge
     float depth = max(-dr, 0.0);
-    float hole = step(u_hole.x, p.x) * step(p.x, u_hole.z) * step(u_hole.y, p.y) * step(p.y, u_hole.w);
+    float hole = step(u_hole.y, p.y) * step(p.y, u_hole.w) * clamp(min(p.x - u_hole.x, u_hole.z - p.x) / u_fade.z, 0.0, 1.0)
+        * smoothstep(0.0, u_fade.y, u_arc.z - u_fade.x - rho);
     float inG = clamp(0.5 - dr, 0.0, 1.0) * clamp(u_box.y - p.y + 0.5, 0.0, 1.0) * clamp(u_box.x - abs(d.x) + 0.5, 0.0, 1.0) * (1.0 - hole);
     float pour = exp(-depth / (60.0 + 160.0 * v)) * (0.1 + 0.9 * near) * soft;
     pour += exp(-depth / 220.0) * exp(-da * da / 14600.0) * 0.22 * v * on;
