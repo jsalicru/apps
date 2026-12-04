@@ -169,6 +169,10 @@
         [
           "stockmap",
           "Stock + map"
+        ],
+        [
+          "ctach",
+          "Centre Tach"
         ]
       ]
     },
@@ -223,6 +227,10 @@
         [
           "stockmap",
           "Stock + map"
+        ],
+        [
+          "ctach",
+          "Centre Tach"
         ]
       ]
     },
@@ -271,6 +279,10 @@
         [
           "stockmap",
           "Stock + map"
+        ],
+        [
+          "ctach",
+          "Centre Tach"
         ]
       ]
     },
@@ -319,6 +331,10 @@
         [
           "stockmap",
           "Stock + map"
+        ],
+        [
+          "ctach",
+          "Centre Tach"
         ]
       ]
     },
@@ -1016,6 +1032,22 @@
         [
           "classic",
           "Classic (Inter)"
+        ]
+      ]
+    },
+    {
+      "key": "ctachDial",
+      "label": "Centre Tach: dial",
+      "type": "choice",
+      "default": "e46",
+      "options": [
+        [
+          "e46",
+          "E46 M3"
+        ],
+        [
+          "e36",
+          "E36"
         ]
       ]
     },
