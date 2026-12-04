@@ -203,7 +203,9 @@
  *             under it): the glass's top edge is an arc, centre / radius "arc" [cx, cy, R] (panel px), its scale from "ang"
  *             [a0, a1] (degrees clockwise from 12) over 0..8000 rpm; lit to the revs, the light pours into the glass, a point
  *             rides the head, coloured by the theme's "glassLight" { stops: 3 rgb, at: [4 of 0..1] }; "box" [half width,
- *             base y] bounds the glass; "mapHole" [x, y, w, h]: no light there (the map's window, on the map view's widget); "mapFade" [inset, fade, side] px: the light fades out there as the map fades in (its top an arc "inset" px inside the edge).
+ *             base y] bounds the glass; "mapHole" [x, y, w, h]: no light there (the map's window, on the map view's widget); "scale" [9 values 0..1]: where each 1000 rpm sits along the arc (closer at the ends); "mapFade" [inset, fade, side] px: the light fades out there as the map fades in (its top an arc "inset" px inside the edge).
+ *   hznum     image (art.js): one of Horizon's rev numerals, "num" 0..8, from the sprite sheet "art" ("steps" sizes), growing
+ *             as the revs near it.
  *   art       image layer (art.js): a picture from hud/art/<"art">.json (made by a tools/gen_*.py), sent once, night-dimmed.
  *   chprog    image layer (art.js): now playing's progress, a thin line with a dot at the played end (nothing while
  *             nothing plays).
@@ -367,7 +369,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { art: true, chprog: true, rule: true, rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { art: true, chprog: true, hznum: true, rule: true, rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -390,6 +392,14 @@ function mono() { const t = process.hrtime(); return t[0] * 1000 + t[1] / 1e6; }
 // "smoothRevs" (setting, P3 Clusters): these layers' revs go as a path in the renderer's clock (shaders.js REV_PATH), like
 // the E36's needles, so the Apex band and needle, Sweep's sweep and Ribbon's line move on every display frame. The layer
 // is then made with "time" 1, which the renderer redraws every frame: try it on the car, it costs the GPU more
+/** Horizon's revs (0..8000) as 0..1 along its arc: "scale" holds where each 1000 rpm sits (9 values, 0 to 1), so the
+ *  ends can be closer together than the middle; without it the scale is even. */
+function hglassV(rpm, scale) {
+    const r = Math.min(8000, Math.max(0, rpm)) / 1000;
+    if (!Array.isArray(scale) || scale.length !== 9) return r / 8;
+    const i = Math.min(7, Math.floor(r));
+    return scale[i] + (scale[i + 1] - scale[i]) * (r - i);
+}
 const REV_PATH_TYPES = { cdash: true, sweepdash: true, ribbon: true, hglass: true };
 const REV_W = 30;                // 1/s: the revs' follower (e36.Needle), a steady sweep trails by 2 / 30 s (67 ms)
 /**
@@ -2761,6 +2771,7 @@ class HudApp {
         else if (w.type === 'rings') this._ringsUpdate(x, Date.now(), true);
         else if (w.type === 'art') this._blit(x, null, artLib.artPixels(w.art, w.w, w.h, this.nightOn ? NIGHT_DIM : 1));
         else if (w.type === 'chprog') this._progUpdate(x, true);
+        else if (w.type === 'hznum') this._numUpdate(x, true);
         else if (w.type === 'rule') this._blit(x, null, paintRule(w.w, w.h, w.color || [170, 190, 215], w.alpha || 0.55));
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
@@ -3275,7 +3286,7 @@ class HudApp {
             c.uniform(ref, 'u_hole', H ? [H[0], H[1], H[0] + H[2], H[1] + H[3]] : [0, 0, 0, 0]);
             c.uniform(ref, 'u_fade', w.mapFade || [0, 1, 0.001]);
             [0, 1, 2].forEach((i) => c.uniform(ref, 'u_c' + i, rgb(G.stops[i])));
-            c.uniform(ref, 'u_at', G.at);
+            c.uniform(ref, 'u_at', G.at.map((a) => hglassV(a * 8000, w.scale)));   // the colour points, on Horizon's scale
             c.uniform(ref, 'u_value', [0]);
             c.uniform(ref, 'u_flash', [0]);
         } else if (w.type === 'deco') {
@@ -3576,6 +3587,17 @@ class HudApp {
         this._blitDiff(x, f < 0 ? Buffer.alloc(w.w * w.h * 4) : artLib.paintProgress(w, f, k));
     }
 
+    /** A "hznum" widget (art.js): Horizon's rev numeral, sized by how near the revs are; repainted only when its size steps. */
+    _numUpdate(x, force) {
+        const w = x.w, k = this.nightOn ? NIGHT_DIM : 1;
+        const step = artLib.numStep(this.rpmF, w.num, w.steps || 1);
+        const key = step + '|' + k;
+        if (!force && key === x.last) return;
+        x.last = key;
+        const by = Array.isArray(w.artBy) ? w.artBy : null, alt = by && by[1] && by[1][this.setting(by[0])];
+        this._blitDiff(x, artLib.artCell(alt || w.art, step, w.num, w.w, w.h, k));
+    }
+
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */
     _mediaOn() { return !!(this.media && this.media.title); }
 
@@ -3766,6 +3788,7 @@ class HudApp {
         else if (w.type === 'cover') this._coverPaint(x, force);
         else if (w.type === 'rings') this._ringsUpdate(x, now, force);
         else if (w.type === 'chprog') this._progUpdate(x, force);
+        else if (w.type === 'hznum') this._numUpdate(x, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
             // with a "rate": looked at once per rate, on its own clock, painted only when it changed (a slow text that never
@@ -3909,7 +3932,8 @@ class HudApp {
         } else if (w.type === 'ribbon' || w.type === 'hglass') {
             // Horizon's scale is fixed at 8000 rpm (printed on its glass)
             const rpm = this._raw('rpm');
-            const v = isNum(rpm) ? Math.min(1, Math.max(0, rpm / (w.type === 'hglass' ? 8000 : this._barMax()))) : 0;
+            const v = !isNum(rpm) ? 0 : w.type === 'hglass' ? hglassV(rpm, w.scale)
+                : Math.min(1, Math.max(0, rpm / this._barMax()));
             const q = Math.round(v * 400) / 400;                    // 400 steps along the line: smooth, few messages
             this._revPathSend(x, v, now, force);   // "smoothRevs": the line on the renderer's clock
             const key = q + (this.flash ? 'f' : '');

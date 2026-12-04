@@ -99,7 +99,7 @@
       "x": 100,
       "y": 60,
       "w": 1720,
-      "h": 592,
+      "h": 570,
       "own": true,
       "toggle": "!mapUp",
       "conn": 1
@@ -126,8 +126,217 @@
         860.0,
         626.0
       ],
+      "scale": [
+        0.0,
+        0.08333,
+        0.22222,
+        0.36111,
+        0.5,
+        0.63889,
+        0.77778,
+        0.91667,
+        1.0
+      ],
       "toggle": "!mapUp",
       "conn": 2
+    },
+    {
+      "id": "num0",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 133,
+      "y": 291,
+      "w": 60,
+      "h": 50,
+      "num": 0,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num1",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 257,
+      "y": 231,
+      "w": 60,
+      "h": 50,
+      "num": 1,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num2",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 475,
+      "y": 154,
+      "w": 60,
+      "h": 50,
+      "num": 2,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num3",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 700,
+      "y": 107,
+      "w": 60,
+      "h": 50,
+      "num": 3,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num4",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 930,
+      "y": 91,
+      "w": 60,
+      "h": 50,
+      "num": 4,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num5",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1160,
+      "y": 107,
+      "w": 60,
+      "h": 50,
+      "num": 5,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num6",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1385,
+      "y": 154,
+      "w": 60,
+      "h": 50,
+      "num": 6,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num7",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1603,
+      "y": 231,
+      "w": 60,
+      "h": 50,
+      "num": 7,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num8",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1727,
+      "y": 291,
+      "w": 60,
+      "h": 50,
+      "num": 8,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "!mapUp",
+      "conn": 3
     },
     {
       "id": "glass_m",
@@ -138,7 +347,7 @@
       "x": 100,
       "y": 16,
       "w": 1720,
-      "h": 636,
+      "h": 614,
       "own": true,
       "toggle": "mapUp",
       "conn": 1
@@ -165,6 +374,17 @@
         860.0,
         626.0
       ],
+      "scale": [
+        0.0,
+        0.08333,
+        0.22222,
+        0.36111,
+        0.5,
+        0.63889,
+        0.77778,
+        0.91667,
+        1.0
+      ],
       "toggle": "mapUp",
       "conn": 2,
       "mapHole": [
@@ -174,10 +394,208 @@
         480
       ],
       "mapFade": [
-        70.0,
-        56.0,
+        34.0,
+        50.0,
         40.0
       ]
+    },
+    {
+      "id": "num0_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 93,
+      "y": 217,
+      "w": 60,
+      "h": 50,
+      "num": 0,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num1_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 224,
+      "y": 154,
+      "w": 60,
+      "h": 50,
+      "num": 1,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num2_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 452,
+      "y": 73,
+      "w": 60,
+      "h": 50,
+      "num": 2,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num3_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 689,
+      "y": 24,
+      "w": 60,
+      "h": 50,
+      "num": 3,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num4_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 930,
+      "y": 7,
+      "w": 60,
+      "h": 50,
+      "num": 4,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 2
+    },
+    {
+      "id": "num5_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1171,
+      "y": 24,
+      "w": 60,
+      "h": 50,
+      "num": 5,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num6_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1408,
+      "y": 73,
+      "w": 60,
+      "h": 50,
+      "num": 6,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num7_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1636,
+      "y": 154,
+      "w": 60,
+      "h": 50,
+      "num": 7,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 3
+    },
+    {
+      "id": "num8_m",
+      "type": "hznum",
+      "art": "hz_nums",
+      "class": "content",
+      "z": 3,
+      "x": 1767,
+      "y": 217,
+      "w": 60,
+      "h": 50,
+      "num": 8,
+      "steps": 12,
+      "artBy": [
+        "horizonFont",
+        {
+          "classic": "hzc_nums"
+        }
+      ],
+      "own": true,
+      "toggle": "mapUp",
+      "conn": 3
     },
     {
       "id": "gear",

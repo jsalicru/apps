@@ -61,6 +61,7 @@ const TYPES = {
     hglass: ['arc', 'ang', 'box'],
     art: ['art'],
     chprog: [],
+    hznum: ['art', 'num'],
     deco: [],
     nav: [],
 };
