@@ -14,7 +14,11 @@ APP = os.path.join(HERE, '..', 'apps', 'cluster_themes', 'hud')
 ARROWS = [[730, 17, 793, 72], [1085, 17, 1148, 72]]
 ARC = [82, 960, 2985, 52]      # y of the top at the middle, centre x, curve radius, band height: under the arrows, over the map window
 SPAN = [125, 1795]             # x at 0 rpm, x at 8000
-HEX = [963, 172, 341, 580, 323, 438, 357]   # top lowered from 141 (Nov 15 2026) to leave the rev numbers room under the sweep   # centre x, y top, widest, bottom; half widths at top, widest, bottom
+# (jsalicru, Dec 4 2026: "it looks weird once you get into 3 digit speeds... the map can be bigger") the window widest at
+# y 360, out to x 353 / 1573: BMW's speed (right-aligned at about x 630, never more than 1xx) now sits wholly inside it,
+# not half in the dimmed tab, and the map shows wider; the slanted sides still clear the rev numbers and the corner bars
+HEX = [963, 172, 360, 580, 323, 610, 357]
+# was [963, 172, 341, 580, 323, 438, 357]   # top lowered from 141 (Nov 15 2026) to leave the rev numbers room under the sweep   # centre x, y top, widest, bottom; half widths at top, widest, bottom
 TAB = [565, 312, 470, 385, 270, 94]   # right x, y, left x for one digit, for two, for three, height: BMW's speed, right-aligned at about x 630, stops above its line
 # the race scales: the band's middle is at this rpm, and each thousand gets wider towards the top
 TAIL_FROM, TAIL_SCALE = 7400, 0.375   # 7400 to 8000 rpm: one solid block, 3/8 of its width
@@ -89,7 +93,7 @@ widgets = [dict(id='dash', type='sweepdash', **{'class': 'ambient'}, z=-10, x=0,
                 barD=BAR_D, signalD='coolant', rangeD=[[f_to_c(80), 0], [f_to_c(160), 4 / 24], [f_to_c(240), 21 / 24], [f_to_c(260), 1]],
                 zonesD=[dict(signal='coolant', above=f_to_c(240), color='hot'), dict(signal='coolant', below=f_to_c(160), color='cold')],
                 coldLimit=[f_to_c(120), f_to_c(160), 4000], yellowLines=2, waveFrom=6000,
-                hex=HEX, tab=TAB, holeWhen='mapWindow', gearGap=GEAR_GAP,
+                hex=HEX, holeWhen='mapWindow', gearGap=GEAR_GAP,
                 noMap=dict(arc=ARC_OFF, span=SPAN_OFF, barA=BIG_A, barB=BIG_B, barC=BIG_C, barD=BIG_D,
                            altKey='sweepCenter', alt=dict(tach=dict(arc=ARC_TACH))))]
 for i in range(1, 9):   # no 0 at the start of the sweep (Nov 16 2026)
