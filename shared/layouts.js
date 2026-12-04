@@ -62,6 +62,7 @@ const TYPES = {
     art: ['art'],
     chprog: [],
     hznum: ['art', 'num'],
+    dialart: ['art', 'c', 'lamps'],
     deco: [],
     nav: [],
 };
