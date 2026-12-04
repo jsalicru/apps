@@ -6,6 +6,8 @@
  *   art         a picture made by a tools/gen_*.py (hud/art/<name>.json: { w, h, png } with the PNG in base64), decoded
  *               once (png_decoder.js) and sent once. Dimmed with the night colours.
  *   chprog      now playing's progress: a thin line, the played part warm white with a dot at its end.
+ *   hznum       one of Horizon's rev numerals ("num" 0..8), a cell of the sprite sheet "art" ("steps" sizes per numeral,
+ *               one row each): it grows as the revs come near it and shrinks as they move on.
  *
  * Plain Node 8: no spread, no optional chaining.
  */
@@ -42,6 +44,29 @@ function artPixels(name, w, h, k) {
     return buf;
 }
 
+/** One cell of a sprite sheet picture (cells w x h, column col, row row), its colours times k (night). */
+function artCell(name, col, row, w, h, k) {
+    const a = art(name), buf = Buffer.alloc(w * h * 4);
+    if (!a) return buf;
+    const x0 = col * w, y0 = row * h;
+    if (x0 + w > a.w || y0 + h > a.h) return buf;
+    for (let y = 0; y < h; y++) a.data.copy(buf, y * w * 4, ((y0 + y) * a.w + x0) * 4, ((y0 + y) * a.w + x0 + w) * 4);
+    if (k !== undefined && k < 1) {
+        for (let i = 0; i < buf.length; i += 4) {
+            buf[i] = buf[i] * k; buf[i + 1] = buf[i + 1] * k; buf[i + 2] = buf[i + 2] * k;
+        }
+    }
+    return buf;
+}
+
+/** How big a rev numeral is drawn (0 = its own size .. steps - 1 = largest): it swells as the revs come near it,
+ *  most at its own rpm, back to its size about 1000 rpm either side. */
+function numStep(rpm, num, steps) {
+    if (typeof rpm !== 'number' || !isFinite(rpm)) return 0;
+    const d = (rpm - num * 1000) / 480;
+    return Math.round((steps - 1) * Math.exp(-d * d));
+}
+
 /** A thin progress line (now playing): a faint track, the part played in warm white ending in a small dot. */
 function paintProgress(w, frac, k) {
     const b = Buffer.alloc(w.w * w.h * 4), cy = w.h / 2, r = Math.min(3, w.h / 2), x0 = r + 0.5, x1 = w.w - r - 0.5;
@@ -60,4 +85,4 @@ function paintProgress(w, frac, k) {
     return b;
 }
 
-module.exports = { art, artPixels, paintProgress };
+module.exports = { art, artPixels, artCell, numStep, paintProgress };

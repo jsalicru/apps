@@ -24,7 +24,7 @@ FONTS = os.path.join(HERE, 'fonts-src')
 W, H = 1920, 660                       # the theme's area; BMW's strip under it
 GEAR_GAP = (1214, 1525)                # BMW's gear window in the strip: never covered
 MAP = [490, 132, 940, 480]             # the Waze map, 1:1
-MAP_ARC, MAP_FADE = 70.0, 56.0         # the map's top: an arc this far inside the rev arc, faded in over this many px
+MAP_ARC, MAP_FADE = 34.0, 50.0         # the map's top: an arc this far inside the rev arc, faded in over this many px
 MAP_SIDE, MAP_FOOT = 40.0, 28.0        # and its sides and foot, faded in over these
 SS = 2
 
@@ -37,16 +37,29 @@ A_MAX = math.degrees(math.asin(HALF / R))
 A0, A1 = -A_MAX * 0.95, A_MAX * 0.95   # 0 and 8000 rpm
 RED_FROM = 7000
 BOT = 626.0                            # the glass's base (the map's bottom is 612)
+CORNER = 28.0                          # its lower corners' radius
 ART_X = int(CX - HALF)                 # the art's left edge (100)
 ART_Y = {'full': 60, 'map': 16}
-ART_B = 652                            # its bottom: the reflection under the base
+ART_B = 630                            # its bottom: just under the base
 
 F2C = lambda f: round((f - 32) * 5 / 9.0, 2)
 MI2KM = 1.609344
 
 
+# where each 1000 rpm sits along the arc (0..1): 0-1 and 7-8 take less room than the rest (Jose, Dec 3 2026)
+END_SQUEEZE = 0.6
+_w = [END_SQUEEZE] + [1.0] * 6 + [END_SQUEEZE]
+SCALE = [round(sum(_w[:i]) / sum(_w), 5) for i in range(9)]
+
+
+def frac_of(r):
+    r = min(8000.0, max(0.0, r)) / 1000.0
+    i = min(7, int(r))
+    return SCALE[i] + (SCALE[i + 1] - SCALE[i]) * (r - i)
+
+
 def ang_of(r):
-    return A0 + (A1 - A0) * r / 8000.0
+    return A0 + (A1 - A0) * frac_of(r)
 
 
 def pt(a, r):
@@ -74,7 +87,10 @@ def glass(view):
     ang = np.degrees(np.arctan2(xs - CX, -(ys - CY)))
     rng = np.random.default_rng(7)
 
-    sd = np.maximum.reduce([rho - R, ys - BOT, np.abs(xs - CX) - HALF])
+    # the slab: under the arc, its sides and foot one rounded outline (corners CORNER px)
+    qx, qy = np.abs(xs - CX) - (HALF - CORNER), ys - (BOT - CORNER)
+    dbox = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - CORNER
+    sd = np.maximum(rho - R, dbox)
     inside = np.clip(0.5 - sd * SS, 0, 1)
     if view == 'map':
         mx0, my0, mw, mh = MAP
@@ -92,13 +108,16 @@ def glass(view):
     col = body[..., None] * np.array([0.92, 0.96, 1.0], np.float32)
     # the chamfer under the edge, the thin rims of the side faces and the base
     col += (np.exp(-((depth - 7) / 4.0) ** 2) * 0.10)[..., None]
-    side = np.exp(-(np.abs(np.abs(xs - CX) - HALF) / 1.2) ** 2) * (ys < BOT) * (rho < R)
-    base = np.exp(-(np.abs(ys - BOT) / 1.2) ** 2) * (np.abs(xs - CX) < HALF) * (rho < R)
-    col += ((side + base) * 0.18)[..., None]
+    # a finished edge, not a drawn box: a soft inner shade along the sides and foot, and a fine rim that catches the
+    # light where the sides meet the arc and fades away down toward the foot
+    col *= (1 - 0.45 * np.exp(np.minimum(sd, 0) / 16.0) * (rho < R - 3))[..., None]
+    rim = np.exp(-((sd + 1.0) / 0.9) ** 2) * (rho < R - 2)
+    fall = np.clip((BOT - ys) / (BOT - arc_y(CX + HALF)), 0, 1) ** 1.6
+    col += (rim * (0.03 + 0.17 * fall))[..., None] * np.array([0.92, 0.96, 1.0], np.float32)
     # the edge: a hairline, red past RED_FROM
     edge = np.exp(-((rho - R) / 1.1) ** 2) * (np.abs(xs - CX) <= HALF)
     red = (ang >= ang_of(RED_FROM)).astype(np.float32)[..., None]
-    ecol = np.array([0.32, 0.33, 0.35], np.float32) * (1 - red) + np.array([0.62, 0.11, 0.08], np.float32) * red
+    ecol = np.array([0.66, 0.68, 0.72], np.float32) * (1 - red) + np.array([0.95, 0.18, 0.12], np.float32) * red
     alpha = np.maximum(inside, edge)
     col = col * inside[..., None] + ecol * edge[..., None]
     if view == 'map':
@@ -112,11 +131,6 @@ def glass(view):
         keep = 1 - seen * hole
         col = col * keep[..., None]
         alpha = alpha * keep
-    # the reflection under the base: a faint sheet of the glass's light, fading down
-    below = ys - BOT
-    refl = np.exp(-np.clip(below, 0, 99) / 12.0) * (below > 1) * (np.abs(xs - CX) < HALF - 2) * 0.05
-    col += refl[..., None] * np.array([0.8, 0.84, 0.9], np.float32)
-    alpha = np.maximum(alpha, refl * 3.0)
     rgb = np.clip(col / np.maximum(alpha, 1e-4)[..., None], 0, 1)
     rgba = np.concatenate([rgb, np.clip(alpha, 0, 1)[..., None]], axis=2)
     im = Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA')
@@ -130,17 +144,32 @@ def glass(view):
         major, half = r % 1000 == 0, r % 500 == 0
         L = 14 if major else 7 if half else 4
         r0, r1 = (R + 6, R + 6 + L) if out else (R - 14, R - 14 - L)
-        c = (150, 44, 34, 255) if r >= RED_FROM else (120, 124, 130, 255) if major else (78, 81, 86, 255)
+        c = ((255, 72, 52, 255) if r >= RED_FROM else (242, 244, 247, 255) if major else (196, 200, 206, 255) if half
+             else (150, 154, 160, 255))
         d.line([S(*pt(a, r0)), S(*pt(a, r1))], fill=c, width=int((2 if major else 1) * SS))
-        if major:
-            x, y = pt(a, R + 34 if out else R - 50)
-            nc = (220, 70, 52, 255) if r >= RED_FROM else (168, 172, 178, 255)
-            d.text(S(x, y), str(r // 1000), font=font('Light', 26), fill=nc, anchor='mm')
+        # the numerals are live ("hznum", sprites from nums()): they grow as the revs come near them
     if not out:
         # hairlines under the left wing's readings
         for cx, cy in ((250, 360), (520, 360), (250, 490), (520, 490)):
             d.rectangle([S(cx, cy + 18), S(cx + 200, cy + 19)], fill=(56, 58, 62, 255))
     return im.resize((w, h), Image.LANCZOS)
+
+
+# the rev numerals: a sprite per numeral (rows 0..8) and size (NUM_STEPS columns, 1x to NUM_GROW x), centred in
+# NUM_CELL; the app picks the size by how near the revs are (hud.js "hznum")
+NUM_SIZE, NUM_GROW, NUM_STEPS, NUM_CELL = 26.0, 1.75, 12, (60, 50)
+
+
+def nums():
+    cw, ch = NUM_CELL
+    im = Image.new('RGBA', (cw * NUM_STEPS * SS, ch * 9 * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for n in range(9):
+        c = (255, 72, 52, 255) if n * 1000 >= RED_FROM else (255, 255, 255, 255)
+        for k in range(NUM_STEPS):
+            size = NUM_SIZE * (1 + (NUM_GROW - 1) * k / (NUM_STEPS - 1))
+            d.text(((k + 0.5) * cw * SS, (n + 0.5) * ch * SS), str(n), font=font('Regular', size), fill=c, anchor='mm')
+    return im.resize((cw * NUM_STEPS, ch * 9), Image.LANCZOS)
 
 
 def png_json(im):
@@ -149,7 +178,7 @@ def png_json(im):
     return {'w': im.size[0], 'h': im.size[1], 'png': base64.b64encode(b.getvalue()).decode('ascii')}
 
 
-ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map')}
+ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map'), 'hz_nums': nums}
 
 
 def write_art(app):
@@ -209,9 +238,16 @@ def build(fonts):
         # the light: over the whole glass and a little above its edge (the spill), under the text
         add({'id': 'light' + ('' if view == 'full' else '_m'), 'type': 'hglass', 'class': 'content', 'z': 2,
              'x': ART_X, 'y': 20, 'w': int(2 * HALF), 'h': int(BOT + 2 - 20), 'arc': [CX, round(CY, 2), round(R, 2)],
-             'ang': [round(A0, 4), round(A1, 4)], 'box': [HALF, BOT],
+             'ang': [round(A0, 4), round(A1, 4)], 'box': [HALF, BOT], 'scale': SCALE,
              'toggle': when, 'conn': 2}, mapHole=MAP if view == 'map' else None,
             mapFade=[MAP_ARC, MAP_FADE, MAP_SIDE] if view == 'map' else None)
+
+        # the rev numerals, live: inside the arc in the full view, outside it with the map up
+        for n in range(9):
+            nx, ny = pt(ang_of(n * 1000), R + 34 if view == 'map' else R - 50)
+            add({'id': 'num%d%s' % (n, '' if view == 'full' else '_m'), 'type': 'hznum', 'art': 'hz_nums', 'class': 'content',
+                 'z': 3, 'x': int(round(nx - NUM_CELL[0] / 2)), 'y': int(round(ny - NUM_CELL[1] / 2)), 'w': NUM_CELL[0],
+                 'h': NUM_CELL[1], 'num': n, 'steps': NUM_STEPS, 'own': True, 'toggle': when, 'conn': 2 if n < 5 else 3})
 
     full = '!mapUp'
     # the gear at the top of the arc, under the light; the drive programme under it
