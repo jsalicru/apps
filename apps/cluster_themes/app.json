@@ -2,7 +2,7 @@
   "id": "cluster_themes",
   "title": "P3 Clusters",
   "description": "Redraws the instrument cluster: E46 M3, E36 (a 90s E36 M3 cluster), Sweep, Dyno (BMW-coloured readout tiles), Ribbon, Apex (a needle dash with a G-meter) or Vetro (an Italian GT dial under glass with the Waze map at its side), with shift lights, boost, temps, tyres, a G-meter and a 0-60 timer",
-  "version": "0.33.3",
+  "version": "0.34.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "iconGlyph": "CLU",
@@ -41,7 +41,8 @@
     "hud_holiday.js",
     "garland.js",
     "e36.js",
-    "car_top.js"
+    "car_top.js",
+    "art.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -162,6 +163,10 @@
           "Vetro"
         ],
         [
+          "horizon",
+          "Horizon"
+        ],
+        [
           "grid",
           "Calibration grid"
         ]
@@ -210,6 +215,10 @@
         [
           "vetro",
           "Vetro"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },
@@ -250,6 +259,10 @@
         [
           "vetro",
           "Vetro"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },
@@ -290,6 +303,10 @@
         [
           "vetro",
           "Vetro"
+        ],
+        [
+          "horizon",
+          "Horizon"
         ]
       ]
     },

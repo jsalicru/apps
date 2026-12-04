@@ -136,6 +136,19 @@ CLUSTER_FONTS = [
     ('t_read', 'BarlowSemiCondensed-SemiBold.ttf', 50, DIGITS + 'PRND-'),
     ('t_mini', 'BarlowSemiCondensed-SemiBold.ttf', 30, DIGITS + '/'),
     ('t_label', 'BarlowSemiCondensed-Medium.ttf', 28, UPPER + LOWER + DIGITS + '° /.-+'),
+    ('hz_gear', 'InterDisplay-Light.otf', 132, DIGITS + 'PRNDSM-'),
+    ('hz_gear_s', 'InterDisplay-Light.otf', 120, DIGITS + 'PRNDSM-'),
+    ('hz_speed', 'InterDisplay-Light.otf', 190, DIGITS + '-'),
+    ('hz_speed_s', 'InterDisplay-Light.otf', 120, DIGITS + '-'),
+    ('hz_val', 'InterDisplay-Light.otf', 52, DIGITS + '.:-+'),
+    ('hz_sval', 'InterDisplay-Regular.otf', 30, DIGITS + '.:-+'),
+    ('hz_lab', 'InterDisplay-Medium.otf', 13, UPPER + DIGITS + ' ·.°-/'),
+    ('hz_unit', 'InterDisplay-Regular.otf', 16, LOWER + UPPER + '°/% '),
+    ('hz_sunit', 'InterDisplay-Regular.otf', 17, LOWER + UPPER + '°/% '),
+    ('hz_small', 'InterDisplay-Regular.otf', 16, ''.join(chr(i) for i in range(32, 127))),
+    ('hz_small_t', 'InterDisplay-Medium.otf', 20, ''.join(chr(i) for i in range(32, 127))),
+    ('hz_title', 'InterDisplay-Medium.otf', 28, ''.join(chr(i) for i in range(32, 127))),
+    ('hz_artist', 'InterDisplay-Regular.otf', 20, ''.join(chr(i) for i in range(32, 127))),
 ]
 FONTS = {'idrive_hud_widgets': HUD_FONTS, 'cluster_themes': CLUSTER_FONTS}
 PAD = 2

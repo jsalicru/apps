@@ -1,0 +1,63 @@
+'use strict';
+/**
+ * art.js - pictures and small painted pieces for the themes drawn as art (Horizon, tools/gen_horizon.py; jsalicru, Dec 2026).
+ * No shader: each is an image layer the app paints.
+ *
+ *   art         a picture made by a tools/gen_*.py (hud/art/<name>.json: { w, h, png } with the PNG in base64), decoded
+ *               once (png_decoder.js) and sent once. Dimmed with the night colours.
+ *   chprog      now playing's progress: a thin line, the played part warm white with a dot at its end.
+ *
+ * Plain Node 8: no spread, no optional chaining.
+ */
+const data = require('./hud_data');
+const decodePng = require('./png_decoder');
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+const artCache = {};
+/** The picture "name" as { w, h, data: RGBA Buffer }, or null when it isn't there. */
+function art(name) {
+    if (artCache[name] !== undefined) return artCache[name];
+    let out = null;
+    try {
+        const j = data.json('art/' + name + '.json');
+        if (j && j.png) out = decodePng(Buffer.from(j.png, 'base64'));
+        if (out) out = { w: out.width, h: out.height, data: out.data };
+    } catch (e) { out = null; }
+    artCache[name] = out;
+    return out;
+}
+
+/** The picture fitted into a w x h buffer (top-left aligned, cut or padded), its colours times k (night). */
+function artPixels(name, w, h, k) {
+    const a = art(name), buf = Buffer.alloc(w * h * 4);
+    if (!a) return buf;
+    const cw = Math.min(w, a.w), ch = Math.min(h, a.h);
+    for (let y = 0; y < ch; y++) a.data.copy(buf, y * w * 4, y * a.w * 4, y * a.w * 4 + cw * 4);
+    if (k !== undefined && k < 1) {
+        for (let i = 0; i < buf.length; i += 4) {
+            buf[i] = buf[i] * k; buf[i + 1] = buf[i + 1] * k; buf[i + 2] = buf[i + 2] * k;
+        }
+    }
+    return buf;
+}
+
+/** A thin progress line (now playing): a faint track, the part played in warm white ending in a small dot. */
+function paintProgress(w, frac, k) {
+    const b = Buffer.alloc(w.w * w.h * 4), cy = w.h / 2, r = Math.min(3, w.h / 2), x0 = r + 0.5, x1 = w.w - r - 0.5;
+    const end = x0 + (x1 - x0) * clamp(frac, 0, 1), night = k === undefined ? 1 : k;
+    for (let y = 0; y < w.h; y++) {
+        for (let x = 0; x < w.w; x++) {
+            const px = x + 0.5, py = y + 0.5, i = (y * w.w + x) * 4;
+            const line = clamp(1.5 - Math.abs(py - cy), 0, 1) * clamp(px - 0.5, 0, 1) * clamp(w.w - 0.5 - px, 0, 1);
+            const dot = clamp(0.5 + r - Math.sqrt((px - end) * (px - end) + (py - cy) * (py - cy)), 0, 1);
+            const played = px <= end ? 1 : 0;
+            const v = (played ? 236 : 70) * night, a = Math.max(line * (played ? 1 : 0.8), frac >= 0 ? dot : 0);
+            const c = dot > 0 ? 244 * night : v;
+            b[i] = c; b[i + 1] = c * 0.985; b[i + 2] = c * 0.955; b[i + 3] = Math.round(a * 255);
+        }
+    }
+    return b;
+}
+
+module.exports = { art, artPixels, paintProgress };
