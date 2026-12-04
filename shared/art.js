@@ -7,7 +7,8 @@
  *               once (png_decoder.js) and sent once. Dimmed with the night colours.
  *   chprog      now playing's progress: a thin line, the played part warm white with a dot at its end.
  *   hznum       one of Horizon's rev numerals ("num" 0..8), a cell of the sprite sheet "art" ("steps" sizes per numeral,
- *               one row each): it grows as the revs come near it and shrinks as they move on.
+ *               one row each; "artBy" [setting, { value: other sheet }] picks another sheet by a setting): it grows as the
+ *               revs come near it and shrinks as they move on.
  *
  * Plain Node 8: no spread, no optional chaining.
  */
@@ -60,11 +61,12 @@ function artCell(name, col, row, w, h, k) {
 }
 
 /** How big a rev numeral is drawn (0 = its own size .. steps - 1 = largest): it swells as the revs come near it,
- *  most at its own rpm, back to its size about 1000 rpm either side. */
+ *  most at its own rpm, back to its size about 1000 rpm either side; still at idle. */
 function numStep(rpm, num, steps) {
     if (typeof rpm !== 'number' || !isFinite(rpm)) return 0;
     const d = (rpm - num * 1000) / 480;
-    return Math.round((steps - 1) * Math.exp(-d * d));
+    const calm = Math.min(1, Math.max(0, (rpm - 1100) / 500));   // at idle nothing swells: from 1100 rpm, fully by 1600
+    return Math.round((steps - 1) * Math.exp(-d * d) * calm);
 }
 
 /** A thin progress line (now playing): a faint track, the part played in warm white ending in a small dot. */

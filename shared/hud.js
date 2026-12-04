@@ -3594,7 +3594,8 @@ class HudApp {
         const key = step + '|' + k;
         if (!force && key === x.last) return;
         x.last = key;
-        this._blitDiff(x, artLib.artCell(w.art, step, w.num, w.w, w.h, k));
+        const by = Array.isArray(w.artBy) ? w.artBy : null, alt = by && by[1] && by[1][this.setting(by[0])];
+        this._blitDiff(x, artLib.artCell(alt || w.art, step, w.num, w.w, w.h, k));
     }
 
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */

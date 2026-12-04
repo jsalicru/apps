@@ -156,19 +156,23 @@ def glass(view):
 
 
 # the rev numerals: a sprite per numeral (rows 0..8) and size (NUM_STEPS columns, 1x to NUM_GROW x), centred in
-# NUM_CELL; the app picks the size by how near the revs are (hud.js "hznum")
+# NUM_CELL, in Michroma (hz_nums) and Inter (hzc_nums, "horizonFont" classic); the app picks the size by how near the
+# revs are (hud.js "hznum")
 NUM_SIZE, NUM_GROW, NUM_STEPS, NUM_CELL = 26.0, 1.75, 12, (60, 50)
+NUM_SIZE_WIDE = 24.0                   # Michroma's digits are wider: the same visual size ("horizonFont" wide)
 
 
-def nums():
+def nums(wide=False):
     cw, ch = NUM_CELL
     im = Image.new('RGBA', (cw * NUM_STEPS * SS, ch * 9 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for n in range(9):
         c = (255, 72, 52, 255) if n * 1000 >= RED_FROM else (255, 255, 255, 255)
         for k in range(NUM_STEPS):
-            size = NUM_SIZE * (1 + (NUM_GROW - 1) * k / (NUM_STEPS - 1))
-            d.text(((k + 0.5) * cw * SS, (n + 0.5) * ch * SS), str(n), font=font('Regular', size), fill=c, anchor='mm')
+            size = (NUM_SIZE_WIDE if wide else NUM_SIZE) * (1 + (NUM_GROW - 1) * k / (NUM_STEPS - 1))
+            f = (ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), int(round(size * SS))) if wide
+                 else font('Regular', size))
+            d.text(((k + 0.5) * cw * SS, (n + 0.5) * ch * SS), str(n), font=f, fill=c, anchor='mm')
     return im.resize((cw * NUM_STEPS, ch * 9), Image.LANCZOS)
 
 
@@ -178,7 +182,7 @@ def png_json(im):
     return {'w': im.size[0], 'h': im.size[1], 'png': base64.b64encode(b.getvalue()).decode('ascii')}
 
 
-ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map'), 'hz_nums': nums}
+ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map'), 'hz_nums': lambda: nums(True), 'hzc_nums': nums}
 
 
 def write_art(app):
@@ -247,7 +251,7 @@ def build(fonts):
             nx, ny = pt(ang_of(n * 1000), R + 34 if view == 'map' else R - 50)
             add({'id': 'num%d%s' % (n, '' if view == 'full' else '_m'), 'type': 'hznum', 'art': 'hz_nums', 'class': 'content',
                  'z': 3, 'x': int(round(nx - NUM_CELL[0] / 2)), 'y': int(round(ny - NUM_CELL[1] / 2)), 'w': NUM_CELL[0],
-                 'h': NUM_CELL[1], 'num': n, 'steps': NUM_STEPS, 'own': True, 'toggle': when, 'conn': 2 if n < 5 else 3})
+                 'h': NUM_CELL[1], 'num': n, 'steps': NUM_STEPS, 'artBy': ['horizonFont', {'classic': 'hzc_nums'}], 'own': True, 'toggle': when, 'conn': 2 if n < 5 else 3})
 
     full = '!mapUp'
     # the gear at the top of the arc, under the light; the drive programme under it
