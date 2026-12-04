@@ -155,27 +155,30 @@ TEXTS = [
     # lowered denominator; 1/2 high over its line, 1/1 above its mark's outer end
     ('1', 'e4_fr', 183.5, 341.0), ('/', 'e4_gl', 192.5, 347.0), ('2', 'e4_fr', 201.5, 354.0),
     ('1', 'e4_fr', 311.0, 410.0), ('/', 'e4_gl', 320.0, 416.0), ('1', 'e4_fr', 329.0, 423.0),
-    # the oil gauge's print as the real car's (photo, Nov 24 2026): 120 and 300 inside their long end marks, 210 under its
+    # the oil gauge's print as the real car's (photo, Nov 24 2026; re-measured off Jose's close-up, Dec 4 2026: the photo
+    # fitted to this render by the rev counter's 0, 1, 8 and 9, 0.5115 render px a photo px): 120 and 300 inside their long end marks, 210 under its
     # short line, °F out to the right level with the hub
-    ('120', 'e4_oil', 1225.3, 531.2), ('210', 'e4_oil', 1320.0, 497.1), ('300', 'e4_oil', 1408.9, 529.3),
-    ('°F', 'e4_degf', 1448.8, 584.0),
+    ('120', 'e4_oil', 1226.7, 511.4), ('210', 'e4_oil', 1318.0, 478.8), ('300', 'e4_oil', 1409.3, 511.4),
+    ('°F', 'e4_degf', 1447.6, 569.5),
 ]
 # icons by their ink: (name, ink centre x, y, ink height or width ('h' / 'w'), render px); ICON_INK: where each icon's
 # ink lies in its square (shared/icons.js, measured: x0, x1, y0, y1 as fractions)
 # (the oil gauge: the oil can and a thermometer beside it, left of the hub, as the real car's)
-ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1190.0, 588.0, 49, 'w'),
-         ('therm', 1233.0, 588.0, 28, 'h')]
-ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.035, 0.963, 0.247, 0.715),
-            'therm': (0.280, 0.795, 0.070, 0.880)}
+ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1186.9, 579.6, 63.5, 'w'),
+         ('e46therm', 1240.1, 575.0, 37.4, 'h')]
+ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.011, 0.977, 0.324, 0.677),
+            'e46therm': (0.287, 0.738, 0.038, 0.982)}
 LOGO = ('e36m', 660, 503, 96, 34)
 
 # the oil gauge at the rev counter's foot: upright, 120 .. 300 F, its pivot on the flat
-OIL_PIV = (1320.0, 575.0)
-OIL_ANG = lambda f: -70.0 + 140.0 * (f - 120) / 180.0      # 120 and 300 at 70 degrees either side (photo)
+OIL_PIV = (1318.0, 555.0)      # (Dec 4 2026) the photo's hub, placed by the rev counter's 0 1 8 9 (543), then 12 lower so it
+                               # stands as high over this dial's flat foot as the real one does (Jose)
+OIL_ANG = lambda f: -71.5 + 143.0 * (f - 120) / 180.0      # 120 and 300 at 71.5 degrees either side (photo)
 # (F, width, inner and outer end), as the real car's (photo, Nov 24 2026): long marks at 120 and 300 out past their
 # figures, round dots at 165 and 255 (a negative width: a dot that wide at the tick's middle), a short line at 210
-OIL_TICKS = [(120, 4.5, 136, 170), (165, -11, 125, 134), (210, 5, 105, 124), (255, -11, 125, 134), (300, 4.5, 136, 170)]
-OIL_LEN, OIL_HUB = 121, 36
+OIL_TICKS = [(120, 3.75, 135, 170), (165, -13.3, 121.3, 134.7), (210, 3.75, 102, 125), (255, -13.3, 121.3, 134.7),
+             (300, 3.75, 135, 170)]
+OIL_LEN, OIL_HUB = 125, 38.4
 
 # windows: the LCD, the top lamp, (none): x, y, w, h, radius, render px
 WINDOWS = [(740, 632, 500, 130, 8), (872, 22, 233, 76, 8), (0, 0, 0, 0, 0)]
@@ -247,7 +250,7 @@ def layout():
         x1, y1 = px + u[0] * L(ri), py + u[1] * L(ri)
         eticks.append([round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1), L(wd)])
         emap.append([f, round(OIL_ANG(f), 2)])
-    emap = [[100, round(OIL_ANG(120) - 8, 2)]] + emap + [[320, round(OIL_ANG(300) + 6, 2)]]
+    emap = [[100, round(OIL_ANG(120) - 2, 2)]] + emap + [[320, round(OIL_ANG(300) + 6, 2)]]
     # the window's top line above the rev counter's rim, square: it never shows (the render's gauge has no window),
     # and the oil needle is kept to the dial. The layer itself only spans the ticks.
     top = round(cy - r - 20, 1)
@@ -266,7 +269,7 @@ def layout():
     ny0 = max(0, math.floor(min(p[1] - k for p, k in reach)))
     ndl = {'id': 'needles', 'type': 'e36needles', 'class': 'content', 'z': 6, 'x': nx0, 'y': ny0, 'w': nx1 - nx0,
            'h': TOP - ny0, 'mph': True, 'dials': needles, 'look46': 2,
-           'econ': {'signal': 'oil', 'pivot': [px, py], 'top': top, 'len': L(OIL_LEN), 'width': L(8.87), 'cham': cham,
+           'econ': {'signal': 'oil', 'pivot': [px, py], 'top': top, 'len': L(OIL_LEN), 'width': L(13.4), 'cham': cham,
                     'tach': [cx, cy, r, cut], 'map': emap, 'rest': emap[0][1], 'hub': L(OIL_HUB)}}
 
     # the print

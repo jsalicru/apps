@@ -344,8 +344,11 @@ def build():
          'color': 'bg', 'stripRow': 'r'},
         text('strip_time', 120, 670, 160, 42, '{{time}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
         text('strip_ampm', 284, 678, 50, 32, '{{ampmLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
-        text('strip_range', 830, 670, 140, 42, '{{range}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
-        text('strip_range_u', 974, 678, 50, 32, '{{u:distLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
+        text('strip_range', 380, 670, 140, 42, '{{range}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
+        text('strip_range_u', 524, 678, 50, 32, '{{u:distLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
+        # the song (Dec 4 2026): the range moved up beside the clock, the song from just past BMW's seat-belt light (x 587 .. 626)
+        # to the gear area, on the strip's baseline, only while something plays
+        text('strip_np', 642, 678, 556, 32, '{{mediaLine}}', 'a_np', 'dim', 'left', z=3, stripRow='l', ellipsis=True),
         text('strip_out', 1640, 670, 110, 42, '{{ambientN}}', 'v_title', 'fg', 'right', z=3, stripRow='r'),
         text('strip_out_u', 1754, 678, 50, 32, '{{u:temp}}', 'm_tiny', 'fg', 'left', z=3, stripRow='r'),
     ]

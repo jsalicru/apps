@@ -30,7 +30,7 @@ BAR_C = [60, 553, 320, 13]     # boost, left
 BAR_B = [60, 633, 320, 13]     # fuel, left
 # BMW's gear letter in its bottom strip, measured from 2022 M3 photos (Nov 2026, about +-15 px): left open, since BMW draws a
 # black box of its own while a theme covers that letter (bimmer-lab/apps issue #5, found on an X3)
-GEAR_GAP = [1405, 650, 125, 70]
+GEAR_GAP = [1214, 652, 311, 68]                # as the layout has it (the G80's whole gear and programme area)
 BAR_A = [1540, 553, 320, 13]   # oil, right
 BAR_D = [1540, 633, 320, 13]   # water, right
 # with the map off the gauges take the room: a thicker sweep (shorter, so its slanted end clears BMW's PARK light) and wide bars
@@ -121,6 +121,8 @@ widgets += [
          lowWhen=dict(signal='range', below=round(60 * 1.609344, 2), color='low', font='u_bold')),
     text('ambient', 1820, 682, 100, '{{ambient}}', 't_label', align='right'),
     text('ambient_unit', 1825, 682, 40, '{{u:temp}}', 't_label', 'dim'),
+    # the song (Dec 4 2026): along the strip from just past BMW's seat-belt light (x 587 .. 626) to the gear area
+    text('np_line', 642, 682, 556, '{{mediaLine}}', 'e_np', 'dim', 'left', ellipsis=True),
     text('gear', 1880, 420, 270, '{{gear}}', 'u_gear', align='right', hotWhen='now', color2='chrome', toggle='mapWindow'),
 ]
 for id, label, val, unit, small, big, cond in (
