@@ -159,15 +159,15 @@ TEXTS = [
     # x 535 y 416, hub radius 75 photo px = 36 render px): 120 and 300 inside their long end marks, 210 under its
     # short line, °F out to the right level with the hub
     ('120', 'e4_oil', 1234.4, 534.8), ('210', 'e4_oil', 1320.0, 505.0), ('300', 'e4_oil', 1405.6, 534.8),
-    ('°F', 'e4_degf', 1444.3, 587.0),
+    ('°F', 'e4_degf', 1444.4, 586.4),
 ]
 # icons by their ink: (name, ink centre x, y, ink height or width ('h' / 'w'), render px); ICON_INK: where each icon's
 # ink lies in its square (shared/icons.js, measured: x0, x1, y0, y1 as fractions)
 # (the oil gauge: the oil can and a thermometer beside it, left of the hub, as the real car's)
-ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1197.0, 596.0, 56, 'w'),
-         ('therm', 1248.0, 591.3, 33.6, 'h')]
-ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.035, 0.963, 0.247, 0.715),
-            'therm': (0.280, 0.795, 0.070, 0.880)}
+ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1198.0, 595.1, 58.9, 'w'),
+         ('e46therm', 1248.7, 590.7, 33.0, 'h')]
+ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.011, 0.977, 0.324, 0.677),
+            'e46therm': (0.287, 0.738, 0.038, 0.982)}
 LOGO = ('e36m', 660, 503, 96, 34)
 
 # the oil gauge at the rev counter's foot: upright, 120 .. 300 F, its pivot on the flat

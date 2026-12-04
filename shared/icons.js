@@ -72,16 +72,20 @@ const ICONS = {
     // on the right (its ink, unit x 0.08 .. 0.8 and y 0.22 .. 0.94, scaled to x 0.2 .. 1.2, y 0 .. 1)
     e36range: (x, y) => Math.min(seg(x, y, -0.15, 0.5, 0.1, 0.5) - 0.055, seg(x, y, 0.1, 0.5, -0.02, 0.38) - 0.055,
         seg(x, y, 0.1, 0.5, -0.02, 0.62) - 0.055, ICONS.fuel(0.08 + (x - 0.2) * 0.72, 0.22 + y * 0.72) / 0.72),
-    // E46 M3: the oil gauge's oil can, as BMW prints it (design/e46m3-reference.png): an outlined can with its handle loop
-    // on the left, the filler cap on top, the spout rising to the right and a drop under its tip
+    // E46 M3: the oil gauge's oil can, as BMW prints it (Dec 4 2026, redrawn off a close-up of a real E46 M3 cluster): a
+    // fine outline, flat and wide: a slanted box for the handle on the left, a small T for the cap, the body's flat foot
+    // running up into the spout at the right, and a short stroke for the drop under the spout's tip
     e46oil: (x, y) => {
         const line = (pts, w) => Math.min(...pts.slice(1).map((q, i) => seg(x, y, pts[i][0], pts[i][1], q[0], q[1]) - w));
         return Math.min(
-            line([[0.24, 0.42], [0.56, 0.42], [0.66, 0.5], [0.93, 0.36], [0.68, 0.62], [0.68, 0.68], [0.24, 0.68], [0.24, 0.42]], 0.036),
-            line([[0.24, 0.45], [0.07, 0.4], [0.07, 0.53], [0.24, 0.6]], 0.034),
-            seg(x, y, 0.4, 0.42, 0.4, 0.3) - 0.036, seg(x, y, 0.31, 0.29, 0.49, 0.29) - 0.042,
-            disc(x, y, 0.93, 0.62, 0.035), seg(x, y, 0.93, 0.5, 0.93, 0.6) - 0.018);
+            line([[0.248, 0.371], [0.04, 0.352], [0.03, 0.47], [0.248, 0.5], [0.248, 0.371]], 0.019),
+            line([[0.248, 0.441], [0.248, 0.659], [0.65, 0.659], [0.95, 0.352], [0.554, 0.484], [0.248, 0.441]], 0.019),
+            seg(x, y, 0.396, 0.451, 0.396, 0.346) - 0.019, seg(x, y, 0.331, 0.342, 0.465, 0.342) - 0.019,
+            seg(x, y, 0.964, 0.555, 0.964, 0.6) - 0.013);
     },
+    // E46 M3: the oil gauge's thermometer (same photo): a stem with a round top, a bulb, three marks on its right
+    e46therm: (x, y) => Math.min(seg(x, y, 0.397, 0.093, 0.397, 0.783) - 0.055, disc(x, y, 0.397, 0.872, 0.11),
+        seg(x, y, 0.517, 0.241, 0.71, 0.241) - 0.028, seg(x, y, 0.517, 0.431, 0.71, 0.431) - 0.028, seg(x, y, 0.517, 0.621, 0.71, 0.621) - 0.028),
     oilcan: (x, y) => Math.min(seg(x, y, 0.2, 0.62, 0.6, 0.62) - 0.12, seg(x, y, 0.6, 0.58, 0.9, 0.44) - 0.04, disc(x, y, 0.92, 0.66, 0.05), seg(x, y, 0.3, 0.46, 0.3, 0.34) - 0.035, seg(x, y, 0.22, 0.34, 0.38, 0.34) - 0.04),
 };
 
