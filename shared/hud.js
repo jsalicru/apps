@@ -207,6 +207,8 @@
  *   hznum     image (art.js): one of Horizon's rev numerals, "num" 0..8, from the sprite sheet "art" ("steps" sizes), growing
  *             as the revs near it.
  *   art       image layer (art.js): a picture from hud/art/<"art">.json (made by a tools/gen_*.py), sent once, night-dimmed.
+ *   dialart   image layer (art.js): a whole dial face drawn by tools/gen_ctach_dials.py, its lamps (warm-up, shift lights)
+ *             lit by _dialArtUpdate: "art", "c" [x, y] its centre, "lamps", "warm" [from F, to F], "shift" [rpm, rpm, rpm].
  *   chprog    image layer (art.js): now playing's progress, a thin line with a dot at the played end (nothing while
  *             nothing plays).
  *   deco      effect layer (shaders.js deco): the Ribbon theme's whole backdrop: role "bg" over the panel, a rounded frame
@@ -369,7 +371,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { art: true, chprog: true, hznum: true, rule: true, rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { art: true, dialart: true, chprog: true, hznum: true, rule: true, rings: true, cover: true, text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -1614,7 +1616,9 @@ class HudApp {
     }
     /** Centre Tach (tools/gen_ctach.py) is one theme with a dial setting: "ctach" -> "ctach_e46" / "ctach_e36". */
     _dialLayout(name) {
-        return name === 'ctach' ? 'ctach_' + (this.setting('ctachDial') === 'e36' ? 'e36' : 'e46') : name;
+        if (name !== 'ctach') return name;
+        const d = this.setting('ctachDial');
+        return 'ctach_' + (['e36', 'stack'].indexOf(d) >= 0 ? d : 'e46');
     }
 
     /**
@@ -2803,6 +2807,7 @@ class HudApp {
         else if (w.type === 'art') this._blit(x, null, artLib.artPixels(w.art, w.w, w.h, this.nightOn ? NIGHT_DIM : 1));
         else if (w.type === 'chprog') this._progUpdate(x, true);
         else if (w.type === 'hznum') this._numUpdate(x, true);
+        else if (w.type === 'dialart') this._dialArtUpdate(x, Date.now(), true);
         else if (w.type === 'rule') this._blit(x, null, paintRule(w.w, w.h, w.color || [170, 190, 215], w.alpha || 0.55));
         else if (w.type === 'icon' && w.icon === 'carTop') this._blit(x, null, paintCarTop(w.w, w.h));   // the tyre panel's car (car_top.js)
         else if (w.type === 'icon' && w.icon === 'carXray') this._blit(x, null, paintCarXray(w.w, w.h));   // Vetro's x-ray car
@@ -2906,7 +2911,7 @@ class HudApp {
             const D = [0, 1, 2, 3].map((i) => (w.dials || [])[i]), E = w.econ, T = E ? E.tach : null;
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_origin', [w.x, w.y]);
-            c.uniform(ref, 'u_col', flat([w.needleColor || 'needle', 'hub', 'bezel'].map((r) => rgb(color(t, r)))), { type: 'vec3' });
+            c.uniform(ref, 'u_col', flat([w.needleColor || 'needle', w.hubColor || 'hub', w.rimColor || 'bezel'].map((r) => rgb(color(t, r)))), { type: 'vec3' });
             c.uniform(ref, 'u_piv', flat(D.map((d) => (d ? [d.pivot[0], d.pivot[1], d.hub, d.tail || 0] : [0, 0, 0, 0]))), { type: 'vec4' });
             c.uniform(ref, 'u_ndl', flat(D.map((d) => (d ? [d.needle[0], d.needle[1]] : [0, 0]))), { type: 'vec2' });
             c.uniform(ref, 'u_econ', E ? [E.pivot[0], E.pivot[1], E.len, E.top] : [0, 0, 0, 0]);
@@ -3618,6 +3623,43 @@ class HudApp {
         this._blitDiff(x, f < 0 ? Buffer.alloc(w.w * w.h * 4) : artLib.paintProgress(w, f, k));
     }
 
+    /**
+     * A "dialart" widget (art.js, tools/gen_ctach_dials.py): a dial face with its lamps. Each lamp ("lamps": { a0, a1,
+     * r0, r1, warm, shift, red }) is lit by the warm-up or the shift lights. Warm-up ("warm": [from F, to F]): the lamps
+     * marked warm all lit (amber) while the oil is colder than "from", going out one by one from the lowest as it warms,
+     * all out at "to"; lit without oil data, as the E46's. Shift ("shift": [rpm, rpm, rpm]): the lamps numbered by
+     * "shift" (0 first) light one more each (shift[1] - shift[0]) / count from shift[0], yellow ("red": red); past
+     * shift[2] every shift lamp blinks. Shift wins over warm-up. Repainted only when a lamp changes.
+     */
+    _dialArtUpdate(x, now, force) {
+        const w = x.w, L = w.lamps || [], k = this.nightOn ? NIGHT_DIM : 1;
+        const oil = this._raw('oil'), rpm = isNum(this.rpmF) ? this.rpmF : this._rpmIn(now);
+        const warmL = L.filter((l) => l.warm).length;
+        const shiftN = L.filter((l) => isNum(l.shift)).length;
+        let warmLit = warmL;
+        if (w.warm && isNum(oil)) {
+            const f = oil * 9 / 5 + 32, lo = w.warm[0], hi = w.warm[1];
+            warmLit = warmL - Math.max(0, Math.min(warmL, Math.floor((f - lo) / (hi - lo) * warmL)));
+        }
+        const sh = w.shift;
+        let fill = 0, blinkOff = false;
+        if (sh && shiftN && isNum(rpm) && rpm >= sh[0]) {
+            fill = Math.min(shiftN, Math.floor((rpm - sh[0]) / ((sh[1] - sh[0]) / shiftN)) + 1);
+            if (rpm >= sh[2]) { fill = shiftN; blinkOff = Math.floor(now / SHIFT_BLINK_MS) % 2 === 1; }
+        }
+        let wi = 0;
+        const rows = L.map((l) => {
+            let r = 0;
+            if (l.warm) { if (wi >= warmL - warmLit) r = 1; wi++; }
+            if (isNum(l.shift) && l.shift < fill && !blinkOff) r = l.red ? 3 : 2;
+            return r;
+        });
+        const key = rows.join('') + '|' + k;
+        if (!force && key === x.last) return;
+        x.last = key;
+        this._blitDiff(x, artLib.dialPaint(w, rows, k));
+    }
+
     /** A "hznum" widget (art.js): Horizon's rev numeral, sized by how near the revs are; repainted only when its size steps. */
     _numUpdate(x, force) {
         const w = x.w, k = this.nightOn ? NIGHT_DIM : 1;
@@ -3820,6 +3862,7 @@ class HudApp {
         else if (w.type === 'rings') this._ringsUpdate(x, now, force);
         else if (w.type === 'chprog') this._progUpdate(x, force);
         else if (w.type === 'hznum') this._numUpdate(x, force);
+        else if (w.type === 'dialart') this._dialArtUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
             // with a "rate": looked at once per rate, on its own clock, painted only when it changed (a slow text that never
