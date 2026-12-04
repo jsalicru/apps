@@ -24,6 +24,8 @@ FONTS = os.path.join(HERE, 'fonts-src')
 W, H = 1920, 660                       # the theme's area; BMW's strip under it
 GEAR_GAP = (1214, 1525)                # BMW's gear window in the strip: never covered
 MAP = [490, 132, 940, 480]             # the Waze map, 1:1
+MAP_ARC, MAP_FADE = 70.0, 56.0         # the map's top: an arc this far inside the rev arc, faded in over this many px
+MAP_SIDE, MAP_FOOT = 40.0, 28.0        # and its sides and foot, faded in over these
 SS = 2
 
 # the arc: the glass's top edge, a circle through (960, APEX) and the two side faces
@@ -100,11 +102,16 @@ def glass(view):
     alpha = np.maximum(inside, edge)
     col = col * inside[..., None] + ecol * edge[..., None]
     if view == 'map':
-        # the map's window: cut out, with a fine bright lip round it
-        lip = np.exp(-((dmap - 0.8) / 1.0) ** 2) * inside
-        col = col * (1 - hole)[..., None] + (lip * 0.22)[..., None]
-        alpha = alpha * (1 - hole) + lip * hole
-        alpha = np.maximum(alpha * (1 - hole), lip)
+        # the map's window: the map comes up out of black. Its top follows an arc round the same centre as the revs
+        # (MAP_ARC px inside the edge), fading in over MAP_FADE px under it; its sides and foot fade in too: the dark
+        # glass simply thins out over the map, so there is no edge where the window was cut. The light (hglass "mapFade") pours
+        # down over the black and fades out the same way, so the glow and the map hand over without a seam.
+        mx1, my1 = mx0 + mw, my0 + mh
+        sm = lambda e, v: (lambda t: t * t * (3 - 2 * t))(np.clip(v / e, 0, 1))
+        seen = sm(MAP_FADE, (R - MAP_ARC) - rho) * sm(MAP_SIDE, np.minimum(xs - mx0, mx1 - xs)) * sm(MAP_FOOT, my1 - ys)
+        keep = 1 - seen * hole
+        col = col * keep[..., None]
+        alpha = alpha * keep
     # the reflection under the base: a faint sheet of the glass's light, fading down
     below = ys - BOT
     refl = np.exp(-np.clip(below, 0, 99) / 12.0) * (below > 1) * (np.abs(xs - CX) < HALF - 2) * 0.05
@@ -203,7 +210,8 @@ def build(fonts):
         add({'id': 'light' + ('' if view == 'full' else '_m'), 'type': 'hglass', 'class': 'content', 'z': 2,
              'x': ART_X, 'y': 20, 'w': int(2 * HALF), 'h': int(BOT + 2 - 20), 'arc': [CX, round(CY, 2), round(R, 2)],
              'ang': [round(A0, 4), round(A1, 4)], 'box': [HALF, BOT],
-             'toggle': when, 'conn': 2}, mapHole=MAP if view == 'map' else None)
+             'toggle': when, 'conn': 2}, mapHole=MAP if view == 'map' else None,
+            mapFade=[MAP_ARC, MAP_FADE, MAP_SIDE] if view == 'map' else None)
 
     full = '!mapUp'
     # the gear at the top of the arc, under the light; the drive programme under it
