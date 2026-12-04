@@ -121,7 +121,7 @@ CORNER_IN = 7
 CORNER_L = [0, 0, 440, 300]                              # the pictures: x, y, w, h
 CORNER_R = [1470, 0, 450, 300]
 EDGE_R = [1760, 200, 160, 460]                           # the right panel's end fade: x, y, w, h (edge_r())
-EDGE_FADE = 56                                           # px over which the glass fades to black before the panel's end
+EDGE_FADE = 96                                           # px over which the glass fades to black before the panel's end
 RIM = (112, 128, 154)                                    # a touch brighter than the panels' own 1 px frame (84, 95, 114)
 
 
@@ -186,7 +186,7 @@ def edge_r(root):
     Y, X = np.meshgrid(ys, xs, indexing='ij')
     edge_x = RIGHT[2] + (RIGHT[3] - RIGHT[2]) * (Y - RIGHT[0]) / float(RIGHT[1] - RIGHT[0])
     t = np.clip((X - (edge_x - EDGE_FADE)) / EDGE_FADE, 0, 1)
-    a = t * t * (3 - 2 * t)
+    a = (t * t * t * (t * (6 * t - 15) + 10)) ** 1.4     # smootherstep, eased in further: a long soft start
     # in from the top (under the corner picture's own fade) and out under the panel's foot
     a = a * np.clip((Y - y0) / 40.0, 0, 1)
     a = np.where(Y > RIGHT[1] + 4, a * np.clip((RIGHT[1] + 14 - Y) / 10.0, 0, 1), a)

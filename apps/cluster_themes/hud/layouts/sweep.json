@@ -1527,6 +1527,20 @@
       "align": "left"
     },
     {
+      "id": "np_line",
+      "type": "text",
+      "z": 5,
+      "x": 642,
+      "y": 668,
+      "w": 556,
+      "h": 29,
+      "text": "{{mediaLine}}",
+      "font": "e_np",
+      "color": "dim",
+      "align": "left",
+      "ellipsis": true
+    },
+    {
       "id": "gear",
       "type": "text",
       "z": 5,

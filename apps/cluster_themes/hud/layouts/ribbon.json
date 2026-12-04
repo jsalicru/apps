@@ -1072,7 +1072,7 @@
       "id": "strip_range",
       "type": "text",
       "z": 3,
-      "x": 880,
+      "x": 380,
       "y": 668,
       "w": 120,
       "h": 45,
@@ -1086,7 +1086,7 @@
       "id": "strip_range_u",
       "type": "text",
       "z": 3,
-      "x": 1006,
+      "x": 506,
       "y": 668,
       "w": 70,
       "h": 45,
@@ -1123,6 +1123,21 @@
       "color": "dim",
       "align": "left",
       "stripRow": "r"
+    },
+    {
+      "id": "strip_np",
+      "type": "text",
+      "z": 3,
+      "x": 642,
+      "y": 675,
+      "w": 556,
+      "h": 35,
+      "text": "{{mediaLine}}",
+      "font": "b_np",
+      "color": "dim",
+      "align": "left",
+      "ellipsis": true,
+      "stripRow": "l"
     }
   ]
 }

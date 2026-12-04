@@ -129,6 +129,11 @@ CLUSTER_FONTS = [
     ('e_val', 'Michroma-Regular.ttf', 30, DIGITS + '.:+-', 1),
     ('e_num', 'Michroma-Regular.ttf', 32, DIGITS, 1),
     ('e_label', 'Michroma-Regular.ttf', 20, UPPER + LOWER + DIGITS + '° /.-+', 1),
+    # the song in the bottom strip ({{mediaLine}}, Dec 4 2026): Sweep, Dyno, Ribbon, Apex, each in its strip's own face
+    ('e_np', 'Michroma-Regular.ttf', 20, ''.join(chr(i) for i in range(32, 127)) + '·', 1),
+    ('d_np', 'BarlowCondensed-SemiBold.ttf', 27, ''.join(chr(i) for i in range(32, 127)) + '·'),
+    ('b_np', 'Outfit[wght].ttf', 30, ''.join(chr(i) for i in range(32, 127)) + '·', 0, 'Regular'),
+    ('a_np', 'BarlowSemiCondensed-SemiBold.ttf', 28, ''.join(chr(i) for i in range(32, 127)) + '·'),
     ('e_mini', 'Michroma-Regular.ttf', 21, DIGITS + '/', 1),
     ('e_bold', 'Michroma-Regular.ttf', 20, DIGITS + LOWER + UPPER + '-/. ', 2),
     # Twin Dial: the dial numbers and the readouts in the dials
