@@ -17,7 +17,12 @@ import math
 import sys
 
 W, H = 1920, 660
-CX, CY, R, BAND = 960, 332, 318, 46
+CX, CY, R, BAND = 960, 332, 318, 46   # the dial the tach's text is laid out on (and the camera copy is scaled from)
+# (jsalicru, Dec 4 2026: "tach sizing like Vetro, all the way to the bottom": the dial as Vetro's, 960, 370, 340, its foot
+# running on under y 660 into BMW's strip (a small second dash layer, "dash_low"); its text moved out with it, same fonts)
+BCX, BCY, BR = 960, 370, 340
+BS = BR / float(R)            # how much bigger (1.07)
+FOOT_X0, FOOT_X1 = 740, 1210  # the foot's layer in the strip: clear of BMW's belt light (to x 626) and gear gap (from 1214)
 START, SWEEP, THOUSANDS = 100, 260, 8
 HEAD_H = 43                   # a_head's cell height
 HEAD_DY = -1                  # headings sit on the rule as v_title did
@@ -50,12 +55,24 @@ def both(t, extra):
     return extra if not t else extra + '&' + t
 
 
+def big(ws):
+    """The tach's own widgets moved out round the bigger dial (BCX, BCY, BR): each box keeps its size, its centre moves."""
+    out = []
+    for w in ws:
+        a = dict(w)
+        mx, my = w['x'] + w['w'] / 2.0, w['y'] + w['h'] / 2.0
+        a['x'] = int(round(BCX + (mx - CX) * BS - w['w'] / 2.0))
+        a['y'] = int(round(BCY + (my - CY) * BS - w['h'] / 2.0))
+        out.append(a)
+    return out
+
+
 def cam_copy(ws):
     """The tach's own widgets twice: as they are while the camera setting is off, and scaled round the dial's centre to
     the smaller dial (CCX, CCY, CR) while it is on. Each box keeps its size (the same fonts); its centre moves."""
     out = []
     for w in ws:
-        a = dict(w); a['toggle'] = both(w.get('toggle'), '!' + CAM)
+        a = big([w])[0]; a['toggle'] = both(w.get('toggle'), '!' + CAM)
         b = dict(w); b['id'] = w['id'] + '_c'; b['toggle'] = both(w.get('toggle'), CAM)
         if w.get('font') in CAM_FONTS:            # the dial's own big text: its 0.81 font, its box to match
             b['font'], b['h'] = CAM_FONTS[w['font']]
@@ -264,8 +281,8 @@ def build():
     lines = [[LX0, 192, LX1, 192], [LX0, 402, LX1, 402], [RX0, 192, RX1, 192],
              [LX0, 560, LX1, 560], [RX0, 560, RX1, 560], [RX0, 402, RX1, 402, POWER]]
     for cam in (False, True):
-        cx, cy, r, sc = (CCX, CCY, CR, CS) if cam else (CX, CY, R, 1.0)
-        mr = int(round(MAP_R * sc))
+        cx, cy, r, sc = (CCX, CCY, CR, CS) if cam else (BCX, BCY, BR, BS)
+        mr = int(round(MAP_R * (CS if cam else 1.0)))   # the map's window keeps its size (Waze's picture 1:1)
         widgets.append({'id': 'dash_c' if cam else 'dash', 'type': 'cdash', 'class': 'content', 'z': 1, 'x': 0, 'y': 0, 'w': W, 'h': H,
                         'tach': [cx, cy, r, int(round(BAND * sc)), START, SWEEP, THOUSANDS], 'zones': ZONES,
                         'coldLimit': COLD_LIMIT, 'yellowLines': 2, 'waveBelow': 1200,
@@ -273,6 +290,12 @@ def build():
                         # the Waze map (Map tab): a round window in the dial, hosted there (hud.js _mapHost)
                         'hole': [cx - mr, cy - mr, 2 * mr, 2 * mr], 'holeWhen': 'mapUp', 'holeInset': 0,
                         'holeFeather': int(round(MAP_FEATHER * sc)), 'toggle': CAM if cam else '!' + CAM})
+    # --- the dial's foot in BMW's strip (y 660 on): the same dash shader on a small layer between the belt light and
+    #     the gear gap, plain black round the dial as the strip covers (as Vetro's dash_low)
+    d0 = next(w for w in widgets if w['id'] == 'dash')
+    widgets.append({'id': 'dash_low', 'type': 'cdash', 'class': 'content', 'z': 1, 'x': FOOT_X0, 'y': H, 'w': FOOT_X1 - FOOT_X0,
+                    'h': 720 - H, 'plain': True, 'tach': d0['tach'], 'zones': ZONES, 'coldLimit': COLD_LIMIT, 'yellowLines': 2,
+                    'waveBelow': 1200, 'panels': d0['panels'], 'glow': GLOW, 'toggle': '!' + CAM})
     # --- the G-meter --------------------------------------------------------------------------------------------
     widgets.append({'id': 'gmeter', 'type': 'gmeter', 'class': 'content', 'z': 2, 'x': 1435, 'y': 205, 'w': 330,
                     'h': 290, 'conn': 1, 'toggle': PERF})
@@ -357,9 +380,9 @@ def build():
         text('strip_range_u', 524, 678, 50, 32, '{{u:distLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
         # the song (Dec 4 2026): the range moved up beside the clock, the song from just past BMW's seat-belt light (x 587 .. 626)
         # to the gear area, on the strip's baseline, only while something plays
-        text('strip_np', 642, 678, 556, 32, '{{mediaLine}}', 'a_np', 'dim', 'left', z=3, stripRow='l', ellipsis=True),
-        text('strip_out', 1640, 670, 110, 42, '{{ambientN}}', 'v_title', 'fg', 'right', z=3, stripRow='r'),
-        text('strip_out_u', 1754, 678, 50, 32, '{{u:temp}}', 'm_tiny', 'fg', 'left', z=3, stripRow='r'),
+        text('strip_np', 1545, 678, 360, 32, '{{mediaLine}}', 'a_np', 'dim', 'left', z=3, stripRow='r', ellipsis=True),
+        text('strip_out', 636, 670, 80, 42, '{{ambientN}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
+        text('strip_out_u', 720, 678, 50, 32, '{{u:temp}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
     ]
     # "Fast numbers": the speed, gear and boost drawn by the GPU (gtext, a uniform message a change) while that setting
     # is on, the usual pixel text otherwise
