@@ -17,6 +17,8 @@ SPAN = [125, 1795]             # x at 0 rpm, x at 8000
 # (jsalicru, Dec 4 2026: "it looks weird once you get into 3 digit speeds... the map can be bigger") the window widest at
 # y 360, out to x 353 / 1573: BMW's speed (right-aligned at about x 630, never more than 1xx) now sits wholly inside it,
 # not half in the dimmed tab, and the map shows wider; the slanted sides still clear the rev numbers and the corner bars
+# (Dec 4 2026, 3rd go, Jose: "no reason to sit right, just make it centered and big": x 420-1500 round x 960; BMW's
+# own speed is no longer covered, check on the car whether it shows at the map's left)
 # (Dec 4 2026, 2nd go: "move the speed to the left, and make the map match the curve just like Horizon") the window
 # keeps clear of BMW's speed (it ends at about x 630; our own speed is drawn at the left edge instead, as the gear at the
 # right): from x WIN_X0 to WIN_X1 (it can't reach further left than BMW's speed, so it runs on further right, to short of
@@ -26,7 +28,7 @@ SPAN = [125, 1795]             # x at 0 rpm, x at 8000
 HEX = [963, 186, 598, 618, 476, 560, 548]
 # was [963, 172, 341, 580, 323, 438, 357] (with BMW's speed in a dimmed tab, TAB)
 MAP_WIN = [400, 150, 1126, 472]    # x, y, w, h of the picture
-WIN_X0, WIN_X1, WIN_YB, WIN_FADE = 640, 1440, 612, 26    # the map's sides and foot (px), and how far its edges fade in
+WIN_X0, WIN_X1, WIN_YB, WIN_FADE = 420, 1500, 612, 26    # the map's sides and foot (px), and how far its edges fade in
 CURVE_GAP, CURVE_FADE = 34, 30     # the top: CURVE_GAP px under the band's foot (clear of the rev numbers), faded over CURVE_FADE px   # top lowered from 141 (Nov 15 2026) to leave the rev numbers room under the sweep   # centre x, y top, widest, bottom; half widths at top, widest, bottom
 TAB = [565, 312, 470, 385, 270, 94]   # right x, y, left x for one digit, for two, for three, height: BMW's speed, right-aligned at about x 630, stops above its line
 # the race scales: the band's middle is at this rpm, and each thousand gets wider towards the top
@@ -181,6 +183,7 @@ def map_win():
     hexin = (Y >= ty - 2) & (Y <= by + 2) & (np.abs(X - cx) <= half + 2)
     t = np.clip((Y - (bottom(X) + CURVE_GAP)) / CURVE_FADE, 0, 1)
     open_ = inside * t * t * t * (t * (6 * t - 15) + 10)
+    open_ = open_ * ss((half - np.abs(X - cx)) / WIN_FADE) * ss((Y - ty) / WIN_FADE)   # soft where HEX cuts the corners
     a = (1 - open_) * hexin
     rgba = np.zeros(Y.shape + (4,))
     rgba[..., 3] = a
