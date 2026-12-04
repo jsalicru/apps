@@ -167,20 +167,12 @@
       "waveFrom": 6000,
       "hex": [
         963,
-        172,
-        341,
-        580,
-        323,
-        438,
-        357
-      ],
-      "tab": [
-        565,
-        312,
-        470,
-        385,
-        270,
-        94
+        200,
+        598,
+        618,
+        560,
+        560,
+        548
       ],
       "holeWhen": "mapWindow",
       "gearGap": [
@@ -1554,6 +1546,48 @@
       "align": "right",
       "hotWhen": "now",
       "color2": "chrome",
+      "toggle": "mapWindow"
+    },
+    {
+      "id": "speed_map",
+      "type": "text",
+      "z": 5,
+      "x": 44,
+      "y": 384,
+      "w": 320,
+      "h": 73,
+      "text": "{{speed}}",
+      "font": "e_gear",
+      "color": "fg",
+      "align": "left",
+      "color2": "chrome",
+      "toggle": "mapWindow"
+    },
+    {
+      "id": "speed_map_u",
+      "type": "text",
+      "z": 5,
+      "x": 48,
+      "y": 475,
+      "w": 120,
+      "h": 26,
+      "text": "{{u:speedLc}}",
+      "font": "e_label",
+      "color": "dim",
+      "align": "left",
+      "toggle": "mapWindow"
+    },
+    {
+      "id": "map_win",
+      "type": "art",
+      "art": "sw_mapwin",
+      "class": "content",
+      "z": 0,
+      "x": 400,
+      "y": 150,
+      "w": 1126,
+      "h": 472,
+      "own": true,
       "toggle": "mapWindow"
     },
     {
