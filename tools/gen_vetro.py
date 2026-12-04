@@ -120,6 +120,8 @@ G80_EDGE_R = [(1400, 0), (1503, 7), (1603, 30), (1703, 72), (1800, 135), (1879, 
 CORNER_IN = 7
 CORNER_L = [0, 0, 440, 300]                              # the pictures: x, y, w, h
 CORNER_R = [1470, 0, 450, 300]
+EDGE_R = [1760, 200, 160, 460]                           # the right panel's end fade: x, y, w, h (edge_r())
+EDGE_FADE = 56                                           # px over which the glass fades to black before the panel's end
 RIM = (112, 128, 154)                                    # a touch brighter than the panels' own 1 px frame (84, 95, 114)
 
 
@@ -168,6 +170,34 @@ def corners(root):
             json.dump({'w': w, 'h': h, 'png': base64.b64encode(b.getvalue()).decode('ascii')}, f)
         out[name] = im
     return out
+
+
+def edge_r(root):
+    """hud/art vt_edge_r: the right panel's end without its light lines (Dec 4 2026): the glass and the red foot line
+    fade to black over EDGE_FADE px before the slanted end, and black past it, so nothing bright runs down the edge
+    (0.28.0's 'clean right edge', in a picture instead of the shader)."""
+    import base64, io
+    import numpy as np
+    from PIL import Image
+    SS = 3
+    x0, y0, w, h = EDGE_R
+    xs = np.arange(w * SS, dtype=np.float64) / SS + x0 + 0.5 / SS
+    ys = np.arange(h * SS, dtype=np.float64) / SS + y0 + 0.5 / SS
+    Y, X = np.meshgrid(ys, xs, indexing='ij')
+    edge_x = RIGHT[2] + (RIGHT[3] - RIGHT[2]) * (Y - RIGHT[0]) / float(RIGHT[1] - RIGHT[0])
+    t = np.clip((X - (edge_x - EDGE_FADE)) / EDGE_FADE, 0, 1)
+    a = t * t * (3 - 2 * t)
+    # in from the top (under the corner picture's own fade) and out under the panel's foot
+    a = a * np.clip((Y - y0) / 40.0, 0, 1)
+    a = np.where(Y > RIGHT[1] + 4, a * np.clip((RIGHT[1] + 14 - Y) / 10.0, 0, 1), a)
+    rgba = np.zeros(Y.shape + (4,))
+    rgba[..., 3] = a
+    im = Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').resize((w, h), Image.LANCZOS)
+    b = io.BytesIO()
+    im.save(b, 'PNG', optimize=True)
+    with open(root + '/apps/cluster_themes/hud/art/vt_edge_r.json', 'w') as f:
+        json.dump({'w': w, 'h': h, 'png': base64.b64encode(b.getvalue()).decode('ascii')}, f)
+    return im
 
 
 def build(fonts):
@@ -395,6 +425,8 @@ def build(fonts):
     for side, box in (('l', CORNER_L), ('r', CORNER_R)):
         widgets.append({'id': 'corner_' + side, 'type': 'art', 'art': 'vt_corner_' + side, 'class': 'content', 'z': 8,
                         'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3], 'own': True, 'conn': 2 if side == 'l' else 1})
+    widgets.append({'id': 'edge_r', 'type': 'art', 'art': 'vt_edge_r', 'class': 'content', 'z': 8, 'x': EDGE_R[0],
+                    'y': EDGE_R[1], 'w': EDGE_R[2], 'h': EDGE_R[3], 'own': True, 'conn': 1})
     # connections (8 layers each): the right panel on 1, the left side on 2, the dial and the strip on 0
     for w in widgets:
         if w['id'] in ('dash', 'dash_ml', 'dash_low', 'needle') or w['id'].startswith('strip') or 'conn' in w:
@@ -431,6 +463,7 @@ if __name__ == '__main__':
         j = json.load(open(fdir + f + '.json'))
         fonts[f] = {'cellHeight': j['cellHeight'], 'baseline': j['baseline']}
     made = corners(root)
+    edge_r(root)
     import os
     if os.environ.get('VT_PNG'):
         for k, im in made.items():

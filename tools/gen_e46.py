@@ -157,7 +157,7 @@ TEXTS = [
     ('1', 'e4_fr', 311.0, 410.0), ('/', 'e4_gl', 320.0, 416.0), ('1', 'e4_fr', 329.0, 423.0),
     # the oil gauge's print as the real car's (photo, Nov 24 2026): 120 and 300 inside their long end marks, 210 under its
     # short line, °F out to the right level with the hub
-    ('120', 'e4_oil', 1225.3, 531.2), ('210', 'e4_oil', 1320.0, 497.1), ('300', 'e4_oil', 1408.9, 529.3),
+    ('120', 'e4_oil', 1225.3, 531.2), ('210', 'e4_oil', 1320.0, 509.0), ('300', 'e4_oil', 1408.9, 529.3),
     ('°F', 'e4_degf', 1448.8, 584.0),
 ]
 # icons by their ink: (name, ink centre x, y, ink height or width ('h' / 'w'), render px); ICON_INK: where each icon's
