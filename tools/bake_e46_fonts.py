@@ -37,8 +37,8 @@ FIT = [
     ('e4_lab', SEMI, U + L + D + ' /', 'x1000', 25, 78), # 1/min, x1000: set tight
     ('e4_sm', SEMI, U + L + D + ' /°', 'km/h', 21, 52),  # km/h, miles, the LCD's units (°F / °C)
     ('e4_gl', SEMIBOLD, D + '/', '0', 24.0, 14.6),           # the fuel gauge's 0, 1/2, 1/1 (width from 1/1 below)
-    ('e4_oil', SEMI, D, '210', 20.3, 35.7),                  # the oil gauge's 120 210 300
-    ('e4_degf', SEMI, '°F', '°F', 24.4, 28.2),               # its °F (Dec 4 2026: off Jose's close-up of a real E46 M3 cluster)
+    ('e4_oil', SEMI, D, '210', 22.5, 36.8),                  # the oil gauge's 120 210 300
+    ('e4_degf', SEMI, '°F', '°F', 26.1, 30.2),               # its °F (Dec 4 2026: off Jose's close-up of a real E46 M3 cluster)
 ]
 WIDTH_ALSO = {'e4_gl': ('1/1', 31.7)}                    # fit the gap on this sample instead
 FIXED = [('e4_lcd', 'DSEG7Classic-Bold.ttf', 40, D + '-.: '),

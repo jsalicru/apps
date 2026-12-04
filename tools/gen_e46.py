@@ -155,29 +155,29 @@ TEXTS = [
     # lowered denominator; 1/2 high over its line, 1/1 above its mark's outer end
     ('1', 'e4_fr', 183.5, 341.0), ('/', 'e4_gl', 192.5, 347.0), ('2', 'e4_fr', 201.5, 354.0),
     ('1', 'e4_fr', 311.0, 410.0), ('/', 'e4_gl', 320.0, 416.0), ('1', 'e4_fr', 329.0, 423.0),
-    # the oil gauge's print as the real car's (photo, Nov 24 2026; re-measured off Jose's close-up, Dec 4 2026: pivot axis
-    # x 535 y 416, hub radius 75 photo px = 36 render px): 120 and 300 inside their long end marks, 210 under its
+    # the oil gauge's print as the real car's (photo, Nov 24 2026; re-measured off Jose's close-up, Dec 4 2026: the photo
+    # fitted to this render by the rev counter's 0, 1, 8 and 9, 0.5115 render px a photo px): 120 and 300 inside their long end marks, 210 under its
     # short line, °F out to the right level with the hub
-    ('120', 'e4_oil', 1234.4, 534.8), ('210', 'e4_oil', 1320.0, 505.0), ('300', 'e4_oil', 1405.6, 534.8),
-    ('°F', 'e4_degf', 1444.4, 586.4),
+    ('120', 'e4_oil', 1226.7, 499.4), ('210', 'e4_oil', 1318.0, 466.8), ('300', 'e4_oil', 1409.3, 499.4),
+    ('°F', 'e4_degf', 1447.6, 557.5),
 ]
 # icons by their ink: (name, ink centre x, y, ink height or width ('h' / 'w'), render px); ICON_INK: where each icon's
 # ink lies in its square (shared/icons.js, measured: x0, x1, y0, y1 as fractions)
 # (the oil gauge: the oil can and a thermometer beside it, left of the hub, as the real car's)
-ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1198.0, 595.1, 58.9, 'w'),
-         ('e46therm', 1248.7, 590.7, 33.0, 'h')]
+ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1186.9, 567.6, 63.5, 'w'),
+         ('e46therm', 1240.1, 563.0, 37.4, 'h')]
 ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.011, 0.977, 0.324, 0.677),
             'e46therm': (0.287, 0.738, 0.038, 0.982)}
 LOGO = ('e36m', 660, 503, 96, 34)
 
 # the oil gauge at the rev counter's foot: upright, 120 .. 300 F, its pivot on the flat
-OIL_PIV = (1320.0, 575.0)
+OIL_PIV = (1318.0, 543.0)      # (Dec 4 2026) the photo's hub, placed by the rev counter's 0 1 8 9 (it sits higher than the render's 575)
 OIL_ANG = lambda f: -71.5 + 143.0 * (f - 120) / 180.0      # 120 and 300 at 71.5 degrees either side (photo)
 # (F, width, inner and outer end), as the real car's (photo, Nov 24 2026): long marks at 120 and 300 out past their
 # figures, round dots at 165 and 255 (a negative width: a dot that wide at the tick's middle), a short line at 210
-OIL_TICKS = [(120, 3.5, 126, 160), (165, -10.5, 115.5, 124.5), (210, 3.5, 96, 117), (255, -10.5, 115.5, 124.5),
-             (300, 3.5, 126, 160)]
-OIL_LEN, OIL_HUB = 121, 36
+OIL_TICKS = [(120, 3.75, 135, 170), (165, -13.3, 121.3, 134.7), (210, 3.75, 102, 125), (255, -13.3, 121.3, 134.7),
+             (300, 3.75, 135, 170)]
+OIL_LEN, OIL_HUB = 125, 38.4
 
 # windows: the LCD, the top lamp, (none): x, y, w, h, radius, render px
 WINDOWS = [(740, 632, 500, 130, 8), (872, 22, 233, 76, 8), (0, 0, 0, 0, 0)]
@@ -268,7 +268,7 @@ def layout():
     ny0 = max(0, math.floor(min(p[1] - k for p, k in reach)))
     ndl = {'id': 'needles', 'type': 'e36needles', 'class': 'content', 'z': 6, 'x': nx0, 'y': ny0, 'w': nx1 - nx0,
            'h': TOP - ny0, 'mph': True, 'dials': needles, 'look46': 2,
-           'econ': {'signal': 'oil', 'pivot': [px, py], 'top': top, 'len': L(OIL_LEN), 'width': L(12.5), 'cham': cham,
+           'econ': {'signal': 'oil', 'pivot': [px, py], 'top': top, 'len': L(OIL_LEN), 'width': L(13.4), 'cham': cham,
                     'tach': [cx, cy, r, cut], 'map': emap, 'rest': emap[0][1], 'hub': L(OIL_HUB)}}
 
     # the print
