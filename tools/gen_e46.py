@@ -207,6 +207,9 @@ def text_at(wid, text, fname, cx, cy, color='mark', align='center'):
             'w': w, 'h': h, 'text': text, 'font': fname, 'color': color, 'align': align}
 
 
+CORNERS = []
+
+
 def layout():
     dials, needles = [], []
     spec = [  # (dial, signal, pivot, needle length, width, hub, tail, map, rest)
@@ -336,11 +339,14 @@ def layout():
                   'orange needles, chrome rings (theme e46m3). One e36dash shader draws the face, dials, ticks, zones and '
                   'windows; the figures are text widgets; the needles their own layer on top. Widget reference: '
                   'shared/hud.js header.',
-        'widgets': [dash, econ] + pieces + texts + icons + lcds + [ndl],
+        'widgets': [dash, econ] + pieces + texts + icons + lcds + [ndl] + CORNERS,
     }
 
 
 if __name__ == '__main__':
+    import bezel_corners
+    # the outer top corners end on the G80 bezel's curve (Dec 4 2026), a chrome-grey rim along it
+    CORNERS = bezel_corners.make('.', 'e4', rim=(120, 120, 126), conn=1)
     out = sys.argv[1] if len(sys.argv) > 1 else 'apps/cluster_themes/hud/layouts/e46test2.json'
     with open(out, 'w') as f:
         json.dump(layout(), f, indent=2)

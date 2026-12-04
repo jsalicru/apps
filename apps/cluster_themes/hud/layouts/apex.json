@@ -15,13 +15,13 @@
         "signal": "oil",
         "min": 50,
         "max": 150,
-        "red": 0.8
+        "red": 0.767
       },
       "intake": {
         "signal": "intake",
         "min": 0,
         "max": 100,
-        "red": 0.6
+        "red": 0.822
       },
       "oilP": {
         "signal": "oilP",
@@ -33,7 +33,7 @@
         "signal": "coolant",
         "min": 50,
         "max": 130,
-        "red": 0.81
+        "red": 0.82
       }
     },
     "left1": {
@@ -47,13 +47,13 @@
         "signal": "oil",
         "min": 50,
         "max": 150,
-        "red": 0.8
+        "red": 0.767
       },
       "intake": {
         "signal": "intake",
         "min": 0,
         "max": 100,
-        "red": 0.6
+        "red": 0.822
       },
       "oilP": {
         "signal": "oilP",
@@ -65,7 +65,7 @@
         "signal": "coolant",
         "min": 50,
         "max": 130,
-        "red": 0.81
+        "red": 0.82
       }
     }
   },
@@ -221,7 +221,7 @@
           "signal": "oil",
           "min": 50,
           "max": 150,
-          "red": 0.8,
+          "red": 0.767,
           "h": 9,
           "toggle": "!leftStyle=gauges"
         },
@@ -232,7 +232,7 @@
           "signal": "coolant",
           "min": 40,
           "max": 130,
-          "red": 0.85,
+          "red": 0.84,
           "mini": 18
         },
         {
@@ -288,7 +288,7 @@
           "signal": "oil",
           "min": 50,
           "max": 150,
-          "red": 0.8,
+          "red": 0.767,
           "h": 30,
           "style": "gauge",
           "toggle": "leftStyle=gauges"
@@ -412,7 +412,7 @@
           "signal": "oil",
           "min": 50,
           "max": 150,
-          "red": 0.8,
+          "red": 0.767,
           "h": 9,
           "toggle": "!leftStyle=gauges"
         },
@@ -423,7 +423,7 @@
           "signal": "coolant",
           "min": 40,
           "max": 130,
-          "red": 0.85,
+          "red": 0.84,
           "mini": 18
         },
         {
@@ -479,7 +479,7 @@
           "signal": "oil",
           "min": 50,
           "max": 150,
-          "red": 0.8,
+          "red": 0.767,
           "h": 30,
           "style": "gauge",
           "toggle": "leftStyle=gauges"
@@ -1464,6 +1464,23 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left0=oil",
       "own": true,
       "conn": 2
@@ -1571,6 +1588,23 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left0=oil",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "own": true,
       "conn": 2
     },
@@ -1706,6 +1740,13 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left0=intake",
       "own": true,
       "conn": 2,
@@ -1814,6 +1855,13 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left0=intake",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ],
       "own": true,
       "conn": 2,
       "rate": 1000
@@ -2194,6 +2242,18 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left0=coolant",
       "own": true,
       "conn": 2
@@ -2301,6 +2361,18 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left0=coolant",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "own": true,
       "conn": 2
     },
@@ -2680,6 +2752,23 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left1=oil",
       "own": true,
       "conn": 2
@@ -2787,6 +2876,23 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left1=oil",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "own": true,
       "conn": 2
     },
@@ -2922,6 +3028,13 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left1=intake",
       "own": true,
       "conn": 2,
@@ -3030,6 +3143,13 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left1=intake",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ],
       "own": true,
       "conn": 2,
       "rate": 1000
@@ -3410,6 +3530,18 @@
       "font": "a_tp",
       "color": "fg",
       "align": "right",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "toggle": "!leftStyle=gauges&left1=coolant",
       "own": true,
       "conn": 2
@@ -3517,6 +3649,18 @@
       "color": "fg",
       "align": "right",
       "toggle": "leftStyle=gauges&left1=coolant",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ],
       "own": true,
       "conn": 2
     },
@@ -3636,7 +3780,19 @@
       "text": "{{coolant}}",
       "font": "v_title",
       "color": "fg",
-      "align": "right"
+      "align": "right",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "cool_u",
@@ -4168,6 +4324,13 @@
       "color": "fg",
       "align": "right",
       "stripRow": "l",
+      "lowWhen": [
+        {
+          "signal": "range",
+          "below": 80.47,
+          "color": "low"
+        }
+      ],
       "rate": 1000
     },
     {
@@ -4230,6 +4393,32 @@
       "align": "left",
       "stripRow": "r",
       "rate": 2000
+    },
+    {
+      "id": "corner_l",
+      "type": "art",
+      "art": "ax_corner_l",
+      "class": "content",
+      "z": 8,
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 300,
+      "own": true,
+      "conn": 1
+    },
+    {
+      "id": "corner_r",
+      "type": "art",
+      "art": "ax_corner_r",
+      "class": "content",
+      "z": 8,
+      "x": 1470,
+      "y": 0,
+      "w": 450,
+      "h": 300,
+      "own": true,
+      "conn": 1
     }
   ]
 }

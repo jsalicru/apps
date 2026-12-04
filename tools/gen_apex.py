@@ -12,6 +12,7 @@ Apex: a mid-engine supercar style needle dash on the 1920x720 cluster, drawn by 
     python3 tools/gen_apex.py .
 """
 import json
+import os
 import math
 import sys
 
@@ -71,16 +72,19 @@ def cam_copy(ws):
 # pressure unit setting is not followed by these labels, only by the values)
 # the left gauges' choices (settings leftTop / leftBottom; hud.js "left0" / "left1", boost off -> intake): heading, value,
 # unit, the bar (signal, min, max, where red starts 0..1) and the scale's numbers per unit system (min, middle, max)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from warn_colors import for_text as warn_for, red_from  # noqa: E402  (one set of warning colours, Dec 4 2026)
+
 LEFT = [
     ('boost', 'Boost', '{{boost}}', '{{u:boostLc}}', {'signal': 'boost', 'min': 0, 'max': 2.758, 'red': 0.75},
      [(['uPress=us'], ('0', '20', '40')), (['uPress=metric'], ('0', '1.4', '2.8'))]),
-    ('oil', 'Oil Temp', '{{oil}}', '{{u:temp}}', {'signal': 'oil', 'min': 50, 'max': 150, 'red': 0.8},
+    ('oil', 'Oil Temp', '{{oil}}', '{{u:temp}}', {'signal': 'oil', 'min': 50, 'max': 150, 'red': red_from(50, 150, 'oil')},
      [(['uTemp=us'], ('122', '212', '302')), (['uTemp=metric'], ('50', '100', '150'))]),
-    ('intake', 'Intake Temp', '{{intake}}', '{{u:temp}}', {'signal': 'intake', 'min': 0, 'max': 100, 'red': 0.6},
+    ('intake', 'Intake Temp', '{{intake}}', '{{u:temp}}', {'signal': 'intake', 'min': 0, 'max': 100, 'red': red_from(0, 100, 'intake')},
      [(['uTemp=us'], ('32', '122', '212')), (['uTemp=metric'], ('0', '50', '100'))]),
     ('oilP', 'Oil Pressure', '{{oilP}}', '{{u:boostLc}}', {'signal': 'oilP', 'min': 0, 'max': 6.205, 'red': 1},
      [(['uPress=us'], ('0', '45', '90')), (['uPress=metric'], ('0', '3.1', '6.2'))]),
-    ('coolant', 'Water Temp', '{{coolant}}', '{{u:temp}}', {'signal': 'coolant', 'min': 50, 'max': 130, 'red': 0.81},
+    ('coolant', 'Water Temp', '{{coolant}}', '{{u:temp}}', {'signal': 'coolant', 'min': 50, 'max': 130, 'red': red_from(50, 130, 'coolant')},
      [(['uTemp=us'], ('122', '194', '266')), (['uTemp=metric'], ('50', '90', '130'))]),
 ]
 PICKS = {k: {c[0]: c[4] for c in LEFT} for k in ('left0', 'left1')}
@@ -204,7 +208,8 @@ def readout(n, x0, x1, y, label, tok, unit_tok, bar, lo, hi, toggle=None, conn=N
     """A left-panel block: label, a rule, the value and unit, the bar, min / max under it."""
     mid = (x0 + x1) / 2
     out = [text('r%s_l' % n, mid - 220, y + HEAD_DY, 440, HEAD_H, label, 'a_head', 'accent'),
-           text('r%s_v' % n, mid - 190, y + 79, 220, 38, tok, 'a_tp', 'fg', 'right', rate=QUICK if tok in ('{{boost}}', '{{power}}', '{{torque}}') else None),
+           text('r%s_v' % n, mid - 190, y + 79, 220, 38, tok, 'a_tp', 'fg', 'right', rate=QUICK if tok in ('{{boost}}', '{{power}}', '{{torque}}') else None,
+                lowWhen=warn_for(tok)),
            text('r%s_u' % n, mid + 38, y + 84, 120, 36, unit_tok, 'm_unit', 'fg', 'left')]
     out += unit_labels('r%s_lo' % n, bar['x'] - 2, bar['y'] + 16, 80, 'left', lo)
     out += unit_labels('r%s_hi' % n, bar['x'] + bar['w'] - 78, bar['y'] + 16, 80, 'right', hi)
@@ -223,7 +228,8 @@ def gauge(n, y, label, tok, unit_tok, bar, scale_by_unit, toggle=None):
     the scale's numbers above the gauge (min, middle, max in red)."""
     t = LGAUGE + ('&' + toggle if toggle else '')
     out = [text('g%s_l' % n, LX0, y + HEAD_DY, 300, HEAD_H, label, 'a_head', 'accent', 'left', toggle=t),
-           text('g%s_v' % n, LX1 - 238, y + 3, 180, 38, tok, 'a_tp', 'fg', 'right', toggle=t, rate=QUICK if tok == '{{boost}}' else None),
+           text('g%s_v' % n, LX1 - 238, y + 3, 180, 38, tok, 'a_tp', 'fg', 'right', toggle=t, rate=QUICK if tok == '{{boost}}' else None,
+                lowWhen=warn_for(tok)),
            text('g%s_u' % n, LX1 - 52, y + 8, 60, 36, unit_tok, 'm_unit', 'fg', 'left', toggle=t)]
     x0 = bar['x'] + bar['h'] / 2 * 0.45                       # the scale starts over the gauge's top-left corner
     ly = bar['y'] - bar['h'] / 2 - 14 - 10 - 27               # above the ticks
@@ -236,6 +242,9 @@ def gauge(n, y, label, tok, unit_tok, bar, scale_by_unit, toggle=None):
     return out
 
 
+CORNERS = []
+
+
 def build():
     widgets = []
     # --- the bars and rule lines the shader draws ---------------------------------------------------------------
@@ -243,14 +252,14 @@ def build():
     RX0, RX1 = 1330, 1810          # the right panel's content
     bars = [
         {'x': 140, 'y': 296, 'w': 420, 'pick': 'left0', 'signal': 'boost', 'min': 0, 'max': 2.758, 'red': 0.75, 'h': 9, 'toggle': LBARS},
-        {'x': 140, 'y': 506, 'w': 420, 'pick': 'left1', 'signal': 'oil', 'min': 50, 'max': 150, 'red': 0.8, 'h': 9, 'toggle': LBARS},
-        {'x': 300, 'y': 606, 'w': 200, 'signal': 'coolant', 'min': 40, 'max': 130, 'red': 0.85, 'mini': 18},
+        {'x': 140, 'y': 506, 'w': 420, 'pick': 'left1', 'signal': 'oil', 'min': 50, 'max': 150, 'red': red_from(50, 150, 'oil'), 'h': 9, 'toggle': LBARS},
+        {'x': 300, 'y': 606, 'w': 200, 'signal': 'coolant', 'min': 40, 'max': 130, 'red': red_from(40, 130, 'coolant'), 'mini': 18},
         {'x': 1420, 'y': 606, 'w': 200, 'signal': 'fuel', 'min': 0, 'max': 1, 'red': 1, 'mini': 18},
         {'x': 1360, 'y': 296, 'w': 420, 'signal': 'powerPct', 'min': 0, 'max': 100, 'red': 1, 'h': 9, 'toggle': POWER},
         {'x': 1360, 'y': 506, 'w': 420, 'signal': 'torquePct', 'min': 0, 'max': 100, 'red': 1, 'h': 9, 'toggle': POWER},
         # the left side's other style: slanted gauges
         {'x': 120, 'y': 284, 'w': 440, 'pick': 'left0', 'signal': 'boost', 'min': 0, 'max': 2.758, 'red': 0.75, 'h': 30, 'style': 'gauge', 'toggle': LGAUGE},
-        {'x': 120, 'y': 494, 'w': 440, 'pick': 'left1', 'signal': 'oil', 'min': 50, 'max': 150, 'red': 0.8, 'h': 30, 'style': 'gauge', 'toggle': LGAUGE},
+        {'x': 120, 'y': 494, 'w': 440, 'pick': 'left1', 'signal': 'oil', 'min': 50, 'max': 150, 'red': red_from(50, 150, 'oil'), 'h': 30, 'style': 'gauge', 'toggle': LGAUGE},
     ]
     lines = [[LX0, 192, LX1, 192], [LX0, 402, LX1, 402], [RX0, 192, RX1, 192],
              [LX0, 560, LX1, 560], [RX0, 560, RX1, 560], [RX0, 402, RX1, 402, POWER]]
@@ -303,7 +312,7 @@ def build():
             widgets += gauge('%d%s' % (k, key), y, label, tok, unit, gb, scale, toggle=pick)
     # --- the bottom row: coolant left, fuel right ---------------------------------------------------------------
     widgets += [
-        text('cool_v', 100, 584, 140, 42, '{{coolant}}', 'v_title', 'fg', 'right'),
+        text('cool_v', 100, 584, 140, 42, '{{coolant}}', 'v_title', 'fg', 'right', lowWhen=warn_for('{{coolant}}')),
         text('cool_u', 246, 590, 50, 36, '{{u:temp}}', 'm_unit', 'fg', 'left'),
         {'id': 'cool_i', 'type': 'icon', 'z': 5, 'x': 520, 'y': 590, 'w': 32, 'h': 32, 'icon': 'therm', 'color': 'fg'},
         {'id': 'fuel_i', 'type': 'icon', 'z': 5, 'x': 1370, 'y': 590, 'w': 32, 'h': 32, 'icon': 'fuel', 'color': 'fg',
@@ -344,7 +353,7 @@ def build():
          'color': 'bg', 'stripRow': 'r'},
         text('strip_time', 120, 670, 160, 42, '{{time}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
         text('strip_ampm', 284, 678, 50, 32, '{{ampmLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
-        text('strip_range', 380, 670, 140, 42, '{{range}}', 'v_title', 'fg', 'right', z=3, stripRow='l'),
+        text('strip_range', 380, 670, 140, 42, '{{range}}', 'v_title', 'fg', 'right', z=3, stripRow='l', lowWhen=warn_for('{{range}}')),
         text('strip_range_u', 524, 678, 50, 32, '{{u:distLc}}', 'm_tiny', 'fg', 'left', z=3, stripRow='l'),
         # the song (Dec 4 2026): the range moved up beside the clock, the song from just past BMW's seat-belt light (x 587 .. 626)
         # to the gear area, on the strip's baseline, only while something plays
@@ -391,11 +400,14 @@ def build():
                   'the strip, BMW\'s gear letter left uncovered.',
         'picks': PICKS,
         'fontSets': {'setting': 'apexFont', 'sets': {'sweep': SWEEP_FONTS}},
-        'widgets': widgets,
+        'widgets': widgets + CORNERS,
     }
 
 
 if __name__ == '__main__':
+    import bezel_corners
+    # the outer top corners end on the G80 bezel's curve (Dec 4 2026): the red glow panels stop on the hood's line
+    CORNERS = bezel_corners.make(sys.argv[1] if len(sys.argv) > 1 else '.', 'ax', rim=(96, 96, 102), conn=1)
     root = sys.argv[1] if len(sys.argv) > 1 else '.'
     if len(sys.argv) > 2:
         GLOW = [float(v) for v in sys.argv[2].split(',')]

@@ -1323,7 +1323,14 @@
       "font": "unit",
       "color": "fg",
       "align": "right",
-      "stripRow": "l"
+      "stripRow": "l",
+      "lowWhen": [
+        {
+          "signal": "range",
+          "below": 80.47,
+          "color": "low"
+        }
+      ]
     },
     {
       "id": "strip_range_u",

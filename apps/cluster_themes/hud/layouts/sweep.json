@@ -1495,7 +1495,7 @@
       "toggle": "intakeBar",
       "lowWhen": {
         "signal": "range",
-        "below": 96.56,
+        "below": 80.47,
         "color": "low",
         "font": "e_bold"
       }
@@ -1674,7 +1674,14 @@
       "color": "fg",
       "align": "right",
       "toggle": "!intakeBar",
-      "toggle2": "mapWindow"
+      "toggle2": "mapWindow",
+      "lowWhen": [
+        {
+          "signal": "range",
+          "below": 80.47,
+          "color": "low"
+        }
+      ]
     },
     {
       "id": "fuel_unit",
@@ -1719,7 +1726,14 @@
       "color": "fg",
       "align": "right",
       "toggle": "!intakeBar",
-      "toggle2": "!mapWindow"
+      "toggle2": "!mapWindow",
+      "lowWhen": [
+        {
+          "signal": "range",
+          "below": 80.47,
+          "color": "low"
+        }
+      ]
     },
     {
       "id": "fuel_big_unit",
@@ -1764,7 +1778,14 @@
       "color": "fg",
       "align": "right",
       "toggle": "intakeBar",
-      "toggle2": "mapWindow"
+      "toggle2": "mapWindow",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ]
     },
     {
       "id": "intake_unit",
@@ -1809,7 +1830,14 @@
       "color": "fg",
       "align": "right",
       "toggle": "intakeBar",
-      "toggle2": "!mapWindow"
+      "toggle2": "!mapWindow",
+      "lowWhen": [
+        {
+          "signal": "intake",
+          "above": 82.22,
+          "color": "hot"
+        }
+      ]
     },
     {
       "id": "intake_big_unit",
@@ -1852,7 +1880,24 @@
       "font": "e_label",
       "color": "fg",
       "align": "right",
-      "toggle": "mapWindow"
+      "toggle": "mapWindow",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "oil_unit",
@@ -1894,7 +1939,24 @@
       "font": "e_val",
       "color": "fg",
       "align": "right",
-      "toggle": "!mapWindow"
+      "toggle": "!mapWindow",
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "oil_big_unit",
@@ -1936,7 +1998,19 @@
       "font": "e_label",
       "color": "fg",
       "align": "right",
-      "toggle": "mapWindow"
+      "toggle": "mapWindow",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "water_unit",
@@ -1978,7 +2052,19 @@
       "font": "e_val",
       "color": "fg",
       "align": "right",
-      "toggle": "!mapWindow"
+      "toggle": "!mapWindow",
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "water_big_unit",

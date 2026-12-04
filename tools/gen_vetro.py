@@ -120,7 +120,7 @@ G80_EDGE_R = [(1400, 0), (1503, 7), (1603, 30), (1703, 72), (1800, 135), (1879, 
 CORNER_IN = 7
 CORNER_L = [0, 0, 440, 300]                              # the pictures: x, y, w, h
 CORNER_R = [1470, 0, 450, 300]
-EDGE_R = [1760, 200, 160, 460]                           # the right panel's end fade: x, y, w, h (edge_r())
+FADE_BOX = [1760, 200, 160, 460]                           # the right panel's end fade: x, y, w, h (edge_r())
 EDGE_FADE = 96                                           # px over which the glass fades to black before the panel's end
 RIM = (112, 128, 154)                                    # a touch brighter than the panels' own 1 px frame (84, 95, 114)
 
@@ -180,7 +180,7 @@ def edge_r(root):
     import numpy as np
     from PIL import Image
     SS = 3
-    x0, y0, w, h = EDGE_R
+    x0, y0, w, h = FADE_BOX
     xs = np.arange(w * SS, dtype=np.float64) / SS + x0 + 0.5 / SS
     ys = np.arange(h * SS, dtype=np.float64) / SS + y0 + 0.5 / SS
     Y, X = np.meshgrid(ys, xs, indexing='ij')
@@ -425,8 +425,8 @@ def build(fonts):
     for side, box in (('l', CORNER_L), ('r', CORNER_R)):
         widgets.append({'id': 'corner_' + side, 'type': 'art', 'art': 'vt_corner_' + side, 'class': 'content', 'z': 8,
                         'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3], 'own': True, 'conn': 2 if side == 'l' else 1})
-    widgets.append({'id': 'edge_r', 'type': 'art', 'art': 'vt_edge_r', 'class': 'content', 'z': 8, 'x': EDGE_R[0],
-                    'y': EDGE_R[1], 'w': EDGE_R[2], 'h': EDGE_R[3], 'own': True, 'conn': 1})
+    widgets.append({'id': 'edge_r', 'type': 'art', 'art': 'vt_edge_r', 'class': 'content', 'z': 8, 'x': FADE_BOX[0],
+                    'y': FADE_BOX[1], 'w': FADE_BOX[2], 'h': FADE_BOX[3], 'own': True, 'conn': 1})
     # connections (8 layers each): the right panel on 1, the left side on 2, the dial and the strip on 0
     for w in widgets:
         if w['id'] in ('dash', 'dash_ml', 'dash_low', 'needle') or w['id'].startswith('strip') or 'conn' in w:

@@ -869,7 +869,24 @@
       "font": "b_val",
       "color": "fg",
       "align": "left",
-      "conn": 2
+      "conn": 2,
+      "lowWhen": [
+        {
+          "signal": "oil",
+          "above": 126.67,
+          "color": "hot"
+        },
+        {
+          "signal": "oil",
+          "above": 112.78,
+          "color": "warn"
+        },
+        {
+          "signal": "oil",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "coolant_head",
@@ -898,7 +915,19 @@
       "font": "b_val",
       "color": "fg",
       "align": "left",
-      "conn": 2
+      "conn": 2,
+      "lowWhen": [
+        {
+          "signal": "coolant",
+          "above": 115.56,
+          "color": "hot"
+        },
+        {
+          "signal": "coolant",
+          "below": 71.11,
+          "color": "cold"
+        }
+      ]
     },
     {
       "id": "boost_head",
@@ -1080,7 +1109,14 @@
       "font": "b_val",
       "color": "fg",
       "align": "right",
-      "stripRow": "l"
+      "stripRow": "l",
+      "lowWhen": [
+        {
+          "signal": "range",
+          "below": 80.47,
+          "color": "low"
+        }
+      ]
     },
     {
       "id": "strip_range_u",
