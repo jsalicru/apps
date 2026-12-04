@@ -18,18 +18,19 @@ SPAN = [125, 1795]             # x at 0 rpm, x at 8000
 # y 360, out to x 353 / 1573: BMW's speed (right-aligned at about x 630, never more than 1xx) now sits wholly inside it,
 # not half in the dimmed tab, and the map shows wider; the slanted sides still clear the rev numbers and the corner bars
 # (Dec 4 2026, 3rd go, Jose: "no reason to sit right, just make it centered and big": x 420-1500 round x 960; BMW's
-# own speed is no longer covered, check on the car whether it shows at the map's left)
+# own speed is no longer covered: fine, Jose uses CarPlay maps. Top: HEX opened under the whole band so the curve runs
+# unbroken, CURVE_GAP 66, parallel to the sweep)
 # (Dec 4 2026, 2nd go: "move the speed to the left, and make the map match the curve just like Horizon") the window
 # keeps clear of BMW's speed (it ends at about x 630; our own speed is drawn at the left edge instead, as the gear at the
 # right): from x WIN_X0 to WIN_X1 (it can't reach further left than BMW's speed, so it runs on further right, to short of
 # the gear), down to WIN_YB; its top follows the rev sweep's curve just under the numbers; every edge fades out softly, as
 # Horizon's map. The shader's window (HEX) is opened wider than that and a picture (sw_mapwin, MAP_WIN) blacks out the
 # rest round it, so no shader change
-HEX = [963, 186, 598, 618, 476, 560, 548]
+HEX = [963, 200, 598, 618, 560, 560, 548]
 # was [963, 172, 341, 580, 323, 438, 357] (with BMW's speed in a dimmed tab, TAB)
 MAP_WIN = [400, 150, 1126, 472]    # x, y, w, h of the picture
 WIN_X0, WIN_X1, WIN_YB, WIN_FADE = 420, 1500, 612, 26    # the map's sides and foot (px), and how far its edges fade in
-CURVE_GAP, CURVE_FADE = 34, 30     # the top: CURVE_GAP px under the band's foot (clear of the rev numbers), faded over CURVE_FADE px   # top lowered from 141 (Nov 15 2026) to leave the rev numbers room under the sweep   # centre x, y top, widest, bottom; half widths at top, widest, bottom
+CURVE_GAP, CURVE_FADE = 66, 30     # the top: CURVE_GAP px under the band's foot (clear of the rev numbers), faded over CURVE_FADE px   # top lowered from 141 (Nov 15 2026) to leave the rev numbers room under the sweep   # centre x, y top, widest, bottom; half widths at top, widest, bottom
 TAB = [565, 312, 470, 385, 270, 94]   # right x, y, left x for one digit, for two, for three, height: BMW's speed, right-aligned at about x 630, stops above its line
 # the race scales: the band's middle is at this rpm, and each thousand gets wider towards the top
 TAIL_FROM, TAIL_SCALE = 7400, 0.375   # 7400 to 8000 rpm: one solid block, 3/8 of its width
