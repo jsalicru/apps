@@ -56,8 +56,11 @@ MAP_AIM = round((1605 - MAP[0]) / float(MAP[2]), 3)
 # (jsalicru, Nov 28 2026, car photo: the map's right end was a straight line, leaving the panel bare where the dial's
 # ring curves away at the top and bottom) the map runs on to x 840 under the dial; the dash fades it out round the ring
 # (from R + 20 out), so it hugs the ring top to bottom
-MAP_L = native([0, LEFT[1], 840, LEFT[2] - LEFT[1]])
-MAP_L_AIM = [0.37, 0.5]                                  # the car's arrow at x ~310, mid-height (0.5: the part 1:1)
+# (Dec 4 2026, back from 0.33.0) 840x608, a row in from the panel's top and foot: the size the phone draws the map at for
+# this window (waze-on-cluster's map sizes, CarPlay's patch with res 840x608, the height a multiple of 4), so the map lands
+# 1:1 in the full height of the panel. With a phone still drawing 1088x480 it shows an enlarged part, as before 0.33.2.
+MAP_L = [0, LEFT[1] + 1, 840, LEFT[2] - LEFT[1] - 2]
+MAP_L_AIM = [0.37, 0.55]                                 # the car's arrow at x ~310, the middle of the part in view
 # (jsalicru, Nov 30 2026: both sides the same size as the map) while Map + Music's map shows, the left panel hugs the map
 # window and the right panel takes the same top and foot ("mapLeft" / "mapRight", the right end's slant kept), now
 # playing set smaller to fit: a COV_ML cover from ML_COV_Y, the rest under it as before
@@ -69,7 +72,7 @@ COV_ML, ML_COV_Y = 200, RIGHT_ML[0] + 50
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring
 BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
-ROW_Y, ROW_DY = 130, 110                                # the bars' rows (always in the left panel); the fuel a row under the last
+ROW_Y, ROW_DY = 160, 104                                # the bars' rows (always in the left panel); the fuel a row under the last
 FACES = {                                                # the numbers' colours per face: (0..7, 8)
     'black': (('num', 'numLow'), ('numRed', 'numRedLow')),
     'red': (('num', 'numLow'), ('numBlack', 'numBlackLow')),
@@ -107,6 +110,64 @@ ROWS = [
     ('oilcan', '{{oilP}}', '{{u:boostLc}}', 'vt_small', 'oilP', 0, 5.516),
     ('therm', '{{coolant}}', '{{u:temp}}', 'vt_deg', 'coolant', 50, 130),
 ]
+
+
+# ---------------------------------------------------------------- the outer corners
+# What the driver sees of the G80's panel at its top corners (Jose's Calibration grid photo, Dec 3 2026): the bezel's edge as
+# [x, first visible y], measured, then CORNER_IN px further in so the rim sits clear of it
+G80_EDGE_L = [(0, 215), (41, 187), (110, 135), (197, 80), (297, 30), (360, 7), (420, 0)]
+G80_EDGE_R = [(1400, 0), (1503, 7), (1603, 30), (1703, 72), (1800, 135), (1879, 208), (1920, 254)]
+CORNER_IN = 7
+CORNER_L = [0, 0, 440, 300]                              # the pictures: x, y, w, h
+CORNER_R = [1470, 0, 450, 300]
+RIM = (112, 128, 154)                                    # a touch brighter than the panels' own 1 px frame (84, 95, 114)
+
+
+def corners(root):
+    """Two pictures (hud/art vt_corner_l / _r): black above the bezel's curve, a fine rim along it fading out where it
+    meets the panels' straight edges."""
+    import base64, io
+    import numpy as np
+    from PIL import Image
+    SS = 3
+    out = {}
+    for side, box, edge in (('l', CORNER_L, G80_EDGE_L), ('r', CORNER_R, G80_EDGE_R)):
+        x0, y0, w, h = box
+        xs = np.arange(w * SS, dtype=np.float64) / SS + x0 + 0.5 / SS
+        ys = np.arange(h * SS, dtype=np.float64) / SS + y0 + 0.5 / SS
+        ex = np.array([p[0] for p in edge], np.float64)
+        ey = np.array([p[1] for p in edge], np.float64) + CORNER_IN
+        cy = np.interp(xs, ex, ey)                          # the curve's y at each x
+        # a smooth curve: average the polyline over a short run
+        k = 24 * SS
+        cy = np.convolve(np.pad(cy, k, mode='edge'), np.ones(2 * k + 1) / (2 * k + 1), mode='same')[k:-k]
+        Y, C = np.meshgrid(ys, cy, indexing='ij')
+        slope = np.gradient(cy, 1.0 / SS)
+        d = (Y - C) / np.sqrt(1 + slope ** 2)[None, :]      # px below the curve (+ inside the panel)
+        black = np.clip(0.5 - d * SS, 0, 1)
+        # the rim: 1.4 px just inside the curve, faded out over its last 70 px where the curve turns into the panel's
+        # top (left: from x ~300 on; right: up to x ~1580) and into its side (y past ~200)
+        rim = np.exp(-((d - 1.2) / 0.75) ** 2)
+        X = np.broadcast_to(xs[None, :], Y.shape)
+        along = np.clip((Y - 30) / 40.0, 0, 1) * np.clip((270 - Y) / 60.0, 0, 1)
+        top_fade = np.clip((330 - X) / 70.0, 0, 1) if side == 'l' else np.clip((X - 1560) / 70.0, 0, 1)
+        rim = rim * np.maximum(along, top_fade * np.clip((Y - 20) / 20.0, 0, 1)) * (d > -0.5)
+        if side == 'r':
+            # the right panel's slanted end: past it the floor, no rim, and black beyond as the panel itself is
+            edge_x = RIGHT[2] + (RIGHT[3] - RIGHT[2]) * (Y - RIGHT[0]) / float(RIGHT[1] - RIGHT[0])
+            rim = rim * np.clip(edge_x - 1.5 - X, 0, 1)
+        a = np.maximum(black, rim)
+        rgb = np.zeros(Y.shape + (3,))
+        rgb += (rim / np.maximum(a, 1e-4))[..., None] * (np.array(RIM) / 255.0) * (1 - black)[..., None]
+        rgba = np.concatenate([np.clip(rgb, 0, 1), np.clip(a, 0, 1)[..., None]], axis=2)
+        im = Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').resize((w, h), Image.LANCZOS)
+        b = io.BytesIO()
+        im.save(b, 'PNG', optimize=True)
+        name = 'vt_corner_' + side
+        with open(root + '/apps/cluster_themes/hud/art/' + name + '.json', 'w') as f:
+            json.dump({'w': w, 'h': h, 'png': base64.b64encode(b.getvalue()).decode('ascii')}, f)
+        out[name] = im
+    return out
 
 
 def build(fonts):
@@ -329,6 +390,11 @@ def build(fonts):
         {'id': 'strip_cover_r', 'type': 'fill', 'class': 'content', 'z': 0, 'x': 1525, 'y': 660, 'w': 395, 'h': 60,
          'color': 'bg', 'stripRow': 'r'},
     ]
+    # the outer top corners (Dec 4 2026, from the G80 grid photo; the bars start lower, rows 160 + 104, so the boost row clears it): the panels end on the bezel's own curve, with a fine
+    # rim along it, so nothing sits half under the hood; a picture over everything, the map included (corners())
+    for side, box in (('l', CORNER_L), ('r', CORNER_R)):
+        widgets.append({'id': 'corner_' + side, 'type': 'art', 'art': 'vt_corner_' + side, 'class': 'content', 'z': 8,
+                        'x': box[0], 'y': box[1], 'w': box[2], 'h': box[3], 'own': True, 'conn': 2 if side == 'l' else 1})
     # connections (8 layers each): the right panel on 1, the left side on 2, the dial and the strip on 0
     for w in widgets:
         if w['id'] in ('dash', 'dash_ml', 'dash_low', 'needle') or w['id'].startswith('strip') or 'conn' in w:
@@ -364,6 +430,11 @@ if __name__ == '__main__':
               'vt_deg', 'vt_tt', 'vt_head', 'vt_p', 'vt_tiny', 'vt_lbl', 'vt_mid', 'vt_pk', 'vt_time', 'v_title', 'vt_artist'):
         j = json.load(open(fdir + f + '.json'))
         fonts[f] = {'cellHeight': j['cellHeight'], 'baseline': j['baseline']}
+    made = corners(root)
+    import os
+    if os.environ.get('VT_PNG'):
+        for k, im in made.items():
+            im.save(os.path.join(os.environ['VT_PNG'], k + '.png'))
     path = root + '/apps/cluster_themes/hud/layouts/vetro.json'
     with open(path, 'w') as f:
         json.dump(build(fonts), f, indent=2)
