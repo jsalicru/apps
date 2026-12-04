@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 3 2026
 
+- **P3 Clusters 0.34.1:** the theme list on the centre screen fits again. With 10 choices it ran off the bottom of the screen, so the last ones (Horizon and Calibration grid) couldn't be tapped; a list that doesn't fit now shows in two columns. Horizon gets its picture on the Themes page. No cluster or shader changes.
+
 - **P3 Clusters 0.34.0 (new theme: Horizon):** the cluster as one slab of smoked glass whose top edge is the rev counter, a great arc across the panel. The revs are light on that edge: lit from 0 to the revs, pouring down into the glass and spilling a little above it, a point of light at the head, cool white to amber (from about 4400 rpm) to red (from about 6200); at the shift point the whole edge goes red. The gear sits under the top of the arc, the speed big in the middle, boost / oil / fuel / range on the left (Sweep's temperature colours, amber range at 50 mi), now playing with album art on the right. With the Waze map up the map sits 1:1 in the glass (940x480 at 490,132), the scale moves above the edge, the speed goes left and the gear right. The glass ends 100 px in from each side, clear of the hood's corners. One new shader, `hglass` (831 tokens, branchless, no loops), on a layer of its own; the glass, ticks and numerals are a picture (new shared/art.js, hud/art). 11 layers, about 11 MiB. This build changes nothing else: every other theme is as in 0.33.3, so if the cluster misbehaves, Horizon's shader is the one new thing.
 
 ## Nov 30 2026
