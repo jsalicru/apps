@@ -1239,6 +1239,22 @@
       "type": "bool"
     },
     {
+      "key": "vetroMapDial",
+      "label": "Tach with the map",
+      "type": "choice",
+      "default": "big",
+      "options": [
+        [
+          "big",
+          "Full size"
+        ],
+        [
+          "small",
+          "Smaller, moved right"
+        ]
+      ]
+    },
+    {
       "key": "vetroRight",
       "label": "Right panel",
       "type": "choice",

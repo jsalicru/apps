@@ -318,7 +318,7 @@
           0.375
         ]
       },
-      "toggle": "vetroMap=left&!mapL",
+      "toggle": "vetroMap=left&!mapLs",
       "mapNoBars": true,
       "mapLeft": [
         0,
@@ -494,7 +494,7 @@
           0.375
         ]
       },
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapLs",
       "mapNoBars": true,
       "mapLeft": [
         0,
@@ -510,7 +510,7 @@
       ],
       "mapMedia": [
         1490,
-        499,
+        539,
         330
       ]
     },
@@ -652,7 +652,7 @@
           0.375
         ]
       },
-      "toggle": "!mapL"
+      "toggle": "!mapLs"
     },
     {
       "id": "needle",
@@ -672,7 +672,7 @@
         8
       ],
       "conn": 1,
-      "toggle": "vetroRev=needle|sweep&!mapL",
+      "toggle": "vetroRev=needle|sweep&!mapLs",
       "revCurves": {
         "race": 1.4748,
         "race55": 1.8499
@@ -706,7 +706,7 @@
         8
       ],
       "conn": 1,
-      "toggle": "vetroRev=needle|sweep&mapL",
+      "toggle": "vetroRev=needle|sweep&mapLs",
       "revCurves": {
         "race": 1.4748,
         "race55": 1.8499
@@ -736,7 +736,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n0_sh_mm",
@@ -752,7 +752,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n0_black",
@@ -767,7 +767,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -783,7 +783,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -799,7 +799,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -815,7 +815,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -831,7 +831,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -847,7 +847,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -864,7 +864,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n1_sh_mm",
@@ -880,7 +880,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n1_black",
@@ -895,7 +895,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -911,7 +911,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -927,7 +927,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -943,7 +943,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -959,7 +959,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -975,7 +975,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -992,7 +992,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL",
+      "toggle": "revScale=even&!mapLs",
       "conn": 2
     },
     {
@@ -1009,7 +1009,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL",
+      "toggle": "revScale=even&mapLs",
       "conn": 2
     },
     {
@@ -1025,7 +1025,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1042,7 +1042,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1059,7 +1059,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1076,7 +1076,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1093,7 +1093,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1110,7 +1110,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1128,7 +1128,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL",
+      "toggle": "revScale=even&!mapLs",
       "conn": 2
     },
     {
@@ -1145,7 +1145,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL",
+      "toggle": "revScale=even&mapLs",
       "conn": 2
     },
     {
@@ -1161,7 +1161,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1178,7 +1178,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1195,7 +1195,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1212,7 +1212,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1229,7 +1229,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1246,7 +1246,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1264,7 +1264,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL",
+      "toggle": "revScale=even&!mapLs",
       "conn": 2
     },
     {
@@ -1281,7 +1281,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL",
+      "toggle": "revScale=even&mapLs",
       "conn": 2
     },
     {
@@ -1297,7 +1297,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1314,7 +1314,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1331,7 +1331,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1348,7 +1348,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1365,7 +1365,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1382,7 +1382,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -1400,7 +1400,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n5_sh_mm",
@@ -1416,7 +1416,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n5_black",
@@ -1431,7 +1431,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1447,7 +1447,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1463,7 +1463,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1479,7 +1479,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1495,7 +1495,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1511,7 +1511,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1528,7 +1528,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n6_sh_mm",
@@ -1544,7 +1544,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n6_black",
@@ -1559,7 +1559,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1575,7 +1575,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1591,7 +1591,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1607,7 +1607,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1623,7 +1623,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1639,7 +1639,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1656,7 +1656,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n7_sh_mm",
@@ -1672,7 +1672,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n7_black",
@@ -1687,7 +1687,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1703,7 +1703,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1719,7 +1719,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1735,7 +1735,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1751,7 +1751,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1767,7 +1767,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1784,7 +1784,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&!mapL"
+      "toggle": "revScale=even&!mapLs"
     },
     {
       "id": "n8_sh_mm",
@@ -1800,7 +1800,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=even&mapL"
+      "toggle": "revScale=even&mapLs"
     },
     {
       "id": "n8_black",
@@ -1815,7 +1815,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&!mapL",
+      "toggle": "vetroDial=black&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1831,7 +1831,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=even&mapL",
+      "toggle": "vetroDial=black&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1847,7 +1847,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&!mapL",
+      "toggle": "vetroDial=red&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1863,7 +1863,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=even&mapL",
+      "toggle": "vetroDial=red&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1879,7 +1879,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&!mapL",
+      "toggle": "vetroDial=yellow&revScale=even&!mapLs",
       "rate": 60000
     },
     {
@@ -1895,7 +1895,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=even&mapL",
+      "toggle": "vetroDial=yellow&revScale=even&mapLs",
       "rate": 60000
     },
     {
@@ -1912,7 +1912,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL"
+      "toggle": "revScale=race&!mapLs"
     },
     {
       "id": "n1_sh_race_mm",
@@ -1928,7 +1928,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL"
+      "toggle": "revScale=race&mapLs"
     },
     {
       "id": "n1_black_race",
@@ -1943,7 +1943,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -1959,7 +1959,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -1975,7 +1975,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -1991,7 +1991,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2007,7 +2007,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2023,7 +2023,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2040,7 +2040,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL"
+      "toggle": "revScale=race&!mapLs"
     },
     {
       "id": "n2_sh_race_mm",
@@ -2056,7 +2056,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL"
+      "toggle": "revScale=race&mapLs"
     },
     {
       "id": "n2_black_race",
@@ -2071,7 +2071,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2087,7 +2087,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2103,7 +2103,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2119,7 +2119,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2135,7 +2135,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2151,7 +2151,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2168,7 +2168,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL",
+      "toggle": "revScale=race&!mapLs",
       "conn": 2
     },
     {
@@ -2185,7 +2185,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL",
+      "toggle": "revScale=race&mapLs",
       "conn": 2
     },
     {
@@ -2201,7 +2201,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2218,7 +2218,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2235,7 +2235,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2252,7 +2252,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2269,7 +2269,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2286,7 +2286,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2304,7 +2304,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL",
+      "toggle": "revScale=race&!mapLs",
       "conn": 2
     },
     {
@@ -2321,7 +2321,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL",
+      "toggle": "revScale=race&mapLs",
       "conn": 2
     },
     {
@@ -2337,7 +2337,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2354,7 +2354,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2371,7 +2371,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2388,7 +2388,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2405,7 +2405,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2422,7 +2422,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2440,7 +2440,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL",
+      "toggle": "revScale=race&!mapLs",
       "conn": 2
     },
     {
@@ -2457,7 +2457,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL",
+      "toggle": "revScale=race&mapLs",
       "conn": 2
     },
     {
@@ -2473,7 +2473,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2490,7 +2490,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2507,7 +2507,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2524,7 +2524,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2541,7 +2541,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2558,7 +2558,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -2576,7 +2576,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL"
+      "toggle": "revScale=race&!mapLs"
     },
     {
       "id": "n6_sh_race_mm",
@@ -2592,7 +2592,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL"
+      "toggle": "revScale=race&mapLs"
     },
     {
       "id": "n6_black_race",
@@ -2607,7 +2607,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2623,7 +2623,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2639,7 +2639,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2655,7 +2655,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2671,7 +2671,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2687,7 +2687,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2704,7 +2704,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL"
+      "toggle": "revScale=race&!mapLs"
     },
     {
       "id": "n7_sh_race_mm",
@@ -2720,7 +2720,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL"
+      "toggle": "revScale=race&mapLs"
     },
     {
       "id": "n7_black_race",
@@ -2735,7 +2735,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2751,7 +2751,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2767,7 +2767,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2783,7 +2783,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2799,7 +2799,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2815,7 +2815,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2832,7 +2832,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&!mapL"
+      "toggle": "revScale=race&!mapLs"
     },
     {
       "id": "n8_sh_race_mm",
@@ -2848,7 +2848,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race&mapL"
+      "toggle": "revScale=race&mapLs"
     },
     {
       "id": "n8_black_race",
@@ -2863,7 +2863,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&!mapL",
+      "toggle": "vetroDial=black&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2879,7 +2879,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race&mapL",
+      "toggle": "vetroDial=black&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2895,7 +2895,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&!mapL",
+      "toggle": "vetroDial=red&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2911,7 +2911,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race&mapL",
+      "toggle": "vetroDial=red&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2927,7 +2927,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race&!mapLs",
       "rate": 60000
     },
     {
@@ -2943,7 +2943,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race&mapL",
+      "toggle": "vetroDial=yellow&revScale=race&mapLs",
       "rate": 60000
     },
     {
@@ -2960,7 +2960,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n1_sh_race55_mm",
@@ -2976,7 +2976,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n1_black_race55",
@@ -2991,7 +2991,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3007,7 +3007,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3023,7 +3023,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3039,7 +3039,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3055,7 +3055,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3071,7 +3071,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3088,7 +3088,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n2_sh_race55_mm",
@@ -3104,7 +3104,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n2_black_race55",
@@ -3119,7 +3119,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3135,7 +3135,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3151,7 +3151,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3167,7 +3167,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3183,7 +3183,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3199,7 +3199,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3216,7 +3216,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n3_sh_race55_mm",
@@ -3232,7 +3232,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n3_black_race55",
@@ -3247,7 +3247,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3263,7 +3263,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3279,7 +3279,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3295,7 +3295,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3311,7 +3311,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3327,7 +3327,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3344,7 +3344,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL",
+      "toggle": "revScale=race55&!mapLs",
       "conn": 2
     },
     {
@@ -3361,7 +3361,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL",
+      "toggle": "revScale=race55&mapLs",
       "conn": 2
     },
     {
@@ -3377,7 +3377,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3394,7 +3394,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3411,7 +3411,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3428,7 +3428,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3445,7 +3445,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3462,7 +3462,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3480,7 +3480,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL",
+      "toggle": "revScale=race55&!mapLs",
       "conn": 2
     },
     {
@@ -3497,7 +3497,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL",
+      "toggle": "revScale=race55&mapLs",
       "conn": 2
     },
     {
@@ -3513,7 +3513,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3530,7 +3530,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3547,7 +3547,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3564,7 +3564,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3581,7 +3581,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3598,7 +3598,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000,
       "conn": 2
     },
@@ -3616,7 +3616,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n6_sh_race55_mm",
@@ -3632,7 +3632,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n6_black_race55",
@@ -3647,7 +3647,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3663,7 +3663,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3679,7 +3679,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3695,7 +3695,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3711,7 +3711,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3727,7 +3727,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3744,7 +3744,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n7_sh_race55_mm",
@@ -3760,7 +3760,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n7_black_race55",
@@ -3775,7 +3775,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3791,7 +3791,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3807,7 +3807,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3823,7 +3823,7 @@
       "color": "num",
       "color2": "numLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3839,7 +3839,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3855,7 +3855,7 @@
       "color": "numDark",
       "color2": "numDarkLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3872,7 +3872,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&!mapL"
+      "toggle": "revScale=race55&!mapLs"
     },
     {
       "id": "n8_sh_race55_mm",
@@ -3888,7 +3888,7 @@
       "align": "center",
       "glow": true,
       "rate": 60000,
-      "toggle": "revScale=race55&mapL"
+      "toggle": "revScale=race55&mapLs"
     },
     {
       "id": "n8_black_race55",
@@ -3903,7 +3903,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&!mapL",
+      "toggle": "vetroDial=black&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3919,7 +3919,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=black&revScale=race55&mapL",
+      "toggle": "vetroDial=black&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3935,7 +3935,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&!mapL",
+      "toggle": "vetroDial=red&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3951,7 +3951,7 @@
       "color": "numBlack",
       "color2": "numBlackLow",
       "align": "center",
-      "toggle": "vetroDial=red&revScale=race55&mapL",
+      "toggle": "vetroDial=red&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -3967,7 +3967,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&!mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&!mapLs",
       "rate": 60000
     },
     {
@@ -3983,7 +3983,7 @@
       "color": "numRed",
       "color2": "numRedLow",
       "align": "center",
-      "toggle": "vetroDial=yellow&revScale=race55&mapL",
+      "toggle": "vetroDial=yellow&revScale=race55&mapLs",
       "rate": 60000
     },
     {
@@ -4000,7 +4000,7 @@
       "align": "right",
       "rate": 45,
       "own": true,
-      "toggle": "!mapL"
+      "toggle": "!mapLs"
     },
     {
       "id": "speed_mm",
@@ -4016,7 +4016,7 @@
       "align": "right",
       "rate": 45,
       "own": true,
-      "toggle": "mapL"
+      "toggle": "mapLs"
     },
     {
       "id": "speed_u",
@@ -4031,7 +4031,7 @@
       "color": "dim",
       "align": "left",
       "rate": 2000,
-      "toggle": "!mapL"
+      "toggle": "!mapLs"
     },
     {
       "id": "speed_u_mm",
@@ -4046,7 +4046,7 @@
       "color": "dim",
       "align": "left",
       "rate": 2000,
-      "toggle": "mapL"
+      "toggle": "mapLs"
     },
     {
       "id": "gear",
@@ -4082,6 +4082,22 @@
       "id": "gear_m",
       "type": "text",
       "z": 5,
+      "x": 956,
+      "y": 442,
+      "w": 120,
+      "h": 67,
+      "text": "{{gearnum}}",
+      "font": "vt_gear",
+      "color": "fg",
+      "align": "center",
+      "rate": 45,
+      "own": true,
+      "toggle": "mapL&!mapLs"
+    },
+    {
+      "id": "gear_m_mm",
+      "type": "text",
+      "z": 5,
       "x": 1109,
       "y": 390,
       "w": 120,
@@ -4092,10 +4108,24 @@
       "align": "center",
       "rate": 45,
       "own": true,
-      "toggle": "mapL"
+      "toggle": "mapL&mapLs"
     },
     {
       "id": "prog_m",
+      "type": "text",
+      "z": 5,
+      "x": 984,
+      "y": 529,
+      "w": 140,
+      "h": 17,
+      "text": "{{progWord}}",
+      "font": "vt_word",
+      "color": "dim",
+      "align": "left",
+      "toggle": "mapL&!mapLs"
+    },
+    {
+      "id": "prog_m_mm",
       "type": "text",
       "z": 5,
       "x": 1141,
@@ -4106,7 +4136,7 @@
       "font": "vt_word",
       "color": "dim",
       "align": "left",
-      "toggle": "mapL"
+      "toggle": "mapL&mapLs"
     },
     {
       "id": "b0_v",
@@ -4487,6 +4517,20 @@
       "id": "mode_ml",
       "type": "text",
       "z": 5,
+      "x": 1215,
+      "y": 44,
+      "w": 400,
+      "h": 21,
+      "text": "{{mode}}",
+      "font": "vt_mode",
+      "color": "accent",
+      "align": "left",
+      "toggle": "mapL&!mapLs"
+    },
+    {
+      "id": "mode_mm",
+      "type": "text",
+      "z": 5,
       "x": 1490,
       "y": 44,
       "w": 400,
@@ -4495,7 +4539,7 @@
       "font": "vt_mode",
       "color": "accent",
       "align": "left",
-      "toggle": "mapL",
+      "toggle": "mapLs",
       "conn": 1
     },
     {
@@ -4534,15 +4578,31 @@
       "id": "music_head_ml",
       "type": "text",
       "z": 5,
-      "x": 1490,
-      "y": 76,
+      "x": 1596,
+      "y": 104,
       "w": 260,
       "h": 31,
       "text": "Now Playing",
       "font": "vt_head",
       "color": "head",
       "align": "left",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
+      "conn": 1,
+      "rate": 2000
+    },
+    {
+      "id": "music_head_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1490,
+      "y": 116,
+      "w": 260,
+      "h": 31,
+      "text": "Now Playing",
+      "font": "vt_head",
+      "color": "head",
+      "align": "left",
+      "toggle": "vetroRight=music&!mapR&mapLs",
       "conn": 1,
       "rate": 2000
     },
@@ -4856,28 +4916,28 @@
       "type": "cover",
       "class": "content",
       "z": 5,
-      "x": 1490,
-      "y": 113,
-      "w": 236,
-      "h": 236,
+      "x": 1370,
+      "y": 87,
+      "w": 200,
+      "h": 200,
       "radius": 12,
       "own": true,
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
       "conn": 1
     },
     {
       "id": "np_artist_ml",
       "type": "text",
       "z": 5,
-      "x": 1490,
-      "y": 377,
-      "w": 330,
+      "x": 1370,
+      "y": 315,
+      "w": 450,
       "h": 29,
       "text": "{{mediaArtist}}",
       "font": "vt_artist",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
       "showWhen": "media",
       "ellipsis": true,
       "conn": 1,
@@ -4887,15 +4947,15 @@
       "id": "np_title_ml",
       "type": "text",
       "z": 5,
-      "x": 1490,
-      "y": 414,
-      "w": 330,
+      "x": 1370,
+      "y": 352,
+      "w": 450,
       "h": 42,
       "text": "{{mediaTitle}}",
       "font": "v_title",
       "color": "fg",
       "align": "left",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
       "showWhen": "media",
       "ellipsis": true,
       "conn": 1,
@@ -4905,15 +4965,15 @@
       "id": "np_at_ml",
       "type": "text",
       "z": 5,
-      "x": 1490,
-      "y": 524,
+      "x": 1370,
+      "y": 462,
       "w": 120,
       "h": 19,
       "text": "{{mediaElapsed}}",
       "font": "vt_time",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
       "showWhen": "media",
       "conn": 1,
       "rate": 1000
@@ -4923,14 +4983,14 @@
       "type": "text",
       "z": 5,
       "x": 1700,
-      "y": 524,
+      "y": 462,
       "w": 120,
       "h": 19,
       "text": "{{mediaLeft}}",
       "font": "vt_time",
       "color": "dim",
       "align": "right",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
       "showWhen": "media",
       "conn": 1,
       "rate": 1000
@@ -4939,15 +4999,116 @@
       "id": "np_none_ml",
       "type": "text",
       "z": 5,
+      "x": 1370,
+      "y": 314,
+      "w": 450,
+      "h": 31,
+      "text": "Nothing playing",
+      "font": "vt_head",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroRight=music&!mapR&mapL&!mapLs",
+      "showWhen": "!media",
+      "conn": 1,
+      "rate": 2000
+    },
+    {
+      "id": "np_cover_mm",
+      "type": "cover",
+      "class": "content",
+      "z": 5,
       "x": 1490,
-      "y": 376,
+      "y": 153,
+      "w": 236,
+      "h": 236,
+      "radius": 12,
+      "own": true,
+      "toggle": "vetroRight=music&!mapR&mapLs",
+      "conn": 1
+    },
+    {
+      "id": "np_artist_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1490,
+      "y": 417,
+      "w": 330,
+      "h": 29,
+      "text": "{{mediaArtist}}",
+      "font": "vt_artist",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroRight=music&!mapR&mapLs",
+      "showWhen": "media",
+      "ellipsis": true,
+      "conn": 1,
+      "rate": 1000
+    },
+    {
+      "id": "np_title_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1490,
+      "y": 454,
+      "w": 330,
+      "h": 42,
+      "text": "{{mediaTitle}}",
+      "font": "v_title",
+      "color": "fg",
+      "align": "left",
+      "toggle": "vetroRight=music&!mapR&mapLs",
+      "showWhen": "media",
+      "ellipsis": true,
+      "conn": 1,
+      "rate": 1000
+    },
+    {
+      "id": "np_at_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1490,
+      "y": 564,
+      "w": 120,
+      "h": 19,
+      "text": "{{mediaElapsed}}",
+      "font": "vt_time",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroRight=music&!mapR&mapLs",
+      "showWhen": "media",
+      "conn": 1,
+      "rate": 1000
+    },
+    {
+      "id": "np_left_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1700,
+      "y": 564,
+      "w": 120,
+      "h": 19,
+      "text": "{{mediaLeft}}",
+      "font": "vt_time",
+      "color": "dim",
+      "align": "right",
+      "toggle": "vetroRight=music&!mapR&mapLs",
+      "showWhen": "media",
+      "conn": 1,
+      "rate": 1000
+    },
+    {
+      "id": "np_none_mm",
+      "type": "text",
+      "z": 5,
+      "x": 1490,
+      "y": 416,
       "w": 330,
       "h": 31,
       "text": "Nothing playing",
       "font": "vt_head",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroRight=music&!mapR&mapL",
+      "toggle": "vetroRight=music&!mapR&mapLs",
       "showWhen": "!media",
       "conn": 1,
       "rate": 2000
@@ -4957,12 +5118,65 @@
       "type": "rings",
       "class": "content",
       "z": 5,
+      "x": 1212,
+      "y": 158,
+      "w": 100,
+      "h": 340,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "oil",
+          "min": 50,
+          "max": 150,
+          "r": 322,
+          "width": 11,
+          "a0": -36,
+          "a1": 20,
+          "from": "a1",
+          "color": [
+            255,
+            150,
+            60
+          ],
+          "ticks": 4,
+          "mark": [
+            -36,
+            -32
+          ],
+          "zones": [
+            {
+              "above": 126.67,
+              "color": "hot"
+            },
+            {
+              "above": 112.78,
+              "color": "warn"
+            },
+            {
+              "below": 71.11,
+              "color": "cold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ml_oilr_mm",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
       "x": 1342,
       "y": 143,
       "w": 88,
       "h": 300,
       "own": true,
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "center": [
         1120,
@@ -5010,12 +5224,52 @@
       "type": "rings",
       "class": "content",
       "z": 5,
+      "x": 985,
+      "y": 614,
+      "w": 153,
+      "h": 97,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "fuel",
+          "min": 0,
+          "max": 1,
+          "r": 322,
+          "width": 11,
+          "a0": 30,
+          "a1": 84,
+          "from": "a1",
+          "color": [
+            150,
+            190,
+            255
+          ],
+          "ticks": 4,
+          "mark": [
+            80,
+            84
+          ],
+          "lowRange": 80.47
+        }
+      ]
+    },
+    {
+      "id": "ml_fuelr_mm",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
       "x": 1142,
       "y": 545,
       "w": 135,
       "h": 86,
       "own": true,
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "center": [
         1120,
@@ -5050,12 +5304,52 @@
       "type": "rings",
       "class": "content",
       "z": 5,
+      "x": 1138,
+      "y": 512,
+      "w": 124,
+      "h": 146,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "fuel",
+          "min": 0,
+          "max": 1,
+          "r": 322,
+          "width": 11,
+          "a0": 30,
+          "a1": 84,
+          "from": "a1",
+          "color": [
+            150,
+            190,
+            255
+          ],
+          "ticks": 4,
+          "mark": [
+            80,
+            84
+          ],
+          "lowRange": 80.47
+        }
+      ]
+    },
+    {
+      "id": "ml_fuelr2_mm",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
       "x": 1277,
       "y": 455,
       "w": 109,
       "h": 129,
       "own": true,
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "center": [
         1120,
@@ -5090,12 +5384,48 @@
       "type": "rings",
       "class": "content",
       "z": 5,
+      "x": 778,
+      "y": 188,
+      "w": 182,
+      "h": 365,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&showBoost&!mapLs",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "boost",
+          "min": 0,
+          "max": 2.068,
+          "r": 170,
+          "width": 9,
+          "a0": 95,
+          "a1": 315,
+          "from": "a0",
+          "color": [
+            255,
+            180,
+            40
+          ],
+          "ticks": 6,
+          "peak": true
+        }
+      ]
+    },
+    {
+      "id": "ml_boostr_mm",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
       "x": 959,
       "y": 169,
       "w": 161,
       "h": 322,
       "own": true,
-      "toggle": "vetroMap=left&mapL&showBoost",
+      "toggle": "vetroMap=left&mapL&showBoost&mapLs",
       "conn": 3,
       "center": [
         1120,
@@ -5126,12 +5456,48 @@
       "type": "rings",
       "class": "content",
       "z": 5,
+      "x": 960,
+      "y": 188,
+      "w": 134,
+      "h": 82,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&showBoost&!mapLs",
+      "conn": 3,
+      "center": [
+        960,
+        370
+      ],
+      "arcs": [
+        {
+          "signal": "boost",
+          "min": 0,
+          "max": 2.068,
+          "r": 170,
+          "width": 9,
+          "a0": 95,
+          "a1": 315,
+          "from": "a0",
+          "color": [
+            255,
+            180,
+            40
+          ],
+          "ticks": 6,
+          "peak": true
+        }
+      ]
+    },
+    {
+      "id": "ml_boostr2_mm",
+      "type": "rings",
+      "class": "content",
+      "z": 5,
       "x": 1120,
       "y": 169,
       "w": 118,
       "h": 72,
       "own": true,
-      "toggle": "vetroMap=left&mapL&showBoost",
+      "toggle": "vetroMap=left&mapL&showBoost&mapLs",
       "conn": 3,
       "center": [
         1120,
@@ -5161,6 +5527,22 @@
       "id": "ml_oil_l",
       "type": "text",
       "z": 5,
+      "x": 1110,
+      "y": 441,
+      "w": 60,
+      "h": 15,
+      "text": "OIL",
+      "font": "vt_lbl",
+      "color": "accent",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_oil_l_mm",
+      "type": "text",
+      "z": 5,
       "x": 1252,
       "y": 392,
       "w": 60,
@@ -5169,12 +5551,44 @@
       "font": "vt_lbl",
       "color": "accent",
       "align": "left",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_oil",
+      "type": "text",
+      "z": 5,
+      "x": 1088,
+      "y": 464,
+      "w": 100,
+      "h": 21,
+      "text": "{{oil}}",
+      "font": "vt_mid",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "lowWhen": [
+        {
+          "above": 126.67,
+          "color": "hot",
+          "signal": "oil"
+        },
+        {
+          "above": 112.78,
+          "color": "warn",
+          "signal": "oil"
+        },
+        {
+          "below": 71.11,
+          "color": "cold",
+          "signal": "oil"
+        }
+      ],
+      "conn": 3
+    },
+    {
+      "id": "ml_oil_mm",
       "type": "text",
       "z": 5,
       "x": 1221,
@@ -5185,7 +5599,7 @@
       "font": "vt_mid",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "lowWhen": [
         {
           "above": 126.67,
@@ -5209,6 +5623,22 @@
       "id": "ml_oil_u",
       "type": "text",
       "z": 5,
+      "x": 1192,
+      "y": 464,
+      "w": 40,
+      "h": 21,
+      "text": "{{u:temp}}",
+      "font": "vt_deg",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_oil_u_mm",
+      "type": "text",
+      "z": 5,
       "x": 1325,
       "y": 412,
       "w": 40,
@@ -5217,7 +5647,7 @@
       "font": "vt_deg",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "rate": 2000
     },
@@ -5226,12 +5656,31 @@
       "type": "rule",
       "class": "content",
       "z": 5,
+      "x": 1104,
+      "y": 494,
+      "w": 132,
+      "h": 3,
+      "own": true,
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "color": [
+        170,
+        190,
+        215
+      ],
+      "alpha": 0.5
+    },
+    {
+      "id": "ml_rule_mm",
+      "type": "rule",
+      "class": "content",
+      "z": 5,
       "x": 1247,
       "y": 439,
       "w": 116,
       "h": 3,
       "own": true,
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "color": [
         170,
@@ -5244,6 +5693,26 @@
       "id": "ml_fuel",
       "type": "text",
       "z": 5,
+      "x": 1088,
+      "y": 509,
+      "w": 100,
+      "h": 21,
+      "text": "{{range}}",
+      "font": "vt_mid",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "lowWhen": {
+        "signal": "range",
+        "below": 80.47,
+        "color": "accent"
+      },
+      "conn": 3
+    },
+    {
+      "id": "ml_fuel_mm",
+      "type": "text",
+      "z": 5,
       "x": 1221,
       "y": 451,
       "w": 100,
@@ -5252,7 +5721,7 @@
       "font": "vt_mid",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "lowWhen": {
         "signal": "range",
         "below": 80.47,
@@ -5264,6 +5733,26 @@
       "id": "ml_fuel_u",
       "type": "text",
       "z": 5,
+      "x": 1192,
+      "y": 515,
+      "w": 40,
+      "h": 18,
+      "text": "{{u:distLc}}",
+      "font": "vt_small",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "lowWhen": {
+        "signal": "range",
+        "below": 80.47,
+        "color": "accent"
+      },
+      "conn": 3
+    },
+    {
+      "id": "ml_fuel_u_mm",
+      "type": "text",
+      "z": 5,
       "x": 1325,
       "y": 457,
       "w": 40,
@@ -5272,7 +5761,7 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "lowWhen": {
         "signal": "range",
         "below": 80.47,
@@ -5284,6 +5773,22 @@
       "id": "ml_fuel_l",
       "type": "text",
       "z": 5,
+      "x": 1110,
+      "y": 536,
+      "w": 60,
+      "h": 15,
+      "text": "FUEL",
+      "font": "vt_lbl",
+      "color": "cool",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_fuel_l_mm",
+      "type": "text",
+      "z": 5,
       "x": 1252,
       "y": 476,
       "w": 60,
@@ -5292,12 +5797,28 @@
       "font": "vt_lbl",
       "color": "cool",
       "align": "left",
-      "toggle": "vetroMap=left&mapL",
+      "toggle": "vetroMap=left&mapL&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_boost_l",
+      "type": "text",
+      "z": 5,
+      "x": 858,
+      "y": 403,
+      "w": 80,
+      "h": 15,
+      "text": "BOOST",
+      "font": "vt_lbl",
+      "color": "accent",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&showBoost&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_boost_l_mm",
       "type": "text",
       "z": 5,
       "x": 1030,
@@ -5308,12 +5829,29 @@
       "font": "vt_lbl",
       "color": "accent",
       "align": "left",
-      "toggle": "vetroMap=left&mapL&showBoost",
+      "toggle": "vetroMap=left&mapL&showBoost&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_boost_v",
+      "type": "text",
+      "z": 5,
+      "x": 822,
+      "y": 420,
+      "w": 90,
+      "h": 27,
+      "text": "{{boost}}",
+      "font": "vt_val",
+      "color": "fg",
+      "align": "right",
+      "toggle": "vetroMap=left&mapL&showBoost&!mapLs",
+      "rate": 45,
+      "own": true,
+      "conn": 3
+    },
+    {
+      "id": "ml_boost_v_mm",
       "type": "text",
       "z": 5,
       "x": 988,
@@ -5324,13 +5862,29 @@
       "font": "vt_val",
       "color": "fg",
       "align": "right",
-      "toggle": "vetroMap=left&mapL&showBoost",
+      "toggle": "vetroMap=left&mapL&showBoost&mapLs",
       "rate": 45,
       "own": true,
       "conn": 3
     },
     {
       "id": "ml_boost_u",
+      "type": "text",
+      "z": 5,
+      "x": 916,
+      "y": 431,
+      "w": 44,
+      "h": 18,
+      "text": "{{u:boostLc}}",
+      "font": "vt_small",
+      "color": "dim",
+      "align": "left",
+      "toggle": "vetroMap=left&mapL&showBoost&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_boost_u_mm",
       "type": "text",
       "z": 5,
       "x": 1081,
@@ -5341,12 +5895,28 @@
       "font": "vt_small",
       "color": "dim",
       "align": "left",
-      "toggle": "vetroMap=left&mapL&showBoost",
+      "toggle": "vetroMap=left&mapL&showBoost&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_bs0",
+      "type": "text",
+      "z": 5,
+      "x": 928,
+      "y": 501,
+      "w": 40,
+      "h": 15,
+      "text": "0",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs0_mm",
       "type": "text",
       "z": 5,
       "x": 1089,
@@ -5357,12 +5927,28 @@
       "font": "vt_lbl",
       "color": "dim",
       "align": "center",
-      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_bs10",
+      "type": "text",
+      "z": 5,
+      "x": 805,
+      "y": 392,
+      "w": 40,
+      "h": 15,
+      "text": "10",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs10_mm",
       "type": "text",
       "z": 5,
       "x": 981,
@@ -5373,12 +5959,28 @@
       "font": "vt_lbl",
       "color": "dim",
       "align": "center",
-      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_bs20",
+      "type": "text",
+      "z": 5,
+      "x": 875,
+      "y": 243,
+      "w": 40,
+      "h": 15,
+      "text": "20",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs20_mm",
       "type": "text",
       "z": 5,
       "x": 1043,
@@ -5389,12 +5991,28 @@
       "font": "vt_lbl",
       "color": "dim",
       "align": "center",
-      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&mapLs",
       "conn": 3,
       "rate": 2000
     },
     {
       "id": "ml_bs30",
+      "type": "text",
+      "z": 5,
+      "x": 1038,
+      "y": 266,
+      "w": 40,
+      "h": 15,
+      "text": "30",
+      "font": "vt_lbl",
+      "color": "dim",
+      "align": "center",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&!mapLs",
+      "conn": 3,
+      "rate": 2000
+    },
+    {
+      "id": "ml_bs30_mm",
       "type": "text",
       "z": 5,
       "x": 1186,
@@ -5405,7 +6023,7 @@
       "font": "vt_lbl",
       "color": "dim",
       "align": "center",
-      "toggle": "vetroMap=left&mapL&showBoost&uPress=us",
+      "toggle": "vetroMap=left&mapL&showBoost&uPress=us&mapLs",
       "conn": 3,
       "rate": 2000
     },

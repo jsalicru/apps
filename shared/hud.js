@@ -457,7 +457,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'horizonFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroMap', 'vetroMapMusic', 'revScale'];
+const HARD_KEYS = ['hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'apexFont', 'horizonFont', 'smoothRevs', 'apexDial', 'mapInTheme', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroMap', 'vetroMapMusic', 'vetroMapDial', 'revScale'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -975,6 +975,9 @@ class HudApp {
         // "mapL" / "mapR": not saved, the map is up in Vetro's left panel ("vetroMap" left: Map + Music) / its right one
         if (key === 'mapL') return this.setting('mapUp') === true && this.setting('vetroMap') === 'left';
         if (key === 'mapR') return this.setting('mapUp') === true && this.setting('vetroMap') !== 'left';
+        // "mapLs": not saved, Map + Music's map is up with the "Tach with the map" setting on smaller (vetroMapDial small):
+        // the dial drawn smaller and further right, now playing in one column (gen_vetro.py MLX)
+        if (key === 'mapLs') return this.setting('mapL') === true && this.ctx.settings.get('vetroMapDial') === 'small';
         // "vetroMap": from the on / off setting "Map + Music" (0.31.3: one tap flips it, so a favorite button saved on that
         // row can swap the map's side); 0.31.0's choice setting of the same name still counts until that's been set
         if (key === 'vetroMap') {

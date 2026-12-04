@@ -70,14 +70,15 @@ LEFT_ML = [LEFT[0], MAP_L[1], MAP_L[1] + MAP_L[3], LEFT[3]]
 RIGHT_ML = [MAP_L[1], MAP_L[1] + MAP_L[3], right_x(MAP_L[1]), right_x(MAP_L[1] + MAP_L[3])]
 COV_ML, ML_COV_Y = 200, RIGHT_ML[0] + 50
 # (jsalicru, Dec 4 2026: "with the map up on the left, the tach offset to the right some to get more space for the map,
-# then work on the layout of the music side") while Map + Music's map shows, the dial is drawn smaller and further right
+# then work on the layout of the music side"; "give me the option on the tach size": setting "Tach with the map",
+# vetroMapDial big / small, hud.js "mapLs") while Map + Music's map shows with it on small, the dial is drawn smaller and further right
 # (MLX, MLY, MLR; its text, needle and arcs moved and scaled round it, the same fonts), so ~200 px more of the map is in
 # view; its bezel stays above BMW's gear gap (x 1214 on, from y 652) and above the strip, so no foot. Now playing then
 # stands in one column right of the dial: the heading, the cover, the artist, the song, the progress.
 MLX, MLY, MLR = 1120, 330, 300
 MS = MLR / float(R)                                      # 0.88
 MLM_X = 1490                                             # the music column's left end (clear of the dial's bezel)
-COV_MM, MM_COV_Y = 236, RIGHT_ML[0] + 76                 # its cover and the cover's top
+COV_MM, MM_COV_Y = 236, RIGHT_ML[0] + 116                # its cover and the cover's top
 EDGE_R, EDGE_W = 322, 11                                 # the edge arcs: radius, width
 RING_R, RING_W = 170, 9                                  # the boost ring
 BOOST_A = (95, 315)                                      # screen deg (0 at three o'clock, clockwise)                                        # the car's arrow in the middle of the part in view (x ~1340 to ~1870)
@@ -254,11 +255,11 @@ def build(fonts):
                     'coldLimit': [48.89, 71.11, 4000], 'yellowLines': 2, 'waveBelow': 1200, 'revCurves': REV_CURVES, 'revTails': REV_TAILS})
     d0 = widgets[-1]
     d0['toggle'] = 'vetroMap=right'
-    dml = dict(d0, id='dash_ml', toggle='vetroMap=left&!mapL', hole=MAP_L, holeAim=MAP_L_AIM, mapNoBars=True,
+    dml = dict(d0, id='dash_ml', toggle='vetroMap=left&!mapLs', hole=MAP_L, holeAim=MAP_L_AIM, mapNoBars=True,
                mapLeft=LEFT_ML, mapRight=RIGHT_ML, mapMedia=[MX, ML_COV_Y + COV_ML + 150, NP_END - MX])
     widgets.append(dml)
     # (Dec 4 2026) the same while the map shows, the dial smaller and right (MLX, MLY, MLR), now playing in its column
-    widgets.append(dict(dml, id='dash_mlm', toggle='vetroMap=left&mapL', tach=[MLX, MLY, MLR, START, SWEEP, THOUSANDS],
+    widgets.append(dict(dml, id='dash_mlm', toggle='vetroMap=left&mapLs', tach=[MLX, MLY, MLR, START, SWEEP, THOUSANDS],
                         mapMedia=[MLM_X, MM_COV_Y + COV_MM + 150, NP_END - MLM_X]))
 
     # --- the dial's foot in BMW's strip (y 660 on): the same dash shader on a small layer left of the gear gap, plain
@@ -345,12 +346,14 @@ def build(fonts):
 
     # --- the right panel: the drive mode by its stroke, the heading, the car, the tyres' readings in their boxes
     text('mode', tx + 30, RIGHT[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='!mapL')
-    text('mode_ml', MLM_X, RIGHT_ML[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='mapL')
+    text('mode_ml', tx + 30, RIGHT_ML[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='mapL&!mapLs')
+    text('mode_mm', MLM_X, RIGHT_ML[0] + 24, 400, '{{mode}}', 'vt_mode', 'accent', 'left', toggle='mapLs')
     # the heading: the tyres or now playing (none over the gauges while the map shows)
     hx = MX
     text('tyre_head', hx, RIGHT[0] + 86, 200, 'Tires', 'vt_head', 'head', 'left', toggle='vetroRight=tires&!mapR')
     text('music_head', MX + COV + 26, COV_Y + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR&!mapL')
-    text('music_head_ml', MLM_X, MM_COV_Y - 14, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR&mapL')
+    text('music_head_ml', MX + COV_ML + 26, ML_COV_Y + 40, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR&mapL&!mapLs')
+    text('music_head_mm', MLM_X, MM_COV_Y - 14, 260, 'Now Playing', 'vt_head', 'head', 'left', toggle='vetroRight=music&!mapR&mapLs')
     # the car and the tyres' readings (setting "vetroRight" tires, the map down)
     cx_, cy_, dx_, dy_ = CAR
     cw, bh, pf, py, ty = 150, 37, 'vt_tp', 40, 64
@@ -365,7 +368,8 @@ def build(fonts):
     # now playing (setting "vetroRight" music, the map down): the song, the artist under it, the progress track (the
     # shader's) with the time gone and the time left under its ends; a quiet line while nothing plays
     # (Nov 30) a smaller set while Map + Music's map shows (the right panel then as tall as the map window)
-    for sfx, mx_, cov, cy, mtg in (('', MX, COV, COV_Y, '&!mapL'), ('_ml', MLM_X, COV_MM, MM_COV_Y, '&mapL')):
+    for sfx, mx_, cov, cy, mtg in (('', MX, COV, COV_Y, '&!mapL'), ('_ml', MX, COV_ML, ML_COV_Y, '&mapL&!mapLs'),
+                                   ('_mm', MLM_X, COV_MM, MM_COV_Y, '&mapLs')):
         tg = 'vetroRight=music&!mapR' + mtg
         my = cy + cov + 150                              # the progress track's middle ("media" / "mapMedia")
         widgets.append({'id': 'np_cover' + sfx, 'type': 'cover', 'class': 'content', 'z': 5, 'x': mx_, 'y': cy, 'w': cov, 'h': cov,
@@ -455,9 +459,9 @@ def build(fonts):
                 continue
             w['rate'] = 2000 if all(t.startswith('u:') for t in toks) else 1000
     # --- Map + Music with the map up (Dec 4 2026): the dial's own widgets moved and scaled round the smaller dial at MLX,
-    #     MLY, MLR. Text keeps its size (the same fonts), its box's centre moves; layer pieces (the needle, the arcs, the
-    #     rule) scale with it. Shown in both: a copy for the map (mapL), the original without it; Map + Music's own (ml_,
-    #     gear_m, prog_m) moved in place. The foot in the strip is not needed then.
+    #     MLY, MLR, with "Tach with the map" on small (mapLs). Text keeps its size (the same fonts), its anchor moves; layer
+    #     pieces (the needle, the arcs, the rule) scale with it. Each a copy (_mm, mapLs), the original otherwise. The foot
+    #     in the strip is not needed then.
     def place(w, scale_box):
         a = dict(w)
         # text: its anchor moves (the left end of left-aligned text, the right end of right-aligned), so a number and
@@ -482,15 +486,13 @@ def build(fonts):
         dial = i in ('speed', 'speed_u', 'needle') or (i[0] == 'n' and i[1:2].isdigit())
         mine = i.startswith('ml_') or i in ('gear_m', 'prog_m')
         if i == 'dash_low':
-            w['toggle'] = both_(w.get('toggle'), '!mapL')
-        if dial:
+            w['toggle'] = both_(w.get('toggle'), '!mapLs')
+        if dial or mine:
             c = place(w, w['type'] != 'text')
             c['id'] = i + '_mm'
-            c['toggle'] = both_(w.get('toggle'), 'mapL')
-            w['toggle'] = both_(w.get('toggle'), '!mapL')
+            c['toggle'] = both_(w.get('toggle'), 'mapLs')
+            w['toggle'] = both_(w.get('toggle'), '!mapLs')
             out += [w, c]
-        elif mine:
-            out.append(place(w, w['type'] != 'text'))
         else:
             out.append(w)
     widgets = out
