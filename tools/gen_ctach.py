@@ -223,7 +223,7 @@ def right_screen(rx0, rx1):
     c = 3
     out = [
         txt('clock', x, 140, 200, 44, '{{time}}', 'hz_val', 'fg', 'left', c, fontDy=7),
-        txt('ampm', x + 146, 166, 40, 20, '{{ampmLc}}', 'hz_unit', LABEL, 'left', c),
+        txt('ampm', x + 186, 166, 40, 20, '{{ampmLc}}', 'hz_unit', LABEL, 'left', c),
         txt('amb', 1580, 140, 170, 44, '{{ambient}}', 'hz_val', 'fg', 'right', c, fontDy=7),
         txt('amb_u', 1756, 166, 40, 20, '{{u:temp}}', 'hz_unit', LABEL, 'left', c),
         {'id': 'rule_r', 'type': 'rule', 'z': 5, 'x': x, 'y': 210, 'w': 500, 'h': 2, 'color': RULE[:3], 'conn': c},
