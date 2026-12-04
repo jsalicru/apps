@@ -746,6 +746,9 @@ def rev_texts():
 EU['econ']['cham'] = eu_econ_cham()      # it needs place()
 
 
+CORNERS = []
+
+
 def layout():
     m3 = 'redline=' + '|'.join(str(r) for r in M3_REDLINES)
     widgets = (build(EU, 'dash_eu', 'units=metric&!' + m3) + build(US, 'dash_us', 'units=us&!' + m3)
@@ -765,11 +768,14 @@ def layout():
                   'figures are text widgets. Lamps are never lit (the app cannot read them); BMW draws its own turn arrows over the cluster. The warning-light strips '
                   'cover BMW\'s bottom row but for holes where its range, drive mode, gear letter and electric range show; the clock '
                   'and outside temperature are on the LCD\'s second row. Widget reference: shared/hud.js header.',
-        'widgets': widgets,
+        'widgets': widgets + CORNERS,
     }
 
 
 if __name__ == '__main__':
+    import bezel_corners
+    # the outer top corners end on the G80 bezel's curve (Dec 4 2026), a chrome-grey rim along it
+    CORNERS = bezel_corners.make('.', 'e3', rim=(120, 120, 126), conn=1)
     out = sys.argv[1] if len(sys.argv) > 1 else 'apps/cluster_themes/hud/layouts/e36.json'
     data = layout()
     with open(out, 'w') as f:

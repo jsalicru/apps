@@ -371,9 +371,13 @@ const VERDICT = {
 const M_STRIPE = [[79, 180, 255, 255], [47, 91, 216, 255], [232, 38, 45, 255]];
 
 /** A colour from a role name ("fg") or a literal [r,g,b,a]. */
+// the warning colours every theme shares unless it has its own (Dec 4 2026, one set across themes: Sweep's): cold blue,
+// warm orange, hot red, low-range yellow
+const WARN_ROLES = { cold: [64, 150, 255, 255], warn: [255, 138, 18, 255], hot: [240, 60, 50, 255], low: [255, 208, 40, 255] };
+
 function color(theme, c) {
     if (Array.isArray(c)) return c;
-    return theme[c] || theme.fg;
+    return theme[c] || WARN_ROLES[c] || theme.fg;
 }
 
 /** A theme with its whites and greys at brightness k (0..1): the night colours (Cluster Themes "nightDim"). */

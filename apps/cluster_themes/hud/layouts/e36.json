@@ -9275,6 +9275,32 @@
       "color": "mark",
       "align": "center",
       "toggle": "redline=7000|7200|7500"
+    },
+    {
+      "id": "corner_l",
+      "type": "art",
+      "art": "e3_corner_l",
+      "class": "content",
+      "z": 8,
+      "x": 0,
+      "y": 0,
+      "w": 440,
+      "h": 300,
+      "own": true,
+      "conn": 1
+    },
+    {
+      "id": "corner_r",
+      "type": "art",
+      "art": "e3_corner_r",
+      "class": "content",
+      "z": 8,
+      "x": 1470,
+      "y": 0,
+      "w": 450,
+      "h": 300,
+      "own": true,
+      "conn": 1
     }
   ]
 }

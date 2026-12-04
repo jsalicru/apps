@@ -3,7 +3,9 @@
 on the bench. Fitted to a 2022 M3 from car photos (Nov 2026): BMW draws two black boxes over this theme, at about
 x 811-1053, y 297-390 and x 1232-1320, y 330-400. The map window follows the black six-sided area in the middle of
 BMW's own M layout, inset a little so its grey side panels and red marks stay covered."""
-import json, math, os
+import json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from warn_colors import for_text as warn_for, RANGE_LOW  # noqa: E402  (one set of warning colours, Dec 4 2026)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, '..', 'apps', 'cluster_themes', 'hud')
@@ -60,7 +62,7 @@ WIDE = dict(u_hero='e_hero', u_speed='e_speed', u_gear='e_gear', u_gearbig='e_ge
 def text(id, x, y, w, s, font, color='fg', align='left', **kw):
     """x is the left, middle or right edge by align, y the middle of the text."""
     font = WIDE.get(font, font)
-    if 'lowWhen' in kw and kw['lowWhen'].get('font'): kw['lowWhen'] = dict(kw['lowWhen'], font=WIDE.get(kw['lowWhen']['font'], kw['lowWhen']['font']))
+    if 'lowWhen' in kw and isinstance(kw['lowWhen'], dict) and kw['lowWhen'].get('font'): kw['lowWhen'] = dict(kw['lowWhen'], font=WIDE.get(kw['lowWhen']['font'], kw['lowWhen']['font']))
     h = cell(font)
     left = x if align == 'left' else x - w // 2 if align == 'center' else x - w
     return dict(id=id, type='text', z=5, x=round(left), y=round(y - h / 2), w=w, h=h, text=s, font=font, color=color, align=align, **kw)
@@ -118,7 +120,7 @@ widgets += [
     text('eth_r', 300, 682, 160, 'E{{ethanol}}', 't_label', toggle='showEthanol&intakeBar'),
     # miles to empty, bold and yellow under 60 miles (the car sends km)
     text('rng', 60, 682, 200, '{{range}} {{u:distLc}}', 't_label', align='left', toggle='intakeBar',
-         lowWhen=dict(signal='range', below=round(60 * 1.609344, 2), color='low', font='u_bold')),
+         lowWhen=dict(signal='range', below=RANGE_LOW, color='low', font='u_bold')),
     text('ambient', 1820, 682, 100, '{{ambient}}', 't_label', align='right'),
     text('ambient_unit', 1825, 682, 40, '{{u:temp}}', 't_label', 'dim'),
     # the song (Dec 4 2026): along the strip from just past BMW's seat-belt light (x 587 .. 626) to the gear area
@@ -132,13 +134,14 @@ for id, label, val, unit, small, big, cond in (
         ('oil', 'OIL', '{{oil}}', '{{u:temp}}', (1540, 530), (1300, 460), None),
         ('water', 'WATER', '{{coolant}}', '{{u:temp}}', (1540, 610), (1300, 575), None)):
     on = lambda m: dict(toggle=cond, toggle2=m) if cond else dict(toggle=m)
+    warn = dict(lowWhen=warn_for(val)) if warn_for(val) else {}
     x, y = small
     widgets += [text(id + '_label', x, y, 140, label, 't_label', 'dim', **on('mapWindow')),
-                text(id + '_val', x + 272 + (8 if cond is None and x > 60 else 0), y, 100, val, 't_label', align='right', **on('mapWindow')),
+                text(id + '_val', x + 272 + (8 if cond is None and x > 60 else 0), y, 100, val, 't_label', align='right', **on('mapWindow'), **warn),
                 text(id + '_unit', x + 277 + (8 if cond is None and x > 60 else 0), y, 48, unit, 't_label', 'dim', **on('mapWindow'))]
     x, y = big
     widgets += [text(id + '_big_label', x, y, 220, label, 't_label', 'dim', **on('!mapWindow')),
-                text(id + '_big_val', x + 500, y - 3, 150, val, 'u_val', align='right', **on('!mapWindow')),
+                text(id + '_big_val', x + 500, y - 3, 150, val, 'u_val', align='right', **on('!mapWindow'), **warn),
                 text(id + '_big_unit', x + 506, y, 58, unit, 't_label', 'dim', **on('!mapWindow'))]
 layout = dict(schemaVersion=2, name='Sweep', theme='sweep',
               _about='A digital dash with a rev sweep along the hood line and a map window. Written by tools/gen_sweep_layout.py.',
