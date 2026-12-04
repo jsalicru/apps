@@ -203,7 +203,7 @@
  *             under it): the glass's top edge is an arc, centre / radius "arc" [cx, cy, R] (panel px), its scale from "ang"
  *             [a0, a1] (degrees clockwise from 12) over 0..8000 rpm; lit to the revs, the light pours into the glass, a point
  *             rides the head, coloured by the theme's "glassLight" { stops: 3 rgb, at: [4 of 0..1] }; "box" [half width,
- *             base y] bounds the glass; "mapHole" [x, y, w, h]: no light there (the map's window, on the map view's widget).
+ *             base y] bounds the glass; "mapHole" [x, y, w, h]: no light there (the map's window, on the map view's widget); "mapFade" [inset, fade, side] px: the light fades out there as the map fades in (its top an arc "inset" px inside the edge).
  *   art       image layer (art.js): a picture from hud/art/<"art">.json (made by a tools/gen_*.py), sent once, night-dimmed.
  *   chprog    image layer (art.js): now playing's progress, a thin line with a dot at the played end (nothing while
  *             nothing plays).
@@ -3273,6 +3273,7 @@ class HudApp {
             c.uniform(ref, 'u_ang', [rad(w.ang[0]), rad(w.ang[1])]);
             c.uniform(ref, 'u_box', w.box);
             c.uniform(ref, 'u_hole', H ? [H[0], H[1], H[0] + H[2], H[1] + H[3]] : [0, 0, 0, 0]);
+            c.uniform(ref, 'u_fade', w.mapFade || [0, 1, 0.001]);
             [0, 1, 2].forEach((i) => c.uniform(ref, 'u_c' + i, rgb(G.stops[i])));
             c.uniform(ref, 'u_at', G.at);
             c.uniform(ref, 'u_value', [0]);

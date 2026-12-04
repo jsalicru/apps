@@ -4,6 +4,8 @@ Newest first. Dates are when the build was pushed.
 
 ## Dec 4 2026
 
+- **P3 Clusters 0.34.3 (Horizon map fade, one shader change):** with the Waze map up, the map rises out of the dark glass under an arc that follows the rev counter, and its sides and foot fade into the glass; the rev light pours down over the top and fades out where the map begins, with no seam. The change is in Horizon's own shader `hglass` (its map cut-out is now soft and arc-shaped: one new uniform, 858 tokens, still branchless). Nothing else changes, so if the cluster misbehaves in the map view, this is the one new thing; 0.34.2 is the build to go back to.
+
 - **P3 Clusters 0.34.2 (Horizon polish):** Horizon's type is now Michroma (wide, squared), with a new "Type" setting to switch back to Classic (Inter). The Calibration grid is in the drive-mode theme lists too, so it can be picked while "Change with the drive mode" is on. The visible-area outline (shared/visible.js) is checked against a G80 grid photo. No shader changes.
 
 ## Dec 3 2026
