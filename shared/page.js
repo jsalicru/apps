@@ -13,6 +13,9 @@
  *       look: { name: 'Themes', style: 'hero' | 'cards', tags: { gt3: 'race dash', ... } },
  *       tabs: ['look', 'readouts', 'badge', 'map', 'alerts', 'gmeter', 'settings'],
  *       settings: ['units', 'clock', ...],          // the Settings tab's rows, in order
+ *       settingThemes: { key: [themes] },           // a setting shown only while one of these themes is on
+ *       themeSettings: { theme: [keys] },           // a theme that shows only these settings
+ *       themeTabs: { theme: [tabs] },               // a theme that shows only these tabs
  *   }).start();
  *
  * Theme pictures: previews.js (shot on the bench by tools/previews.py; the centre screen can't draw our
@@ -150,6 +153,8 @@ class Page {
         // the page under an open list takes no taps: the list (and a tap beside it to close) does
         const target = cv.target;
         if (this.picker || this.confirm) cv.target = function () { return this; };
+        const tabs = this.tabsNow();
+        if (tabs.indexOf(this.tab) < 0) this.tab = tabs[0];
         this.rail(cv, bottom);
         const body = { look: this.lookTab, readouts: this.readoutsTab, position: this.positionTab, map: this.mapTab, colours: this.coloursTab, badge: this.badgeTab, alerts: this.alertsTab, gmeter: this.gmeterTab, settings: this.settingsTab }[this.tab];
         if (body) body.call(this, cv, bottom);
@@ -187,8 +192,8 @@ class Page {
 
     rail(cv, bottom) {
         cv.fillRect(RAIL.x + RAIL.w + 15, 50, 1, bottom - 56, C.line);
-        const R = this.cfg.tabs.length > 6 ? RAIL7 : RAIL, dy = (66 - R.h) / 2;
-        this.cfg.tabs.forEach((id, i) => {
+        const tabs = this.tabsNow(), R = tabs.length > 6 ? RAIL7 : RAIL, dy = (66 - R.h) / 2;
+        tabs.forEach((id, i) => {
             const x = R.x, y = R.y + i * (R.h + R.gap), w = R.w, h = R.h, sel = id === this.tab;
             if (sel) {
                 cv.card(x, y, w, h, 12, [[0, A(C.blue, 0.30)], [1, A(C.blueDeep, 0.10)]]);
@@ -200,6 +205,12 @@ class Page {
             cv.text(this.tabValue(id), x + 64, y + 53 - dy * 1.5, 15, sel ? A(C.blueHi, 0.95) : C.dim, { literal: true });
             cv.target(x, y, w, h, () => { this.tab = id; this.picker = null; this.kick(); }, 'tab:' + id, 12);
         });
+    }
+    /** The tabs for the theme on the cluster now: cfg.themeTabs[theme] when it lists them (a theme with less to set), else all. */
+    tabsNow() {
+        const only = (this.cfg.themeTabs || {})[this.hud.activeName];
+        const t = only ? this.cfg.tabs.filter((id) => only.indexOf(id) >= 0) : this.cfg.tabs;
+        return t.length ? t : this.cfg.tabs;
     }
     tabName(id) { return id === 'look' ? this.cfg.look.name : TAB[id].name; }
     tabValue(id) {
@@ -621,7 +632,9 @@ class Page {
         const on = this.hud.activeName, st = this.cfg.settingThemes || {};
         const own = !!(on && on !== 'off' && Object.keys(st).length && this.item('hudLayout')
             && (this.item('hudLayout').options || []).some((o) => o[0] === on));
-        let keys = this.cfg.settings.filter((k) => this.item(k) && (!own || !st[k] || st[k].indexOf(on) >= 0));
+        // a theme in cfg.themeSettings shows only the settings listed for it (Stock + map: next to nothing is ours)
+        const only = own && (this.cfg.themeSettings || {})[on];
+        let keys = this.cfg.settings.filter((k) => this.item(k) && (only ? only.indexOf(k) >= 0 : (!own || !st[k] || st[k].indexOf(on) >= 0)));
         const themeName = own ? ((this.item('hudLayout') && (this.item('hudLayout').options || []).find((o) => o[0] === on)) || [on, on])[1] : null;
         label(cv, CX, 70, themeName ? 'Settings · ' + themeName : 'Settings');
         // more settings than fit (Cluster Themes' 27, Nov 23 2026: the last rows of each column fell off the screen):

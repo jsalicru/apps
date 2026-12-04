@@ -74,6 +74,9 @@ mgu.run({
                 vetroMapMusic: ['vetro'], vetroMapDial: ['vetro'], vetroRight: ['vetro'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroBright: ['vetro'], vetroPeak: ['vetro'],
                 ctachDial: ['ctach'],
             },
+            // Stock + map draws only the map and our speed: just its own tabs and settings (Jose, Dec 4 2026)
+            themeTabs: { stockmap: ['look', 'map', 'settings'] },
+            themeSettings: { stockmap: ['units', 'nightDim', 'demo', 'copyLogsUsb'] },
             settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'gearGap', 'sweepColor', 'revScale', 'sweepCenter', 'intakeBar', 'showEthanol', 'shiftFlash', 'shiftLight', 'nightDim', 'backdrops', 'apexBackdrop', 'apexFont', 'horizonFont', 'ctachDial', 'tachStyle', 'apexZones', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'vetroMapMusic', 'vetroMapDial', 'vetroRight', 'vetroDial', 'vetroRev', 'vetroBright', 'vetroPeak', 'cameraNotch', 'demo', 'copyLogsUsb'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],

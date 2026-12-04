@@ -25,6 +25,18 @@ SPEED_Y, SPEED_H = 588, 55              # sm_speed: cell height 55 (bake_fonts.p
 UNIT_Y, UNIT_H = 616, 27                # sm_unit: cell height 27, its foot on the speed's
 GEAR_GAP = (1214, 1525)                 # BMW's gear window in the strip: never covered
 BELT = (587, 663, 626, 700)             # BMW's seat-belt light and its speed-limit sign (x 515-580, y 603-657): kept clear
+# the map's edges (Jose's car photo, Dec 4 2026): every side fades into black over FADE px, the top corners (by the 140 / 160
+# of the speedometer and the 6 of the rev counter) round off widely, the foot's a little
+FADE = 44
+R_TOP, R_FOOT = 120, 32
+# BMW's map view leaves a fine line from the speedometer's 60 to the map's left edge (x 282-444, y ~407 off the photo):
+# covered with a soft black bar while the map shows
+LINE = [270, 396, 184, 24]              # x, y, w, h of its cover
+# BMW's directions in the middle of the bottom (Jose, Dec 4 2026: hide them there only): its junction drawing behind our
+# speed (x ~750-1140, up to the frame line at y ~622) and the road signs + street in the strip (x ~784-1140, y 659-713,
+# room for a longer street up to the gear window); black while the map shows. The seat-belt light (x 587-626) stays.
+NAV = [640, 540, 570, 180]              # the picture's box
+NAV_RECTS = [(745, 540, 1140, 619), (650, 650, 1205, 720)]
 
 
 def layout():
@@ -32,6 +44,13 @@ def layout():
     # the map window: a see-through fill whose hole is the map (the map is hosted under it, 1:1)
     w.append({'id': 'win', 'type': 'fill', 'class': 'content', 'z': 1, 'x': MAP[0], 'y': MAP[1], 'w': MAP[2], 'h': MAP[3],
               'color': [0, 0, 0, 0], 'hole': MAP, 'holeWhen': 'mapUp', 'holeInset': 0, 'holeRadius': 0, 'holeAim': AIM})
+    # the map's soft edges and rounded corners, and the cover for BMW's line: black pictures over the map, only with it
+    w.append({'id': 'edge', 'type': 'art', 'art': 'sm_mapedge', 'class': 'content', 'z': 2, 'x': MAP[0], 'y': MAP[1],
+              'w': MAP[2], 'h': MAP[3], 'own': True, 'toggle': 'mapUp'})
+    w.append({'id': 'line', 'type': 'art', 'art': 'sm_line', 'class': 'content', 'z': 2, 'x': LINE[0], 'y': LINE[1],
+              'w': LINE[2], 'h': LINE[3], 'toggle': 'mapUp'})
+    w.append({'id': 'nav', 'type': 'art', 'art': 'sm_navcover', 'class': 'content', 'z': 2, 'x': NAV[0], 'y': NAV[1],
+              'w': NAV[2], 'h': NAV[3], 'toggle': 'mapUp'})
     # the speed, only while the map covers BMW's own
     w.append({'id': 'speed', 'type': 'text', 'z': 5, 'x': SPEED_RIGHT - 210, 'y': SPEED_Y, 'w': 210, 'h': SPEED_H,
               'text': '{{speed}}', 'font': 'sm_speed', 'color': 'fg', 'align': 'right', 'rate': 45, 'toggle': 'mapUp'})
@@ -47,7 +66,66 @@ def layout():
     }
 
 
+def _ss(v):
+    import numpy as np
+    v = np.clip(v, 0, 1)
+    return v * v * v * (v * (v * 6 - 15) + 10)
+
+
+def _save_art(name, a):
+    """hud/art/<name>.json: black, its alpha a (rows x cols, 0..1, 3x oversampled), scaled down to size."""
+    import base64, io
+    import numpy as np
+    from PIL import Image
+    h, w = a.shape[0] // 3, a.shape[1] // 3
+    rgba = np.zeros(a.shape + (4,), np.uint8)
+    rgba[..., 3] = (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+    im = Image.fromarray(rgba, 'RGBA').resize((w, h), Image.LANCZOS)
+    b = io.BytesIO()
+    im.save(b, 'PNG', optimize=True)
+    with open(os.path.join(ROOT, 'apps', 'cluster_themes', 'hud', 'art', name + '.json'), 'w') as f:
+        json.dump({'w': w, 'h': h, 'png': base64.b64encode(b.getvalue()).decode('ascii')}, f)
+
+
+def _grid(x, y, w, h):
+    import numpy as np
+    Y, X = np.meshgrid(np.arange(h * 3) / 3.0 + y + 0.5 / 3, np.arange(w * 3) / 3.0 + x + 0.5 / 3, indexing='ij')
+    return X, Y
+
+
+def edge_alpha(X, Y):
+    """How black the edge picture is at render px (X, Y): 1 on the window's rim, 0 inside past FADE."""
+    import numpy as np
+    x0, y0, w, h = MAP
+    cx, cy = x0 + w / 2.0, y0 + h / 2.0
+    r = np.where(Y < cy, R_TOP, R_FOOT)
+    qx = np.abs(X - cx) - (w / 2.0 - r)
+    qy = np.abs(Y - cy) - (h / 2.0 - r)
+    inside = -(np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r)   # px inside the rim
+    return 1 - _ss(inside / FADE)
+
+
+def line_alpha(X, Y):
+    x, y, w, h = LINE
+    return _ss((X - x) / 8.0) * _ss((Y - y) / 5.0) * _ss((y + h - Y) / 5.0)
+
+
+def nav_alpha(X, Y):
+    import numpy as np
+    a = np.zeros(X.shape)
+    for x0, y0, x1, y1 in NAV_RECTS:
+        a = np.maximum(a, _ss((X - x0) / 10.0) * _ss((x1 - X) / 10.0) * _ss((Y - y0) / 4.0) * _ss((y1 - Y) / 4.0))
+    return a
+
+
+def arts():
+    _save_art('sm_navcover', nav_alpha(*_grid(*NAV)))
+    _save_art('sm_mapedge', edge_alpha(*_grid(*MAP)))
+    _save_art('sm_line', line_alpha(*_grid(*LINE)))
+
+
 if __name__ == '__main__':
+    arts()
     out = os.path.join(ROOT, 'apps', 'cluster_themes', 'hud', 'layouts', 'stockmap.json')
     with open(out, 'w') as f:
         json.dump(layout(), f, indent=2)
