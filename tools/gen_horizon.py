@@ -24,6 +24,9 @@ FONTS = os.path.join(HERE, 'fonts-src')
 W, H = 1920, 660                       # the theme's area; BMW's strip under it
 GEAR_GAP = (1214, 1525)                # BMW's gear window in the strip: never covered
 MAP = [490, 132, 940, 480]             # the Waze map, 1:1
+MAP_ARC, MAP_FADE = 70.0, 56.0         # the map's top: an arc this far inside the rev arc, faded in over this many px
+VEIL = [450, 60, 1020, 230]             # the veil over the map's top (x, y, w, h): above the light, so it darkens that too
+MAP_SIDE, MAP_FOOT = 40.0, 28.0        # and its sides and foot, faded in over these
 SS = 2
 
 # the arc: the glass's top edge, a circle through (960, APEX) and the two side faces
@@ -100,11 +103,15 @@ def glass(view):
     alpha = np.maximum(inside, edge)
     col = col * inside[..., None] + ecol * edge[..., None]
     if view == 'map':
-        # the map's window: cut out, with a fine bright lip round it
-        lip = np.exp(-((dmap - 0.8) / 1.0) ** 2) * inside
-        col = col * (1 - hole)[..., None] + (lip * 0.22)[..., None]
-        alpha = alpha * (1 - hole) + lip * hole
-        alpha = np.maximum(alpha * (1 - hole), lip)
+        # the map's window: the map comes up out of black. Its top follows an arc round the same centre as the revs
+        # (MAP_ARC px inside the edge), fading in over MAP_FADE px under it; its sides and foot fade in too. The glass
+        # darkens toward the window so there is no seam where it meets the black.
+        mx1, my1 = mx0 + mw, my0 + mh
+        sm = lambda e, v: (lambda t: t * t * (3 - 2 * t))(np.clip(v / e, 0, 1))
+        seen = sm(MAP_SIDE, np.minimum(xs - mx0, mx1 - xs)) * sm(MAP_FOOT, my1 - ys)   # the top's arc: veil() over it
+        veil = (1 - seen) * hole
+        col = col * (1 - hole)[..., None] * (0.35 + 0.65 * sm(24.0, dmap))[..., None]
+        alpha = alpha * (1 - hole) + veil
     # the reflection under the base: a faint sheet of the glass's light, fading down
     below = ys - BOT
     refl = np.exp(-np.clip(below, 0, 99) / 12.0) * (below > 1) * (np.abs(xs - CX) < HALF - 2) * 0.05
@@ -136,13 +143,34 @@ def glass(view):
     return im.resize((w, h), Image.LANCZOS)
 
 
+def smooth(e, v):
+    t = np.clip(v / e, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def veil():
+    """Black over the map's top, its lower edge an arc round the revs' centre (MAP_ARC inside the rev arc, fading
+    out over MAP_FADE px under it). It sits above the light, so the glass between the map and the rev edge goes dark
+    too; it spares the edge itself and fades out just past the map's sides."""
+    x0, y0, w, h = VEIL
+    ys, xs = np.mgrid[0:h * SS, 0:w * SS].astype(np.float32) / SS
+    xs += x0
+    ys += y0
+    rho = np.hypot(xs - CX, ys - CY)
+    mx0, mx1 = MAP[0], MAP[0] + MAP[2]
+    a = (1 - smooth(MAP_FADE, (R - MAP_ARC) - rho)) * smooth(10.0, R - rho - 12) * smooth(36.0, np.minimum(xs - mx0, mx1 - xs) + 36)
+    rgba = np.zeros((h * SS, w * SS, 4), np.float32)
+    rgba[..., 3] = a
+    return Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').resize((w, h), Image.LANCZOS)
+
+
 def png_json(im):
     b = io.BytesIO()
     im.save(b, 'PNG', optimize=True)
     return {'w': im.size[0], 'h': im.size[1], 'png': base64.b64encode(b.getvalue()).decode('ascii')}
 
 
-ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map')}
+ART = {'hz_glass': lambda: glass('full'), 'hz_glass_m': lambda: glass('map'), 'hz_veil': veil}
 
 
 def write_art(app):
@@ -171,9 +199,16 @@ def build(fonts):
         return d
 
     def text(id_, x, baseline, w, t, font_, color='fg', align='left', **kw):
+        # a font with a classic twin (hzc_, the "horizonFont" setting): the box fits either, each drawn on the same baseline
+        alt = 'hzc_' + font_[3:] if font_ in ALT_FONTS else None
+        top = max(base(font_), base(alt)) if alt else base(font_)
+        h = top + max(cell(f) - base(f) for f in ([font_, alt] if alt else [font_]))
         x0 = x if align == 'left' else x - w if align == 'right' else x - w / 2.0
-        return add({'id': id_, 'type': 'text', 'z': 4, 'x': int(round(x0)), 'y': int(round(baseline - base(font_))), 'w': int(w),
-                    'h': cell(font_), 'text': t, 'font': font_, 'color': color, 'align': align, 'conn': 3}, **kw)
+        d = {'id': id_, 'type': 'text', 'z': 4, 'x': int(round(x0)), 'y': int(round(baseline - top)), 'w': int(w),
+             'h': h, 'text': t, 'font': font_, 'color': color, 'align': align, 'conn': 3}
+        if alt and top != base(font_):
+            d['fontDy'] = top - base(font_)
+        return add(d, **kw)
 
     def zones(sig, hot, warn=None, cold=None):
         return [z for z in (dict(signal=sig, above=F2C(hot), color='hot'), dict(signal=sig, above=F2C(warn), color='warn') if warn else None,
@@ -197,6 +232,9 @@ def build(fonts):
              'x': ART_X, 'y': 20, 'w': int(2 * HALF), 'h': int(BOT + 2 - 20), 'arc': [CX, round(CY, 2), round(R, 2)],
              'ang': [round(A0, 4), round(A1, 4)], 'box': [HALF, BOT],
              'toggle': when, 'conn': 2}, mapHole=MAP if view == 'map' else None)
+    # over the map's top and the light: the map fades up out of black under an arc that follows the revs
+    add({'id': 'veil', 'type': 'art', 'art': 'hz_veil', 'class': 'content', 'z': 3, 'x': VEIL[0], 'y': VEIL[1],
+         'w': VEIL[2], 'h': VEIL[3], 'own': True, 'toggle': 'mapUp', 'conn': 2})
 
     full = '!mapUp'
     # the gear at the top of the arc, under the light; the drive programme under it
@@ -247,12 +285,15 @@ def build(fonts):
         text(k + '_u', x + 165, 704, 40, '{{u:temp}}', 'hz_sunit', 'dim', stripRow='l')
     text('clock_v', 1662, 704, 100, '{{time}}', 'hz_sval', align='right', stripRow='r', rate=1000)
     text('clock_u', 1667, 704, 40, '{{ampmLc}}', 'hz_sunit', 'dim', stripRow='r', rate=1000)
-    text('amb_l', 1716, 701, 34, 'OUT', 'hz_lab', 'dim', stripRow='r', spacing=3)
+    text('amb_l', 1710, 701, 46, 'OUT', 'hz_lab', 'dim', stripRow='r', spacing=3)
     text('amb_v', 1812, 704, 64, '{{ambientN}}', 'hz_sval', align='right', stripRow='r', rate=5000)
     text('amb_u', 1817, 704, 48, '{{u:temp}}', 'hz_sunit', 'dim', stripRow='r')
 
     return {
         'schemaVersion': 2, 'name': 'Horizon', 'theme': 'horizon',
+        # the "horizonFont" setting: wide (Michroma, these fonts) or classic (Inter Display, the hzc_ twins)
+        'fontSets': {'setting': 'horizonFont', 'sets': {'classic': {f: ['hzc_' + f[3:], max(base(f), base('hzc_' + f[3:])) - base('hzc_' + f[3:])]
+                                                                    for f in ALT_FONTS}}},
         '_about': "One slab of smoked glass whose top edge is the rev counter, generated by tools/gen_horizon.py (edit that and "
                   "regenerate): the glass, its ticks and numerals are a picture (hud/art hz_glass, image layer); the revs are light "
                   "on its edge that pours down into the glass, white to amber to red (shaders.js hglass). The gear under the top "
@@ -262,7 +303,8 @@ def build(fonts):
     }
 
 
-FONT_NAMES = ('hz_gear', 'hz_gear_s', 'hz_speed', 'hz_speed_s', 'hz_val', 'hz_sval', 'hz_lab', 'hz_unit', 'hz_sunit',
+ALT_FONTS = ('hz_gear', 'hz_gear_s', 'hz_speed', 'hz_speed_s', 'hz_val', 'hz_sval', 'hz_lab')
+FONT_NAMES = tuple('hzc_' + f[3:] for f in ALT_FONTS) + ('hz_gear', 'hz_gear_s', 'hz_speed', 'hz_speed_s', 'hz_val', 'hz_sval', 'hz_lab', 'hz_unit', 'hz_sunit',
               'hz_small', 'hz_small_t', 'hz_title', 'hz_artist')
 
 if __name__ == '__main__':

@@ -10,10 +10,14 @@
 
 /** Cluster (1920x720): the first visible y along each vertical line [x, y]; the hood hides
  *  everything above it. Linear between points; x 1920 is taken as y 240. Bottom and sides
- *  are fully visible. */
+ *  are fully visible (the G80 hides about the last 10 px of the bottom, under BMW's strip).
+ *  Traced from our X3 (Nov 6 2026) and checked against Jose's G80 M3 grid photo (Dec 3 2026,
+ *  kept off the repo: it shows his street names): the G80 shows a little more at the top left
+ *  (x 200: 70, x 300: 24, x 400: 4) and a little less at the far right (x 1800: 142, x 1900: 225).
+ *  Each point is the more hidden of the two cars. */
 const HOOD = [
-    [0, 273], [100, 138], [200, 85], [300, 57], [400, 36], [500, 21], [600, 18], [700, 12], [800, 3], [900, 2],
-    [1000, 1], [1100, 2], [1200, 5], [1300, 10], [1400, 19], [1500, 37], [1600, 67], [1700, 84], [1800, 128], [1900, 196],
+    [0, 273], [100, 141], [200, 85], [300, 57], [400, 36], [500, 21], [600, 18], [700, 12], [800, 3], [900, 2],
+    [1000, 1], [1100, 2], [1200, 5], [1300, 10], [1400, 19], [1500, 37], [1600, 67], [1700, 84], [1800, 142], [1900, 225],
     [1920, 240],
 ];
 /* BMW's black box over x 1406..1597, y 342..419 (Nov 5 2026 photos) is not checked any more (Nov 15 2026): BMW draws it only

@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 4 2026
+
+- **P3 Clusters 0.34.2 (Horizon polish):** Horizon's type is now Michroma (wide, squared), with a new "Type" setting to switch back to Classic (Inter). With the Waze map up, the map fades up out of black under an arc that follows the rev counter, and its sides and foot fade into the glass; the arc is a picture on one new image layer above the light (12 layers, about 13 MiB). The Calibration grid is in the drive-mode theme lists too, so it can be picked while "Change with the drive mode" is on. The visible-area outline (shared/visible.js) is checked against a G80 grid photo. No shader changes.
+
 ## Dec 3 2026
 
 - **P3 Clusters 0.34.1:** the theme list on the centre screen fits again. With 10 choices it ran off the bottom of the screen, so the last ones (Horizon and Calibration grid) couldn't be tapped; a list that doesn't fit now shows in two columns. Horizon gets its picture on the Themes page. No cluster or shader changes.
