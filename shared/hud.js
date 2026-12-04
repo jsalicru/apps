@@ -1608,9 +1608,13 @@ class HudApp {
     _chosenName() {
         if (this.setting('byMode') === true && this.driveMode && MODE_KEY[this.driveMode]) {
             const v = this.setting(MODE_KEY[this.driveMode]);
-            if (v) return v;
+            if (v) return this._dialLayout(v);
         }
-        return this.setting('hudLayout');
+        return this._dialLayout(this.setting('hudLayout'));
+    }
+    /** Centre Tach (tools/gen_ctach.py) is one theme with a dial setting: "ctach" -> "ctach_e46" / "ctach_e36". */
+    _dialLayout(name) {
+        return name === 'ctach' ? 'ctach_' + (this.setting('ctachDial') === 'e36' ? 'e36' : 'e46') : name;
     }
 
     /**

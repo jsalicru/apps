@@ -62,7 +62,7 @@ mgu.run({
         if (!hud) return;
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', horizon: 'light on a glass horizon · map', stockmap: 'BMW\'s own gauges · big map' } },
+            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', horizon: 'light on a glass horizon · map', stockmap: 'BMW\'s own gauges · big map', ctach: 'analog tach in the middle' } },
             tabs: ['look', 'readouts', 'badge', 'map', 'alerts', 'gmeter', 'settings'],
             // the Settings tab lists these only while their theme is on the cluster (shared/page.js); not listed: every theme
             settingThemes: {
@@ -72,11 +72,12 @@ mgu.run({
                 gearStyle: ['apex'], gearSource: ['apex'], tachSpeed: ['apex'], dialGlow: ['apex'], leftStyle: ['apex'],
                 leftTop: ['apex'], leftBottom: ['apex'], gaugeFill: ['apex'], rightPanel: ['apex'],
                 vetroMapMusic: ['vetro'], vetroMapDial: ['vetro'], vetroRight: ['vetro'], vetroDial: ['vetro'], vetroRev: ['vetro'], vetroBright: ['vetro'], vetroPeak: ['vetro'],
+                ctachDial: ['ctach'],
             },
             // Stock + map draws only the map and our speed: just its own tabs and settings (Jose, Dec 4 2026)
             themeTabs: { stockmap: ['look', 'map', 'settings'] },
             themeSettings: { stockmap: ['units', 'nightDim', 'demo', 'copyLogsUsb'] },
-            settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'gearGap', 'sweepColor', 'revScale', 'sweepCenter', 'intakeBar', 'showEthanol', 'shiftFlash', 'shiftLight', 'nightDim', 'backdrops', 'apexBackdrop', 'apexFont', 'horizonFont', 'tachStyle', 'apexZones', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'vetroMapMusic', 'vetroMapDial', 'vetroRight', 'vetroDial', 'vetroRev', 'vetroBright', 'vetroPeak', 'cameraNotch', 'demo', 'copyLogsUsb'],
+            settings: ['units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'showBoost', 'gearGap', 'sweepColor', 'revScale', 'sweepCenter', 'intakeBar', 'showEthanol', 'shiftFlash', 'shiftLight', 'nightDim', 'backdrops', 'apexBackdrop', 'apexFont', 'horizonFont', 'ctachDial', 'tachStyle', 'apexZones', 'tachResponse', 'gearStyle', 'gearSource', 'tachSpeed', 'dialGlow', 'leftStyle', 'leftTop', 'leftBottom', 'gaugeFill', 'rightPanel', 'vetroMapMusic', 'vetroMapDial', 'vetroRight', 'vetroDial', 'vetroRev', 'vetroBright', 'vetroPeak', 'cameraNotch', 'demo', 'copyLogsUsb'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
         }).start();
