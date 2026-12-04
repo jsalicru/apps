@@ -62,7 +62,7 @@ mgu.run({
         if (!hud) return;
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', horizon: 'light on a glass horizon · map' } },
+            look: { name: 'Themes', style: 'hero', tags: { e46test2: 'E46 M3 · orange', e36: '328i · 90s', sweep: 'rev sweep · map', dyno: 'safety tiles', ribbon: 'calm · one bar', apex: 'needle dash · G-meter', vetro: 'dial under glass · map', horizon: 'light on a glass horizon · map', stockmap: 'BMW\'s own gauges · big map' } },
             tabs: ['look', 'readouts', 'badge', 'map', 'alerts', 'gmeter', 'settings'],
             // the Settings tab lists these only while their theme is on the cluster (shared/page.js); not listed: every theme
             settingThemes: {
