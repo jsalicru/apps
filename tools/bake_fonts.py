@@ -135,6 +135,10 @@ CLUSTER_FONTS = [
     ('b_np', 'Outfit[wght].ttf', 30, ''.join(chr(i) for i in range(32, 127)) + '·', 0, 'Regular'),
     ('a_np', 'BarlowSemiCondensed-SemiBold.ttf', 28, ''.join(chr(i) for i in range(32, 127)) + '·'),
     ('e_mini', 'Michroma-Regular.ttf', 21, DIGITS + '/', 1),
+    # Stock + map (Dec 4 2026): the speed under the map in squared wide figures like BMW's own (Saira, SIL OFL, SemiBold
+    # at its widest), the unit in Inter like BMW's small print
+    ('sm_speed', 'Saira[wdth,wght].ttf', 72, DIGITS + '-', 0, [620, 125]),
+    ('sm_unit', 'InterDisplay-Medium.otf', 24, 'mphk/ '),
     ('e_bold', 'Michroma-Regular.ttf', 20, DIGITS + LOWER + UPPER + '-/. ', 2),
     # Twin Dial: the dial numbers and the readouts in the dials
     ('t_num', 'BarlowSemiCondensed-SemiBold.ttf', 46, DIGITS),
@@ -176,7 +180,8 @@ def bake(out, name, file, size, chars, stroke=0, weight=None, subs=None, tuck=''
     slant: an italic made by shearing (x shift per px above the baseline, 0.2 = about 11 degrees; the fonts have no italics).
     outline: px; the glyph drawn hollow, only a ring that wide round its outline (Apex's gear)."""
     font = ImageFont.truetype(os.path.join(SRC, file), size)
-    if weight: font.set_variation_by_name(weight)
+    if isinstance(weight, (list, tuple)): font.set_variation_by_axes(list(weight))   # [wght, wdth, ...] in the font's axis order
+    elif weight: font.set_variation_by_name(weight)
     subs = subs or {}
     glyph = lambda c: subs.get(c, c)
     ink = [c for c in chars if c != ' ']
