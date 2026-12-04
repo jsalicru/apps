@@ -34,6 +34,20 @@ const THEMES = {
         numBlack: [30, 30, 34, 255], numBlackLow: [8, 8, 10, 255],         // the red face's redline number
         shade: [0, 0, 0, 210],
     },
+    // Horizon (layout horizon.json, tools/gen_horizon.py): smoked glass, cool white print, the revs as light on the glass's
+    // edge: cool white, amber from 4400 rpm, red from 6200 (glassLight); Sweep's temperature colours on the readings (jsalicru)
+    horizon: {
+        name: 'Horizon',
+        fg: [236, 238, 240, 255], dim: [128, 132, 138, 255], faint: [78, 82, 88, 255], track: [40, 41, 44, 255],
+        arc: [236, 238, 240, 255], glow: 0.6, stripe: false,
+        bar: { low: [236, 238, 240], mid: [255, 153, 51], high: [255, 41, 20], midAt: 'shift' },
+        rev: { from: [255, 41, 20], to: [255, 41, 20] },
+        bg: [7, 7, 8, 255], panel: [0, 0, 0, 255], line: [96, 98, 104, 255], head: [225, 228, 232, 255],
+        ink: [12, 12, 14, 255], accent: [255, 153, 51, 255],
+        hot: [240, 52, 40, 255], cool: [120, 180, 255, 255], low: [255, 170, 40, 255],
+        cold: [64, 150, 255, 255], warn: [255, 138, 18, 255],
+        glassLight: { stops: [[235, 240, 255], [255, 153, 51], [255, 41, 20]], at: [0.55, 0.76, 0.78, 0.875] },
+    },
     classic: {
         name: 'Classic',
         fg: [243, 246, 250, 255], dim: [200, 208, 220, 255], track: [243, 246, 250, 96], arc: [243, 246, 250, 255],

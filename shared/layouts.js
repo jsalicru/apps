@@ -58,6 +58,9 @@ const TYPES = {
     tiles: ['tiles'],
     revarc: ['center', 'r', 'start', 'sweep'],
     ribbon: ['curve', 'span'],
+    hglass: ['arc', 'ang', 'box'],
+    art: ['art'],
+    chprog: [],
     deco: [],
     nav: [],
 };

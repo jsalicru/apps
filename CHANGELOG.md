@@ -2,6 +2,10 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Dec 3 2026
+
+- **P3 Clusters 0.34.0 (new theme: Horizon):** the cluster as one slab of smoked glass whose top edge is the rev counter, a great arc across the panel. The revs are light on that edge: lit from 0 to the revs, pouring down into the glass and spilling a little above it, a point of light at the head, cool white to amber (from about 4400 rpm) to red (from about 6200); at the shift point the whole edge goes red. The gear sits under the top of the arc, the speed big in the middle, boost / oil / fuel / range on the left (Sweep's temperature colours, amber range at 50 mi), now playing with album art on the right. With the Waze map up the map sits 1:1 in the glass (940x480 at 490,132), the scale moves above the edge, the speed goes left and the gear right. The glass ends 100 px in from each side, clear of the hood's corners. One new shader, `hglass` (831 tokens, branchless, no loops), on a layer of its own; the glass, ticks and numerals are a picture (new shared/art.js, hud/art). 11 layers, about 11 MiB. This build changes nothing else: every other theme is as in 0.33.3, so if the cluster misbehaves, Horizon's shader is the one new thing.
+
 ## Nov 30 2026
 
 - **P3 Clusters 0.33.3 (Vetro Map + Music):** both sides the same size as the map. While the map shows, the left panel hugs the 840x480 map window and the right (now playing) panel takes the same top and foot (y 101 to 581, was 36 to 646), its slanted right end kept. Now playing is set smaller to fit (a 200 px cover, was 256; the artist, song, progress and times under it as before). With the map down, and in the other Vetro modes, nothing changes. The panels' sizes are values the dash shader already takes: hud.js picks the layout's new "mapRight" / "mapMedia" while the map shows, as it did "mapLeft". No shader, button or permission changes.
