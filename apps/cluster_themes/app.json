@@ -165,10 +165,6 @@
         [
           "horizon",
           "Horizon"
-        ],
-        [
-          "grid",
-          "Calibration grid"
         ]
       ]
     },
@@ -219,10 +215,6 @@
         [
           "horizon",
           "Horizon"
-        ],
-        [
-          "grid",
-          "Calibration grid"
         ]
       ]
     },
@@ -267,10 +259,6 @@
         [
           "horizon",
           "Horizon"
-        ],
-        [
-          "grid",
-          "Calibration grid"
         ]
       ]
     },
@@ -315,10 +303,6 @@
         [
           "horizon",
           "Horizon"
-        ],
-        [
-          "grid",
-          "Calibration grid"
         ]
       ]
     },
