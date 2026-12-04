@@ -34,6 +34,43 @@
       ]
     },
     {
+      "id": "edge",
+      "type": "art",
+      "art": "sm_mapedge",
+      "class": "content",
+      "z": 2,
+      "x": 444,
+      "y": 148,
+      "w": 1088,
+      "h": 400,
+      "own": true,
+      "toggle": "mapUp"
+    },
+    {
+      "id": "line",
+      "type": "art",
+      "art": "sm_line",
+      "class": "content",
+      "z": 2,
+      "x": 270,
+      "y": 396,
+      "w": 184,
+      "h": 24,
+      "toggle": "mapUp"
+    },
+    {
+      "id": "nav",
+      "type": "art",
+      "art": "sm_navcover",
+      "class": "content",
+      "z": 2,
+      "x": 640,
+      "y": 540,
+      "w": 570,
+      "h": 180,
+      "toggle": "mapUp"
+    },
+    {
       "id": "speed",
       "type": "text",
       "z": 5,
