@@ -44,10 +44,65 @@ def sx(v, dx):
     return round(v + dx, 2)
 
 
-def centre_parts(src, tach_c, tach_r):
-    """The source layout's rev counter, moved to x CX: (dash faces, econ widgets, needle widgets, print widgets)."""
+def scaled_font(name, k):
+    """A copy of the baked font `name` drawn k times bigger, from its own TTF (sharp, not a stretched bitmap), each
+    glyph's ink and advance where the original's would be scaled by k: the printed figures keep their exact spacing."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import bake_fonts as bf
+    from bake_e46_fonts import ink_cols_rows
+    out = '%s_x%d' % (name, round(k * 100))
+    fdir = os.path.join(ROOT, 'fonts')
+    with open(os.path.join(fdir, name + '.json')) as f:
+        orig = json.load(f)
+    bf.bake(fdir, out, orig['source'], round(orig['size'] * k), ''.join(orig['glyphs']))
+    with open(os.path.join(fdir, out + '.json')) as f:
+        fnt = json.load(f)
+    for ch, g in fnt['glyphs'].items():
+        o = orig['glyphs'][ch]
+        g['advance'] = round(o['advance'] * k)
+        bo, bn = ink_cols_rows(orig, ch), ink_cols_rows(fnt, ch)
+        if bo and bn:
+            g['ox'] = round((o['ox'] + bo[0]) * k) - bn[0]
+    fnt['scaledFrom'] = [name, k]
+    with open(os.path.join(fdir, out + '.json'), 'w') as f:
+        json.dump(fnt, f, separators=(',', ':'))
+    return out
+
+
+def centre_parts(src, tach_c, tach_r, k=1.0, cy=None):
+    """The source layout's rev counter, scaled k times round its centre and moved so the dial sits at (CX, cy):
+    (dash faces, econ widgets, needle widgets, print widgets). Every position and length scales; angles, the value
+    maps and the ink colours stay as they are, so it is the same dial, only bigger."""
     tx, ty = tach_c
-    dx = CX - tx
+    cy = ty if cy is None else cy
+    X = lambda x: round(CX + (x - tx) * k, 2)
+    Y = lambda y: round(cy + (y - ty) * k, 2)
+    L = lambda v: round(v * k, 2)
+    fonts = {}
+
+    def font(n):
+        if k == 1.0:
+            return n
+        if n not in fonts:
+            fonts[n] = scaled_font(n, k)
+        return fonts[n]
+
+    def ticks(gs):
+        return [[g[0], g[1], g[2], g[3], L(g[4]), L(g[5]), L(g[6])] + list(g[7:]) for g in gs]
+
+    def zones(zs):
+        return [[z[0], z[1], z[2], L(z[3]), L(z[4])] + list(z[5:]) for z in zs]
+
+    def cham(E):
+        if E.get('cham') and abs(E['cham'][0]) < 1e4:
+            E['cham'] = [X(E['cham'][0]), E['cham'][1], X(E['cham'][2]), E['cham'][3]]
+
+    def box(d):
+        # a widget's box scaled round its centre
+        cx, cyy = d['x'] + d['w'] / 2, d['y'] + d['h'] / 2
+        w, h = round(d['w'] * k), round(d['h'] * k)
+        d['x'], d['y'], d['w'], d['h'] = round(X(cx) - w / 2), round(Y(cyy) - h / 2), w, h
+
     dashes, econs, needles, prints = [], [], [], []
     for w in src['widgets']:
         t = w['type']
@@ -57,39 +112,64 @@ def centre_parts(src, tach_c, tach_r):
             d = copy.deepcopy(w)
             tach = d['dials'][2]
             d['dials'] = [None, None, tach, None]
-            tach['c'] = [sx(tach['c'][0], dx), tach['c'][1]]
-            tach['pivot'] = [sx(tach['pivot'][0], dx), tach['pivot'][1]]
-            d['ticks'] = [g for g in d.get('ticks', []) if g[0] == 2]
-            d['zones'] = [z for z in d.get('zones', []) if z[0] == 2]
+            tach['c'] = [X(tach['c'][0]), Y(tach['c'][1])]
+            tach['r'] = L(tach['r'])
+            if tach.get('cut'):
+                tach['cut'] = Y(tach['cut'])
+            tach['pivot'] = [X(tach['pivot'][0]), Y(tach['pivot'][1])]
+            if tach.get('foot'):
+                tach['foot'] = [L(tach['foot'][0])] + list(tach['foot'][1:])
+            d['ticks'] = ticks([g for g in d.get('ticks', []) if g[0] == 2])
+            d['zones'] = zones([z for z in d.get('zones', []) if z[0] == 2])
+            for r in (d.get('revs') or {}).values():
+                r['ticks'], r['zones'] = ticks(r.get('ticks', [])), zones(r.get('zones', []))
+            for key in ('chrome',):
+                if d.get(key):
+                    d[key] = L(d[key])
+            if d['face'].get('bezel'):
+                d['face']['bezel'] = L(d['face']['bezel'])
             d['windows'] = []
             d['strips'] = []
             dashes.append((d, tach))
         elif t == 'e36econ':
             d = copy.deepcopy(w)
-            d['x'] = round(d['x'] + dx)
-            d['tach'][0] = sx(d['tach'][0], dx)
+            box(d)
+            T = d['tach']
+            d['tach'] = [X(T[0]), Y(T[1]), L(T[2])] + ([Y(T[3])] if len(T) > 3 and T[3] and T[3] < 1e4 else list(T[3:]))
             E = d['econ']
-            E['ticks'] = [[sx(k[0], dx), k[1], sx(k[2], dx), k[3], k[4]] for k in E['ticks']]
-            if E.get('cham') and abs(E['cham'][0]) < 1e4:
-                E['cham'] = [sx(E['cham'][0], dx), E['cham'][1], sx(E['cham'][2], dx), E['cham'][3]]
+            E['top'] = Y(E['top']) if E.get('top', 0) > 100 else E.get('top')
+            E['ticks'] = [[X(q[0]), Y(q[1]), X(q[2]), Y(q[3]), L(q[4])] for q in E['ticks']]
+            cham(E)
             econs.append(d)
         elif t == 'e36needles':
             d = copy.deepcopy(w)
             n = d['dials'][2]
-            n['pivot'] = [sx(n['pivot'][0], dx), n['pivot'][1]]
+            n['pivot'] = [X(n['pivot'][0]), Y(n['pivot'][1])]
+            n['hub'], n['tail'] = L(n['hub']), L(n.get('tail', 0))
+            n['needle'] = [L(n['needle'][0]), L(n['needle'][1])]
             d['dials'] = [None, None, n, None]
             E = d.get('econ')
             if E:
-                E['pivot'] = [sx(E['pivot'][0], dx), E['pivot'][1]]
-                E['tach'][0] = sx(E['tach'][0], dx)
-                if E.get('cham') and abs(E['cham'][0]) < 1e4:
-                    E['cham'] = [sx(E['cham'][0], dx), E['cham'][1], sx(E['cham'][2], dx), E['cham'][3]]
+                E['pivot'] = [X(E['pivot'][0]), Y(E['pivot'][1])]
+                E['top'] = Y(E['top']) if E.get('top', 0) > 100 else E.get('top')
+                E['len'], E['width'] = L(E['len']), L(E['width'])
+                if E.get('hub'):
+                    E['hub'] = L(E['hub'])
+                T = E['tach']
+                E['tach'] = [X(T[0]), Y(T[1]), L(T[2])] + ([Y(T[3])] if len(T) > 3 and T[3] and T[3] < 1e4 else list(T[3:]))
+                cham(E)
+            d['_y0'] = Y(d['y'])
             needles.append(d)
         elif t in ('text', 'icon'):
-            cx, cy = w['x'] + w['w'] / 2, w['y'] + w['h'] / 2
-            if abs(cx - tx) < tach_r + 30 and cy < 600 and '{{' not in w.get('text', ''):
+            cx, cyy = w['x'] + w['w'] / 2, w['y'] + w['h'] / 2
+            if abs(cx - tx) < tach_r + 30 and cyy < 600 and '{{' not in w.get('text', ''):
                 d = copy.deepcopy(w)
-                d['x'] = round(d['x'] + dx)
+                box(d)
+                if t == 'text':
+                    d['font'] = font(d['font'])
+                    for key in ('fontDy', 'spacing'):
+                        if d.get(key):
+                            d[key] = round(d[key] * k)
                 prints.append(d)
     return dashes, econs, needles, prints
 
@@ -204,51 +284,68 @@ def readouts(prefix, x, y, cols, step, conn):
 
 def left_screen(lx0, lx1):
     """Speed, its unit, then range / fuel / water in a row."""
-    mid = 360
+    mid = 340                     # left of the bigger dial's pod (Dec 4 2026: dial x1.13 .. 1.15)
     out = [
         txt('spd', mid - 230, 196, 460, 148, '{{speed}}', 'hz_speed', 'fg', 'center', fontDy=33),
         txt('spd_u', mid - 60, 366, 120, 16, '{{u:speed}}', 'hz_lab', LABEL, 'center', fontDy=1, spacing=4),
         {'id': 'rule_l', 'type': 'rule', 'z': 5, 'x': mid - 250, 'y': 416, 'w': 500, 'h': 2, 'color': RULE[:3], 'conn': 2},
     ]
-    out += readouts('l', mid - 250, 446, [('RANGE', '{{range}}', '{{u:distLc}}', RANGE_LOW),
+    out += readouts('l', mid - 260, 446, [('RANGE', '{{range}}', '{{u:distLc}}', RANGE_LOW),
                                           ('FUEL', '{{fuelPct}}', '%', None),
-                                          ('WATER', '{{coolant}}', '{{u:temp}}', WATER_HOT)], 180, 2)
+                                          ('WATER', '{{coolant}}', '{{u:temp}}', WATER_HOT)], 165, 2)
     return out
 
 
 def right_screen(rx0, rx1):
     """Clock and outside temperature on top, now playing under them (cover, title, artist, progress), then trip, oil,
     intake."""
-    x = 1300
+    x = 1340                      # right of the bigger dial's pod
     c = 3
     out = [
         txt('clock', x, 140, 200, 44, '{{time}}', 'hz_val', 'fg', 'left', c, fontDy=7),
         txt('ampm', x + 186, 166, 40, 20, '{{ampmLc}}', 'hz_unit', LABEL, 'left', c),
         txt('amb', 1580, 140, 170, 44, '{{ambient}}', 'hz_val', 'fg', 'right', c, fontDy=7),
         txt('amb_u', 1756, 166, 40, 20, '{{u:temp}}', 'hz_unit', LABEL, 'left', c),
-        {'id': 'rule_r', 'type': 'rule', 'z': 5, 'x': x, 'y': 210, 'w': 500, 'h': 2, 'color': RULE[:3], 'conn': c},
+        {'id': 'rule_r', 'type': 'rule', 'z': 5, 'x': x, 'y': 210, 'w': 470, 'h': 2, 'color': RULE[:3], 'conn': c},
         {'id': 'np_cover', 'type': 'cover', 'class': 'content', 'z': 5, 'x': x, 'y': 238, 'w': 164, 'h': 164,
          'radius': 10, 'own': True, 'conn': c},
-        txt('np_title', x + 188, 262, 312, 38, '{{mediaTitle}}', 'hz_title', 'fg', 'left', c, showWhen='media', ellipsis=True),
-        txt('np_artist', x + 188, 302, 312, 28, '{{mediaArtist}}', 'hz_artist', LABEL, 'left', c, showWhen='media', ellipsis=True),
-        {'id': 'np_prog', 'type': 'chprog', 'class': 'content', 'z': 5, 'x': x + 188, 'y': 360, 'w': 312, 'h': 7,
+        txt('np_title', x + 182, 262, 288, 38, '{{mediaTitle}}', 'hz_title', 'fg', 'left', c, showWhen='media', ellipsis=True),
+        txt('np_artist', x + 182, 302, 288, 28, '{{mediaArtist}}', 'hz_artist', LABEL, 'left', c, showWhen='media', ellipsis=True),
+        {'id': 'np_prog', 'type': 'chprog', 'class': 'content', 'z': 5, 'x': x + 182, 'y': 360, 'w': 288, 'h': 7,
          'showWhen': 'media', 'conn': c},
-        txt('np_el', x + 188, 374, 80, 24, '{{mediaElapsed}}', 'hz_small', LABEL, 'left', c, showWhen='media'),
-        txt('np_left', x + 420, 374, 80, 24, '{{mediaLeft}}', 'hz_small', LABEL, 'right', c, showWhen='media'),
-        txt('np_none', x + 188, 300, 312, 38, 'Nothing playing', 'hz_title', LABEL, 'left', c, showWhen='!media'),
-        {'id': 'rule_r2', 'type': 'rule', 'z': 5, 'x': x, 'y': 428, 'w': 500, 'h': 2, 'color': RULE[:3], 'conn': c},
+        txt('np_el', x + 182, 374, 80, 24, '{{mediaElapsed}}', 'hz_small', LABEL, 'left', c, showWhen='media'),
+        txt('np_left', x + 390, 374, 80, 24, '{{mediaLeft}}', 'hz_small', LABEL, 'right', c, showWhen='media'),
+        txt('np_none', x + 182, 300, 288, 38, 'Nothing playing', 'hz_title', LABEL, 'left', c, showWhen='!media'),
+        {'id': 'rule_r2', 'type': 'rule', 'z': 5, 'x': x, 'y': 428, 'w': 470, 'h': 2, 'color': RULE[:3], 'conn': c},
     ]
     out += readouts('r', x + 30, 446, [('OIL', '{{oil}}', '{{u:temp}}', OIL_HOT),
                                        ('BOOST', '{{boost}}', '{{u:boostLc}}', None),
-                                       ('INTAKE', '{{intake}}', '{{u:temp}}', None)], 180, c)
+                                       ('INTAKE', '{{intake}}', '{{u:temp}}', None)], 160, c)
     return out
+
+
+# How much bigger than in its own theme the dial is drawn (Jose, Dec 4 2026: "exactly as they are, just bigger"): as
+# big as the cluster's height allows, the pod's top just under the hood line and the dial's flat foot above BMW's
+# bottom row. SCALE_MAX keeps a little air round it.
+SCALE_MAX = 1.15
+POD_TOP = 4                       # the pod's top (y)
+FOOT_MAX = 646                    # the lowest the dial's flat foot may sit (y)
+
+
+def fit_scale(tach, pad):
+    """(k, centre y): the biggest scale (up to SCALE_MAX) at which the pod's top and the dial's foot both fit."""
+    below = (tach.get('cut') or tach['c'][1] + tach['r']) - tach['c'][1]
+    k = min(SCALE_MAX, (FOOT_MAX - POD_TOP) / (tach['r'] + pad + below))
+    return round(k, 3), round(POD_TOP + (tach['r'] + pad) * k, 1)
 
 
 def build(key, src_name, pad, label):
     src = load(src_name)
     dash0 = next(w for w in src['widgets'] if w['type'] == 'e36dash' and w['y'] < TOP)
     tach = dash0['dials'][2]
-    dashes, econs, needles, prints = centre_parts(src, tach['c'], tach['r'])
+    k, cy = fit_scale(tach, pad)
+    pad = pad * k
+    dashes, econs, needles, prints = centre_parts(src, tach['c'], tach['r'], k, cy)
     widgets = []
     pod = None
     for d, t in dashes:
@@ -276,7 +373,9 @@ def build(key, src_name, pad, label):
         widgets.append(p)
     for n in needles:
         n['id'] = 'ct_' + n['id']
-        n['x'], n['w'] = CX - 330, 660
+        half = round(pod[2])
+        y0 = max(0, int(n.pop('_y0')))
+        n['x'], n['w'], n['y'], n['h'] = CX - half, 2 * half, y0, TOP - y0
         widgets.append(n)
 
     # the screens
@@ -294,6 +393,7 @@ def build(key, src_name, pad, label):
                     'y': ry, 'w': rimg.width, 'h': rimg.height, 'own': True, 'conn': 1})
     widgets += left_screen(lx, lx + limg.width)
     widgets += right_screen(rx, rx + rimg.width)
+    print('  %s: dial x%.3f, centre y %.1f, pod r %.1f' % (key, k, cy, R))
     # no bezel-curve corner art: the screens' tops already follow the hood, the rest is black
 
     out = {'schemaVersion': 2, 'name': 'Centre Tach (%s)' % label, 'packWaste': 3, 'theme': src['theme'],
