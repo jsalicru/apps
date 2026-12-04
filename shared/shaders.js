@@ -3642,8 +3642,8 @@ void main() {
 // ("apexDial" Classic) while the crash with the newer one (0.21.0's finishes, CDASH) is looked into
 const CDASH_CLASSIC = `// The Apex theme in one cluster-render "effect" layer (GLSL ES 1.00), layout made by tools/gen_apex.py: a black backdrop with
 // a faint carbon weave and red-glow side panels (u_panels), a round needle rev counter (u_tach, u_tachA) whose outer band
-// lights white up to the revs over fixed amber-to-red zones (u_zone), a red needle, up to 6 line bars with a marker and a red
-// end zone (u_bar, u_barZ), and up to 8 thin rule lines (u_line). v_uv (0,0) is the top-left.
+// is Sweep's slanted glass segments, silver up to the revs, over fixed amber-to-red zones (u_zone), a red needle, up to 6
+// line bars with a marker and a red end zone (u_bar, u_barZ), and up to 8 thin rule lines (u_line). v_uv (0,0) is the top-left.
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -3747,18 +3747,32 @@ void main() {
         float rel = mod(degrees(atan(d.y, d.x)) - u_tachA.x + 720.0, 360.0);
         float f = rel / u_tachA.y;
         float on = step(f, 1.0);
-        // the band: track, the zone always shown (dim), lit up to the revs
+        // the band, as Sweep's: ten slanted glass segments a 1000 rpm, silver lit up to the revs (a bright leading edge,
+        // a sheen, a lip along the outside), dark past them, the zone's segments amber to red (dim until lit), a soft
+        // glow off the lit part. Branchless (step / mix): the car's shader compiler is stricter than the bench's.
+        float gr = clamp((R - r) / B, 0.0, 1.0);                     // 0 at the band's outside, 1 at its inside
+        float nSeg = u_tachA.z * 10.0, sp = u_tachA.y / nSeg;
+        float sl = rel - degrees((R - B * 0.5 - r) * 0.45 / r);    // leaning forward, as Sweep's
+        float wpx = radians(sp) * r;
         float band = cov(-min(r - (R - B), R - r)) * on;
-        vec3 z = zoneCol(f);
-        bool inZone = f >= u_zone.x;
-        vec3 off = inZone ? z * 0.35 : TRACK;
-        vec3 lit = inZone ? z : mix(vec3(0.46, 0.47, 0.5), vec3(0.62, 0.63, 0.66), f);
-        vec3 bc = f <= u_tachA.w ? lit : off;
+        float seg = band * cov((abs(fract(sl / sp) - 0.47) - 0.40) * wpx);
+        float mid = (floor(sl / sp) + 0.5) / nSeg;
+        float lt = step(mid, u_tachA.w), zn = step(u_zone.x, mid);
+        vec3 z = zoneCol(mid);
+        vec3 lip = vec3(0.42) * cov(R - r - 2.0);
+        vec3 silver = mix(vec3(0.62, 0.63, 0.66), vec3(0.80, 0.81, 0.84), clamp(mid / max(u_zone.x, 0.01), 0.0, 1.0));
+        vec3 lit = mix(silver, z, zn) * mix(1.08, 0.58, gr) + lip + vec3(0.20) * exp(-pow((gr - 0.24) / 0.13, 2.0)) * (1.0 - zn);
+        lit = mix(lit, vec3(1.0), 0.5 * smoothstep(u_tachA.w - 3.0 / nSeg, u_tachA.w, mid) * (1.0 - zn));
+        vec3 off = mix(vec3(0.075), z * 0.24, zn) * mix(1.5, 0.75, gr) + vec3(0.07) * cov(R - r - 1.5);
+        vec3 bc = mix(off, lit, lt);
         // the shift light: the band reddens over the count-in, then the whole band flashes bright red
         bc = mix(bc, vec3(0.75, 0.08, 0.07), u_shift.x * 0.45 * step(u_shift.y, 0.5));
         bc = mix(bc, vec3(1.0, 0.13, 0.1), u_shift.y);
-        c = put(c, bc, band);
+        float gw = max(max(R - B - r, r - R), 0.0);
+        c += mix(vec3(0.62, 0.63, 0.66), z, zn) * 0.10 * exp(-gw / 8.0) * (1.0 - seg) * on * smoothstep(u_tachA.w, u_tachA.w - 0.012, f) * step(0.0, f);
+        c = put(c, bc, seg);
         // marks: a long one every 1000, a short one every 500, red / amber in the zone
+        bool inZone = f >= u_zone.x;
         float per = u_tachA.y / u_tachA.z;
         float m1 = abs(radians(mod(rel + per * 0.5, per) - per * 0.5)) * r;
         float m2 = abs(radians(mod(rel + per * 0.25, per * 0.5) - per * 0.25)) * r;
