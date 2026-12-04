@@ -5,7 +5,9 @@
  * rename) and listens on <dir>/ctl.sock for its newline JSON commands, logging each one. Like the real control
  * socket it has one owner: with --busy N the first N connections get the "busy" status and are closed.
  *
- *   node bench/fake-waze.js bench/.data/waze [--state showing|idle] [--target map|panel] [--busy N]
+ *   node bench/fake-waze.js bench/.data/waze [--state showing|idle] [--target map|panel] [--busy N] [--map WxH]
+ *   (--map: the size the map is decoded at, map_w x map_h in the status, as a waze-on-cluster with map sizes reports;
+ *   840x608 is the phone drawing for Vetro's Map + Music window)
  *   kill -USR1 <pid>   flips the state between showing and idle (the phone's map coming and going)
  *   then run the bench with WAZE_STATUS=<dir>/status.json WAZE_CTL=<dir>/ctl.sock
  * Bench only; never on the car.
@@ -18,6 +20,7 @@ const args = process.argv.slice(2);
 const dir = path.resolve(args[0] || 'bench/.data/waze');
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i + 1] : d; };
 let state = opt('state', 'showing'), target = opt('target', 'map'), busyLeft = Number(opt('busy', 0));
+const mapSize = /^(\d+)x(\d+)$/.exec(opt('map', '') || '');
 const log = (s) => console.log(new Date().toISOString().slice(11, 19) + ' fake-waze: ' + s);
 
 fs.mkdirSync(dir, { recursive: true });
@@ -26,6 +29,7 @@ try { fs.unlinkSync(sockPath); } catch (e) { /* none */ }
 
 function writeStatus() {
     const s = { state, target, page: state === 'showing' ? 'Waze map, 15 frames/s' : null, reason: state === 'idle' ? 'Waiting for the phone\'s map' : null };
+    if (mapSize) { s.map_w = Number(mapSize[1]); s.map_h = Number(mapSize[2]); }
     fs.writeFileSync(statusPath + '.tmp', JSON.stringify(s) + '\n', { mode: 0o644 });
     fs.renameSync(statusPath + '.tmp', statusPath);
 }
