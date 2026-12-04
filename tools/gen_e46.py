@@ -158,20 +158,21 @@ TEXTS = [
     # the oil gauge's print as the real car's (photo, Nov 24 2026; re-measured off Jose's close-up, Dec 4 2026: the photo
     # fitted to this render by the rev counter's 0, 1, 8 and 9, 0.5115 render px a photo px): 120 and 300 inside their long end marks, 210 under its
     # short line, °F out to the right level with the hub
-    ('120', 'e4_oil', 1226.7, 499.4), ('210', 'e4_oil', 1318.0, 466.8), ('300', 'e4_oil', 1409.3, 499.4),
-    ('°F', 'e4_degf', 1447.6, 557.5),
+    ('120', 'e4_oil', 1226.7, 511.4), ('210', 'e4_oil', 1318.0, 478.8), ('300', 'e4_oil', 1409.3, 511.4),
+    ('°F', 'e4_degf', 1447.6, 569.5),
 ]
 # icons by their ink: (name, ink centre x, y, ink height or width ('h' / 'w'), render px); ICON_INK: where each icon's
 # ink lies in its square (shared/icons.js, measured: x0, x1, y0, y1 as fractions)
 # (the oil gauge: the oil can and a thermometer beside it, left of the hub, as the real car's)
-ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1186.9, 567.6, 63.5, 'w'),
-         ('e46therm', 1240.1, 563.0, 37.4, 'h')]
+ICONS = [('fuel', 200.5, 455.5, 45, 'h'), ('e36cool', 1793.5, 446.0, 52, 'h'), ('e46oil', 1186.9, 579.6, 63.5, 'w'),
+         ('e46therm', 1240.1, 575.0, 37.4, 'h')]
 ICON_INK = {'fuel': (0.080, 0.797, 0.220, 0.938), 'e36cool': (0.140, 0.858, 0.040, 0.978), 'e46oil': (0.011, 0.977, 0.324, 0.677),
             'e46therm': (0.287, 0.738, 0.038, 0.982)}
 LOGO = ('e36m', 660, 503, 96, 34)
 
 # the oil gauge at the rev counter's foot: upright, 120 .. 300 F, its pivot on the flat
-OIL_PIV = (1318.0, 543.0)      # (Dec 4 2026) the photo's hub, placed by the rev counter's 0 1 8 9 (it sits higher than the render's 575)
+OIL_PIV = (1318.0, 555.0)      # (Dec 4 2026) the photo's hub, placed by the rev counter's 0 1 8 9 (543), then 12 lower so it
+                               # stands as high over this dial's flat foot as the real one does (Jose)
 OIL_ANG = lambda f: -71.5 + 143.0 * (f - 120) / 180.0      # 120 and 300 at 71.5 degrees either side (photo)
 # (F, width, inner and outer end), as the real car's (photo, Nov 24 2026): long marks at 120 and 300 out past their
 # figures, round dots at 165 and 255 (a negative width: a dot that wide at the tick's middle), a short line at 210
